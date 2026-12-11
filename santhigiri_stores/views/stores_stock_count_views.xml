@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_stock_count_form" model="ir.ui.view">
+        <field name="name">stores.stock.count.form</field>
+        <field name="model">stores.stock.count</field>
+        <field name="arch" type="xml">
+            <form string="Stock Count">
+                <header>
+                    <button name="action_load" type="object" string="Load Count Sheet" class="btn-primary"
+                            invisible="state != 'draft' or line_count"/>
+                    <button name="action_load" type="object" string="Refresh System Qty"
+                            invisible="state != 'draft' or not line_count"/>
+                    <button name="action_print_sheet" type="object" string="Print Count Sheet"
+                            invisible="state != 'draft' or not line_count"/>
+                    <button name="action_submit" type="object" string="Submit for Approval" class="btn-primary"
+                            invisible="state != 'draft' or not line_count"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'to_approve'"
+                            confirm="Approve? The stock is corrected by every difference now."/>
+                    <button name="action_open_reject" type="object" string="Reject" invisible="state != 'to_approve'"/>
+                    <button name="action_reset_draft" type="object" string="Recount"
+                            invisible="state not in ('to_approve', 'rejected')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-exchange"
+                                invisible="not move_ids" groups="stock.group_stock_user">
+                            <span class="o_stat_text">Adjustments</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        Load the count sheet, count the shelves (print the sheet if counting on paper) and enter what
+                        you find in <b>Counted Qty</b>. Tick <b>Counted</b> for an item that is not there at all.
+                        Every difference needs a reason. The stock changes only when the manager approves.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'rejected'">
+                        Rejected: <field name="reject_reason" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id" options="{'no_create': True}" readonly="state != 'draft' or line_count"/>
+                            <field name="scope" readonly="state != 'draft' or line_count"/>
+                            <field name="categ_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   invisible="scope != 'category'" required="scope == 'category'"
+                                   readonly="state != 'draft' or line_count"/>
+                            <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   invisible="scope != 'items'" required="scope == 'items'"
+                                   readonly="state != 'draft' or line_count"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="counted_by_id"/>
+                            <field name="submitted_by_id" invisible="not submitted_by_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <label for="counted_count" string="Progress"/>
+                            <div><field name="counted_count" class="oe_inline"/> of <field name="line_count" class="oe_inline"/> counted,
+                                <field name="variance_count" class="oe_inline"/> with a difference</div>
+                        </group>
+                    </group>
+                    <field name="move_ids" invisible="1"/>
+                    <field name="line_ids" readonly="state != 'draft'"
+                           context="{'default_location_id': location_id}">
+                        <list editable="bottom" decoration-muted="not counted"
+                              decoration-danger="counted and difference_qty &lt; 0" decoration-success="counted and difference_qty &gt; 0">
+                            <field name="count_location_id" column_invisible="True"/>
+                            <field name="product_id" options="{'no_create': True}" readonly="from_system"/>
+                            <field name="tracking" column_invisible="True"/>
+                            <field name="from_system" column_invisible="True"/>
+                            <field name="lot_id" options="{'no_create': True}" readonly="from_system or tracking == 'none'"/>
+                            <field name="expiration_date" widget="date" options="{'numeric': true}" optional="show"/>
+                            <field name="location_id" options="{'no_create': True}" readonly="from_system" optional="hide"
+                                   groups="stock.group_stock_multi_locations"/>
+                            <field name="categ_id" optional="hide"/>
+                            <field name="system_qty"/>
+                            <field name="counted_qty" class="fw-bold"/>
+                            <field name="counted" widget="boolean_toggle"/>
+                            <field name="uom_id" options="{'no_open': True}"/>
+                            <field name="difference_qty"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="unit_cost" optional="hide"/>
+                            <field name="difference_value" sum="Net"/>
+                            <field name="reason" required="counted and difference_qty != 0"/>
+                            <field name="note" optional="hide"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="shortage_value"/>
+                        <field name="excess_value"/>
+                        <field name="variance_value" class="oe_subtotal_footer_separator"/>
+                    </group>
+                    <field name="notes" placeholder="Anything the manager should know about this count."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stores_stock_count_list" model="ir.ui.view">
+        <field name="name">stores.stock.count.list</field>
+        <field name="model">stores.stock.count</field>
+        <field name="arch" type="xml">
+            <list string="Stock Counts" decoration-info="state == 'to_approve'" decoration-muted="state in ('cancel', 'rejected')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="scope" optional="show"/>
+                <field name="counted_by_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="line_count" optional="hide"/>
+                <field name="variance_count" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="shortage_value" sum="Shortage" optional="show"/>
+                <field name="excess_value" sum="Excess" optional="show"/>
+                <field name="variance_value" sum="Net" decoration-danger="variance_value &lt; 0"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'to_approve'"
+                       decoration-success="state == 'done'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_stock_count_search" model="ir.ui.view">
+        <field name="name">stores.stock.count.search</field>
+        <field name="model">stores.stock.count</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="location_id"/>
+                <filter name="counting" string="Counting" domain="[('state', '=', 'draft')]"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_stock_count" model="ir.actions.act_window">
+        <field name="name">Stock Counts</field>
+        <field name="res_model">stores.stock.count</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Count your stock</p>
+            <p>A full count of a location, or a cycle count of a few categories or items. Differences are booked
+               only after the manager approves, with the reason and the value of each.</p>
+        </field>
+    </record>
+
+    <!-- Count Variance: what approved counts found, by item, reason, month. -->
+    <record id="view_stores_count_variance_list" model="ir.ui.view">
+        <field name="name">stores.stock.count.line.variance.list</field>
+        <field name="model">stores.stock.count.line</field>
+        <field name="arch" type="xml">
+            <list string="Count Variance" create="0" edit="0" delete="0" decoration-danger="difference_qty &lt; 0">
+                <field name="date"/>
+                <field name="count_id"/>
+                <field name="count_location_id"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="system_qty"/>
+                <field name="counted_qty"/>
+                <field name="difference_qty"/>
+                <field name="uom_id"/>
+                <field name="reason"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="difference_value" sum="Net"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_count_variance_pivot" model="ir.ui.view">
+        <field name="name">stores.stock.count.line.variance.pivot</field>
+        <field name="model">stores.stock.count.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Count Variance">
+                <field name="count_location_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="difference_value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stores_count_variance_search" model="ir.ui.view">
+        <field name="name">stores.stock.count.line.variance.search</field>
+        <field name="model">stores.stock.count.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="count_location_id"/>
+                <field name="count_id"/>
+                <filter name="shortage" string="Shortage" domain="[('difference_qty', '&lt;', 0)]"/>
+                <filter name="excess" string="Excess" domain="[('difference_qty', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_count_variance" model="ir.actions.act_window">
+        <field name="name">Count Variance</field>
+        <field name="res_model">stores.stock.count.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('state', '=', 'done'), ('difference_qty', '!=', 0)]</field>
+        <field name="search_view_id" ref="view_stores_count_variance_search"/>
+    </record>
+
+</odoo>

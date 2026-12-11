@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="santhigiri_stores.ItemLedger">
+  <!-- The wrapper carries props.className ("o_action"), which is what gives the
+       action its full-height flex layout and makes .o_content the scroller. -->
+  <div t-att-class="rootClass" t-ref="root">
+    <Layout className="'o_item_ledger'" display="{ controlPanel: {} }">
+
+        <!-- In the navigation slot, so the buttons sit on the right of the
+             control panel rather than next to the breadcrumb. -->
+        <t t-set-slot="control-panel-always-buttons">
+            <div class="o_il_cp_buttons">
+                <button class="btn btn-secondary" t-on-click="exportCsv" title="Download the visible rows as CSV">
+                    <i class="fa fa-download me-1"/>Export
+                </button>
+                <button class="btn btn-secondary" t-on-click="printPdf" title="Print the Stock Register PDF for these filters">
+                    <i class="fa fa-print me-1"/>Print
+                </button>
+            </div>
+        </t>
+
+        <div t-attf-class="o_il_root o_il_{{ state.density }}">
+
+            <!-- ============ Filter bar ============ -->
+            <section class="o_il_filters">
+                <div class="o_il_filter">
+                    <label>Location</label>
+                    <select class="o_input o_il_select" t-on-change="onLocationChange">
+                        <option value="all" t-att-selected="!state.filters.location_id">All Stores Locations</option>
+                        <t t-foreach="state.config.locations" t-as="location" t-key="location.id">
+                            <option t-att-value="location.id"
+                                    t-att-selected="state.filters.location_id === location.id">
+                                <t t-esc="location.name"/>
+                                <t t-if="location.is_main_store"> (Main Store)</t>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="o_il_filter">
+                    <label>From</label>
+                    <input type="date" class="o_input o_il_date" t-att-value="state.filters.date_from"
+                           t-on-change="(ev) => this.onDateChange('date_from', ev)"/>
+                </div>
+
+                <div class="o_il_filter">
+                    <label>To</label>
+                    <input type="date" class="o_input o_il_date" t-att-value="state.filters.date_to"
+                           t-on-change="(ev) => this.onDateChange('date_to', ev)"/>
+                </div>
+
+                <div class="o_il_filter">
+                    <label>Categories</label>
+                    <Dropdown menuClass="'o_il_categ_menu'">
+                        <button class="btn btn-light o_il_dropdown_toggle">
+                            <i class="fa fa-tags me-1"/>
+                            <span t-esc="selectedCategoryLabel"/>
+                            <i class="fa fa-caret-down ms-1"/>
+                        </button>
+                        <t t-set-slot="content">
+                            <div class="o_il_categ_list">
+                                <div class="o_il_categ_head">
+                                    <span>Filter by category</span>
+                                    <button class="btn btn-link p-0" t-on-click="clearCategories">Clear</button>
+                                </div>
+                                <t t-foreach="state.config.categories" t-as="category" t-key="category.id">
+                                    <label class="o_il_categ_item">
+                                        <input type="checkbox"
+                                               t-att-checked="state.filters.categ_ids.includes(category.id)"
+                                               t-on-change="() => this.toggleCategory(category.id)"/>
+                                        <span t-esc="category.name"/>
+                                    </label>
+                                </t>
+                            </div>
+                        </t>
+                    </Dropdown>
+                </div>
+
+                <div class="o_il_presets">
+                    <t t-foreach="presets" t-as="preset" t-key="preset.id">
+                        <button class="o_il_chip" t-on-click="() => this.applyPreset(preset.id)">
+                            <t t-esc="preset.label"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="o_il_switches">
+                    <label class="o_il_switch"
+                           title="Untick to list every storable item, including those with no stock and no movement in this period.">
+                        <input type="checkbox" t-att-checked="state.filters.hide_empty"
+                               t-on-change="() => this.toggleOption('hide_empty')"/>
+                        <span>Hide nil items</span>
+                    </label>
+                    <label class="o_il_switch">
+                        <input type="checkbox" t-att-checked="state.filters.moved_only"
+                               t-on-change="() => this.toggleOption('moved_only')"/>
+                        <span>Moved in period only</span>
+                    </label>
+                    <button class="o_il_icon_btn" t-on-click="toggleDensity"
+                            title="Switch between comfortable and compact rows">
+                        <i class="fa fa-bars"/>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ============ Context line ============ -->
+            <div class="o_il_context">
+                <span class="o_il_context_main">
+                    <i class="fa fa-building-o me-1"/><t t-esc="state.meta.location_name"/>
+                </span>
+                <span class="o_il_context_sep">•</span>
+                <span><t t-esc="state.meta.date_from"/> &#8594; <t t-esc="state.meta.date_to"/></span>
+                <span class="o_il_context_sep">•</span>
+                <span t-esc="state.meta.company_name"/>
+                <span t-if="state.meta.consolidated" class="o_il_pill o_il_pill_info">
+                    Consolidated: transfers between Stores locations are netted off
+                </span>
+            </div>
+
+            <div t-if="state.meta.warning" class="alert alert-warning o_il_warning">
+                <i class="fa fa-exclamation-triangle me-1"/><t t-esc="state.meta.warning"/>
+            </div>
+
+            <!-- ============ Ledger table ============ -->
+            <section class="o_il_table_card" t-ref="table">
+                <div class="o_il_table_head">
+                    <h2>
+                        <i class="fa fa-book me-2"/>Item Ledger
+                        <span class="o_il_count"><t t-esc="visibleRows.length"/> items</span>
+                    </h2>
+                    <div class="o_il_search">
+                        <i class="fa fa-search o_il_search_icon"/>
+                        <input type="search" class="o_il_search_input"
+                               placeholder="Search item, code, category, HSN…"
+                               aria-label="Search items"
+                               t-att-value="state.search"
+                               t-on-input="onSearchInput"
+                               t-on-keydown="onSearchKeydown"/>
+                        <button t-if="state.search" type="button" class="o_il_search_clear"
+                                title="Clear search" aria-label="Clear search"
+                                t-on-click="clearSearch">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                    <div class="o_il_chips">
+                        <t t-foreach="statusChips" t-as="chip" t-key="chip.key">
+                            <button type="button" t-attf-class="o_il_chip_stat o_il_chip_{{ chip.key }}"
+                                    t-att-class="{ 'o_il_chip_on': state.statusFilter === chip.key }"
+                                    t-att-disabled="chip.disabled"
+                                    t-att-title="chip.title"
+                                    t-on-click="() => this.setStatusFilter(chip.key)">
+                                <i t-if="chip.key !== 'all'" t-attf-class="o_il_dot o_il_dot_{{ chip.key }}"/>
+                                <t t-esc="chip.label"/>
+                                <span class="o_il_chip_count" t-esc="formatInt(chip.count)"/>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+
+                <div t-if="state.loading" class="o_il_loading">
+                    <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+                    <p>Reading every completed stock movement…</p>
+                </div>
+
+                <div t-elif="!visibleRows.length and state.search" class="o_il_empty">
+                    <i class="fa fa-search fa-3x"/>
+                    <h3>No item matches "<t t-esc="state.search"/>"</h3>
+                    <p>Check the spelling, or <a href="#" t-on-click.prevent="clearSearch">clear the search</a>.</p>
+                </div>
+
+                <div t-elif="!visibleRows.length" class="o_il_empty">
+                    <i class="fa fa-inbox fa-3x"/>
+                    <h3>Nothing to show</h3>
+                    <p>Widen the date range, change the location or clear the filters.</p>
+                </div>
+
+                <div t-else="" class="o_il_table_wrap">
+                    <table class="o_il_table">
+                        <thead>
+                            <tr>
+                                <th class="o_il_col_toggle"/>
+                                <th class="o_il_sortable" t-on-click="() => this.sortOn('code')">
+                                    Code <i t-att-class="sortIcon('code')"/>
+                                </th>
+                                <th class="o_il_sortable" t-on-click="() => this.sortOn('display_name')">
+                                    Item <i t-att-class="sortIcon('display_name')"/>
+                                </th>
+                                <th class="o_il_sortable" t-on-click="() => this.sortOn('category')">
+                                    Category <i t-att-class="sortIcon('category')"/>
+                                </th>
+                                <th>UoM</th>
+                                <th class="o_il_num o_il_sortable" t-on-click="() => this.sortOn('opening')">
+                                    Opening <i t-att-class="sortIcon('opening')"/>
+                                </th>
+                                <th class="o_il_num o_il_sortable o_il_in" t-on-click="() => this.sortOn('receipt')">
+                                    Receipt <i t-att-class="sortIcon('receipt')"/>
+                                </th>
+                                <th class="o_il_num o_il_sortable o_il_out" t-on-click="() => this.sortOn('issue')">
+                                    Issue <i t-att-class="sortIcon('issue')"/>
+                                </th>
+                                <th class="o_il_num o_il_sortable o_il_closing_col" t-on-click="() => this.sortOn('closing')">
+                                    Closing <i t-att-class="sortIcon('closing')"/>
+                                </th>
+                                <th class="o_il_num o_il_sortable" t-on-click="() => this.sortOn('cost')">
+                                    Unit Cost <i t-att-class="sortIcon('cost')"/>
+                                </th>
+                                <th class="o_il_num o_il_sortable" t-on-click="() => this.sortOn('closing_value')">
+                                    Closing Value <i t-att-class="sortIcon('closing_value')"/>
+                                </th>
+                                <th class="o_il_num">Min</th>
+                                <th class="o_il_num">Max</th>
+                                <th>Activity</th>
+                                <th>Status</th>
+                                <th class="o_il_col_actions"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="visibleRows" t-as="row" t-key="row.id">
+                                <tr t-attf-class="o_il_row o_il_row_{{ row.status }} {{ state.expanded === row.id ? 'o_il_row_open' : '' }}"
+                                    t-on-click="() => this.toggleRow(row)">
+                                    <td class="o_il_col_toggle">
+                                        <i t-attf-class="fa {{ state.expanded === row.id ? 'fa-chevron-down' : 'fa-chevron-right' }}"/>
+                                    </td>
+                                    <td class="o_il_code" t-esc="row.code"/>
+                                    <td class="o_il_name">
+                                        <span t-esc="row.name"/>
+                                        <small t-if="row.hsn" class="o_il_meta">HSN <t t-esc="row.hsn"/></small>
+                                        <small t-if="row.pack" class="o_il_meta"><t t-esc="row.pack"/></small>
+                                    </td>
+                                    <td class="o_il_categ" t-esc="row.category"/>
+                                    <td t-esc="row.uom"/>
+                                    <td class="o_il_num" t-esc="formatQty(row.opening)"/>
+                                    <td class="o_il_num o_il_in" t-esc="formatQty(row.receipt)"/>
+                                    <td class="o_il_num o_il_out" t-esc="formatQty(row.issue)"/>
+                                    <td class="o_il_num o_il_closing" t-esc="formatQty(row.closing)"/>
+                                    <td class="o_il_num o_il_soft" t-esc="formatMoney(row.cost)"/>
+                                    <td class="o_il_num" t-esc="formatMoney(row.closing_value)"/>
+                                    <td class="o_il_num o_il_soft" t-esc="row.min_level ? formatQty(row.min_level) : '—'"/>
+                                    <td class="o_il_num o_il_soft" t-esc="row.max_level ? formatQty(row.max_level) : '—'"/>
+                                    <td class="o_il_activity">
+                                        <div class="o_il_bar" t-att-title="row.moves + ' movements'">
+                                            <span class="o_il_bar_in" t-attf-style="width: {{ barShare(row).receipt }}%"/>
+                                            <span class="o_il_bar_out" t-attf-style="width: {{ barShare(row).issue }}%"/>
+                                        </div>
+                                        <small class="o_il_meta" t-esc="row.last_move or 'No movement'"/>
+                                    </td>
+                                    <td>
+                                        <span t-attf-class="o_il_status o_il_status_{{ row.status }}"
+                                              t-esc="statusLabel(row.status)"/>
+                                    </td>
+                                    <td class="o_il_col_actions">
+                                        <button class="o_il_icon_btn" title="Open the item"
+                                                t-on-click="(ev) => this.openProduct(row, ev)">
+                                            <i class="fa fa-cube"/>
+                                        </button>
+                                        <button class="o_il_icon_btn" title="Open the raw stock moves"
+                                                t-on-click="(ev) => this.openMoves(row, ev)">
+                                            <i class="fa fa-external-link"/>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <tr t-if="state.expanded === row.id" class="o_il_detail_row">
+                                    <td colspan="16">
+                                        <div class="o_il_detail">
+                                            <t t-if="!state.movements[row.id]">
+                                                <div class="o_il_loading_sm">
+                                                    <i class="fa fa-circle-o-notch fa-spin me-2"/>Loading movements…
+                                                </div>
+                                            </t>
+                                            <t t-else="">
+                                                <div class="o_il_detail_head">
+                                                    <h4><i class="fa fa-exchange me-2"/><t t-esc="row.display_name"/> — movement history</h4>
+                                                    <div class="o_il_detail_sum">
+                                                        <span>Opening <b t-esc="formatQty(state.movements[row.id].opening)"/></span>
+                                                        <span class="o_il_in">Receipts <b t-esc="formatQty(row.receipt)"/></span>
+                                                        <span class="o_il_out">Issues <b t-esc="formatQty(row.issue)"/></span>
+                                                        <span>Closing <b t-esc="formatQty(state.movements[row.id].closing)"/></span>
+                                                    </div>
+                                                </div>
+                                                <t t-if="!state.movements[row.id].lines.length">
+                                                    <p class="o_il_muted">No movement in this period. The closing balance is carried from the opening balance.</p>
+                                                </t>
+                                                <table t-else="" class="o_il_subtable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Date</th>
+                                                            <th>Type</th>
+                                                            <th>Document</th>
+                                                            <th>Source Doc.</th>
+                                                            <th>Partner / Counterpart</th>
+                                                            <th>Reason</th>
+                                                            <th>Lot / Serial</th>
+                                                            <th class="o_il_num">In</th>
+                                                            <th class="o_il_num">Out</th>
+                                                            <th class="o_il_num">Balance</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <t t-foreach="state.movements[row.id].lines" t-as="line" t-key="line.id">
+                                                            <tr>
+                                                                <td class="o_il_nowrap" t-esc="line.date"/>
+                                                                <td>
+                                                                    <span t-attf-class="o_il_kind {{ kindClass(line.kind) }}"
+                                                                          t-esc="kindLabel(line.kind)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <a t-if="line.picking_id" href="#"
+                                                                       t-on-click.prevent="(ev) => this.openDocument(line, ev)"
+                                                                       t-esc="line.reference"/>
+                                                                    <span t-else="" t-esc="line.reference"/>
+                                                                </td>
+                                                                <td class="o_il_soft" t-esc="line.origin"/>
+                                                                <td t-esc="line.partner or line.counterpart"/>
+                                                                <td class="o_il_soft" t-esc="line.reason"/>
+                                                                <td class="o_il_soft" t-esc="line.lot"/>
+                                                                <td class="o_il_num o_il_in"
+                                                                    t-esc="line.in_qty ? formatQty(line.in_qty) : ''"/>
+                                                                <td class="o_il_num o_il_out"
+                                                                    t-esc="line.out_qty ? formatQty(line.out_qty) : ''"/>
+                                                                <td class="o_il_num o_il_balance" t-esc="formatQty(line.balance)"/>
+                                                            </tr>
+                                                        </t>
+                                                    </tbody>
+                                                </table>
+                                                <p t-if="state.movements[row.id].truncated" class="o_il_muted">
+                                                    Only the first <t t-esc="state.movements[row.id].limit"/> movements are shown.
+                                                    Narrow the date range to see the rest.
+                                                </p>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="o_il_total_label">Total — <t t-esc="visibleRows.length"/> items</td>
+                                <td class="o_il_num" t-esc="formatQty(visibleTotals.opening)"/>
+                                <td class="o_il_num o_il_in" t-esc="formatQty(visibleTotals.receipt)"/>
+                                <td class="o_il_num o_il_out" t-esc="formatQty(visibleTotals.issue)"/>
+                                <td class="o_il_num o_il_closing" t-esc="formatQty(visibleTotals.closing)"/>
+                                <td/>
+                                <td class="o_il_num" t-esc="formatMoney(visibleTotals.closing_value)"/>
+                                <td colspan="5"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="o_il_footnote">
+                    Opening + Receipts − Issues = Closing. Every figure is read from completed
+                    stock moves; nothing on this screen is typed in.
+                </div>
+            </section>
+        </div>
+    </Layout>
+  </div>
+</t>
+
+</templates>

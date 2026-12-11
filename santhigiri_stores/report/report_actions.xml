@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_indent" model="ir.actions.report">
+        <field name="name">Indent</field>
+        <field name="model">stores.indent</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_stores.report_indent_document</field>
+        <field name="report_file">santhigiri_stores.report_indent_document</field>
+        <field name="print_report_name">'Indent - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_stores_indent"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_requisition" model="ir.actions.report">
+        <field name="name">Material Requisition</field>
+        <field name="model">stores.requisition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_stores.report_requisition_document</field>
+        <field name="report_file">santhigiri_stores.report_requisition_document</field>
+        <field name="print_report_name">'Requisition - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_stores_requisition"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_stock_register" model="ir.actions.report">
+        <field name="name">Stock Register</field>
+        <field name="model">stores.stock.register</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_stores.report_stock_register</field>
+        <field name="report_file">santhigiri_stores.report_stock_register</field>
+        <field name="print_report_name">'Stock Register'</field>
+    </record>
+
+</odoo>

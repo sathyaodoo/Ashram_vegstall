@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Count sheet: what to count, with a blank column to write the count
+         in. The system quantity is left off so the count is not copied. -->
+    <record id="action_report_stock_count_sheet" model="ir.actions.report">
+        <field name="name">Count Sheet</field>
+        <field name="model">stores.stock.count</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_stores.report_stock_count_sheet</field>
+        <field name="report_file">santhigiri_stores.report_stock_count_sheet</field>
+        <field name="print_report_name">'Count Sheet - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_stores_stock_count"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_stock_count_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="santhigiri_stores.stores_document_heading">
+                            <t t-set="doc_title">STOCK COUNT SHEET</t>
+                        </t>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Count No:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Location:</strong> <span t-field="doc.location_id"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Date:</strong> <span t-field="doc.date"/><br/>
+                                <strong>Count:</strong> <span t-field="doc.scope"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">#</th>
+                                    <th>Item</th>
+                                    <th>Batch</th>
+                                    <th>Expiry</th>
+                                    <th>Shelf</th>
+                                    <th>Unit</th>
+                                    <th style="width: 15%;">Counted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><t t-out="line_index + 1"/></td>
+                                    <td><span t-field="line.product_id"/></td>
+                                    <td><span t-field="line.lot_id"/></td>
+                                    <td><span t-field="line.expiration_date" t-options="{'widget': 'date'}"/></td>
+                                    <td><span t-field="line.location_id"/></td>
+                                    <td><span t-field="line.uom_id"/></td>
+                                    <td/>
+                                </tr>
+                                <!-- Room for items found that are not on the sheet. -->
+                                <tr t-foreach="range(5)" t-as="blank">
+                                    <td>&#160;</td><td/><td/><td/><td/><td/><td/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-call="santhigiri_stores.stores_signature_block">
+                            <t t-set="left_label">Counted By</t>
+                            <t t-set="mid_label">Checked By</t>
+                            <t t-set="right_label">Approved By</t>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

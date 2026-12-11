@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_stores_root"
+              name="Stores"
+              web_icon="santhigiri_stores,static/description/icon.png"
+              sequence="55"
+              groups="santhigiri_stores.group_stores_department_user"/>
+
+    <menuitem id="menu_stores_dashboard" name="Dashboard" parent="menu_stores_root"
+              action="action_stores_item_ledger" sequence="5"/>
+
+    <!-- Requests ======================================================== -->
+    <menuitem id="menu_stores_requests" name="Requests" parent="menu_stores_root" sequence="10"/>
+    <menuitem id="menu_stores_requisition" name="Material Requisitions" parent="menu_stores_requests"
+              action="action_stores_requisition" sequence="10"/>
+    <menuitem id="menu_stores_requisition_to_approve" name="Requisitions to Approve" parent="menu_stores_requests"
+              action="action_stores_requisition_to_approve" sequence="15"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_requisition_to_issue" name="Requisitions to Issue" parent="menu_stores_requests"
+              action="action_stores_requisition_to_issue" sequence="20"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_indent" name="Indents" parent="menu_stores_requests"
+              action="action_stores_indent" sequence="30"/>
+    <menuitem id="menu_stores_indent_to_approve" name="Indents to Approve" parent="menu_stores_requests"
+              action="action_stores_indent_to_approve" sequence="35"
+              groups="santhigiri_stores.group_stores_keeper,santhigiri_stores.group_stores_purchase_officer"/>
+
+    <!-- Purchase ======================================================== -->
+    <menuitem id="menu_stores_purchase" name="Purchase" parent="menu_stores_root" sequence="20"
+              groups="santhigiri_stores.group_stores_purchase_officer"/>
+    <menuitem id="menu_stores_indent_to_order" name="Indents to Order" parent="menu_stores_purchase"
+              action="action_stores_indent_to_order" sequence="10"/>
+    <menuitem id="menu_stores_purchase_order" name="Purchase Orders" parent="menu_stores_purchase"
+              action="action_stores_purchase_order" sequence="20"/>
+    <menuitem id="menu_stores_po_to_approve" name="Purchase Orders to Approve" parent="menu_stores_purchase"
+              action="action_stores_po_to_approve" sequence="25"
+              groups="santhigiri_stores.group_stores_purchase_manager"/>
+    <menuitem id="menu_stores_vendor" name="Vendors" parent="menu_stores_purchase"
+              action="action_stores_vendor" sequence="40"/>
+
+    <!-- Stock =========================================================== -->
+    <menuitem id="menu_stores_stock" name="Stock" parent="menu_stores_root" sequence="30"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_receipts" name="Receipts" parent="menu_stores_stock"
+              action="action_stores_receipts" sequence="10"/>
+    <menuitem id="menu_stores_issues" name="Issues to Departments" parent="menu_stores_stock"
+              action="action_stores_issues" sequence="20"/>
+    <menuitem id="menu_stores_return" name="Return to Store" parent="menu_stores_stock"
+              action="action_stores_department_return" sequence="30"/>
+    <menuitem id="menu_stores_returns" name="Department Returns" parent="menu_stores_stock"
+              action="action_stores_returns" sequence="35"/>
+    <menuitem id="menu_stores_damage" name="Damage Reports" parent="menu_stores_stock"
+              action="action_stores_damage" sequence="44"/>
+    <menuitem id="menu_stores_wastage" name="Wastage" parent="menu_stores_stock"
+              action="action_stores_wastage" sequence="40"/>
+    <menuitem id="menu_stores_adjustment" name="Stock Counts" parent="menu_stores_stock"
+              action="action_stores_stock_count" sequence="50"/>
+    <menuitem id="menu_stores_reordering" name="Minimum Stock Levels" parent="menu_stores_stock"
+              action="action_stores_reordering_rules" sequence="60"/>
+
+    <!-- Reports ========================================================= -->
+    <menuitem id="menu_stores_reports" name="Reports" parent="menu_stores_root" sequence="40"/>
+    <menuitem id="menu_stores_report_ledger" name="Item Ledger" parent="menu_stores_reports"
+              action="action_stores_item_ledger" sequence="5"/>
+    <menuitem id="menu_stores_report_register" name="Stock Register" parent="menu_stores_reports"
+              action="action_stores_stock_register" sequence="10"/>
+    <menuitem id="menu_stores_report_ageing" name="Stock Ageing" parent="menu_stores_reports"
+              action="action_server_stores_stock_ageing" sequence="12"/>
+    <menuitem id="menu_stores_report_current_stock" name="Current Stock" parent="menu_stores_reports"
+              action="action_stores_current_stock" sequence="15"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_slow_moving" name="Slow / Non-Moving Stock" parent="menu_stores_reports"
+              action="action_server_stores_stock_movement" sequence="13"/>
+    <menuitem id="menu_stores_report_batch_audit" name="Batch Audit" parent="menu_stores_reports"
+              action="action_server_stores_batch_audit" sequence="14"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_damage" name="Damage Analysis" parent="menu_stores_reports"
+              action="action_stores_damage_analysis" sequence="15"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_count_variance" name="Count Variance" parent="menu_stores_reports"
+              action="action_stores_count_variance" sequence="15"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_expiry" name="Expiry Dates" parent="menu_stores_reports"
+              action="action_stores_expiry" sequence="16"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_below_min" name="Below Minimum Level" parent="menu_stores_reports"
+              action="action_stores_below_min" sequence="17"
+              groups="santhigiri_stores.group_stores_keeper,santhigiri_stores.group_stores_purchase_officer"/>
+    <menuitem id="menu_stores_report_requisition" name="Requisition Register" parent="menu_stores_reports"
+              action="action_stores_requisition_register" sequence="20"/>
+    <menuitem id="menu_stores_report_indent" name="Indent Register" parent="menu_stores_reports"
+              action="action_stores_indent_register" sequence="30"/>
+    <menuitem id="menu_stores_report_po_pending" name="Purchase Order Pending" parent="menu_stores_reports"
+              action="action_stores_po_pending" sequence="40"
+              groups="santhigiri_stores.group_stores_keeper,santhigiri_stores.group_stores_purchase_officer"/>
+    <menuitem id="menu_stores_report_short" name="Short Received" parent="menu_stores_reports"
+              action="action_stores_short_received" sequence="45"
+              groups="santhigiri_stores.group_stores_keeper,santhigiri_stores.group_stores_purchase_officer"/>
+    <menuitem id="menu_stores_report_receipt" name="Receipt Register" parent="menu_stores_reports"
+              action="action_stores_receipt_register" sequence="50"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_rejected" name="Rejected at Receipt" parent="menu_stores_reports"
+              action="action_stores_rejected_receipts" sequence="55"
+              groups="santhigiri_stores.group_stores_keeper,santhigiri_stores.group_stores_purchase_officer"/>
+    <menuitem id="menu_stores_report_issue" name="Issue Register" parent="menu_stores_reports"
+              action="action_stores_issue_register" sequence="60"
+              groups="santhigiri_stores.group_stores_keeper"/>
+
+    <!-- Master Data ===================================================== -->
+    <menuitem id="menu_stores_master" name="Master Data" parent="menu_stores_root" sequence="50"
+              groups="santhigiri_stores.group_stores_keeper,santhigiri_stores.group_stores_purchase_officer"/>
+    <menuitem id="menu_stores_master_item" name="Items" parent="menu_stores_master"
+              action="action_stores_item" sequence="10"/>
+    <menuitem id="menu_stores_master_category" name="Item Categories" parent="menu_stores_master"
+              action="action_stores_item_category" sequence="20"/>
+    <menuitem id="menu_stores_master_vendor" name="Vendors" parent="menu_stores_master"
+              action="action_stores_vendor" sequence="30"/>
+
+    <!-- Configuration =================================================== -->
+    <menuitem id="menu_stores_config" name="Configuration" parent="menu_stores_root" sequence="90"
+              groups="santhigiri_stores.group_stores_manager"/>
+    <menuitem id="menu_stores_config_settings" name="Settings" parent="menu_stores_config"
+              action="action_stores_settings" sequence="10"/>
+    <menuitem id="menu_stores_config_department" name="Departments" parent="menu_stores_config"
+              action="action_stores_department" sequence="20"/>
+    <menuitem id="menu_stores_config_approval" name="Indent Approval Rules" parent="menu_stores_config"
+              action="action_stores_approval_rule" sequence="30"/>
+
+</odoo>

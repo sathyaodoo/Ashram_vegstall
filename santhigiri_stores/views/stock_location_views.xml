@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_location_form_stores" model="ir.ui.view">
+        <field name="name">stock.location.form.stores</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Stores" name="stores" invisible="usage != 'internal'">
+                    <group>
+                        <field name="is_stores_location"/>
+                        <field name="is_main_store" invisible="not is_stores_location"/>
+                        <field name="dept_code" invisible="not is_stores_location"/>
+                        <field name="stores_analytic_account_id" invisible="not is_stores_location"
+                               groups="analytic.group_analytic_accounting"/>
+                        <field name="stores_note" invisible="not is_stores_location"/>
+                    </group>
+                    <group invisible="not is_stores_location or is_main_store">
+                        <field name="stores_user_ids" widget="many2many_tags_avatar"/>
+                        <field name="stores_categ_ids" widget="many2many_tags"
+                               placeholder="Any item"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stores_department_list" model="ir.ui.view">
+        <field name="name">stock.location.list.stores</field>
+        <field name="model">stock.location</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Departments">
+                <field name="complete_name"/>
+                <field name="dept_code"/>
+                <field name="is_main_store"/>
+                <field name="stores_user_ids" widget="many2many_tags_avatar" optional="show"/>
+                <field name="stores_categ_ids" widget="many2many_tags" optional="hide"/>
+                <field name="stores_note" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stores_department" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">stock.location</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_stores_department_list"/>
+        <field name="domain">[('is_stores_location', '=', True)]</field>
+        <field name="context">{'default_is_stores_location': True, 'default_usage': 'internal'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a department</p>
+            <p>The Main Store and every consuming department (Kitchen, Juice,
+               Bakery, ...) are internal stock locations marked as Stores
+               locations.</p>
+        </field>
+    </record>
+
+</odoo>

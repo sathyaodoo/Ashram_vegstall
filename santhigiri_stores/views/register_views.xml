@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Indent Register: one row per Indent line. -->
+    <record id="view_stores_indent_line_register" model="ir.ui.view">
+        <field name="name">stores.indent.line.register</field>
+        <field name="model">stores.indent.line</field>
+        <field name="arch" type="xml">
+            <list string="Indent Register" create="0" edit="0">
+                <field name="indent_id"/>
+                <field name="department_id"/>
+                <field name="product_id"/>
+                <field name="product_qty" sum="Total"/>
+                <field name="product_uom_id" groups="uom.group_uom"/>
+                <field name="ordered_qty" sum="Total"/>
+                <field name="pending_qty" sum="Total"/>
+                <field name="estimated_cost" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="date_required" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_indent_line_pivot" model="ir.ui.view">
+        <field name="name">stores.indent.line.pivot</field>
+        <field name="model">stores.indent.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Indent Analysis">
+                <field name="department_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="product_qty" type="measure"/>
+                <field name="estimated_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stores_indent_line_search" model="ir.ui.view">
+        <field name="name">stores.indent.line.search</field>
+        <field name="model">stores.indent.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="indent_id"/>
+                <field name="product_id"/>
+                <field name="department_id"/>
+                <filter string="Pending to Order" name="pending" domain="[('pending_qty', '>', 0), ('state', 'in', ('approved', 'part_po'))]"/>
+                <group>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Item" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_indent_register" model="ir.actions.act_window">
+        <field name="name">Indent Register</field>
+        <field name="res_model">stores.indent.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="view_stores_indent_line_register"/>
+        <field name="search_view_id" ref="view_stores_indent_line_search"/>
+    </record>
+
+    <!-- Requisition Register. -->
+    <record id="view_stores_requisition_line_register" model="ir.ui.view">
+        <field name="name">stores.requisition.line.register</field>
+        <field name="model">stores.requisition.line</field>
+        <field name="arch" type="xml">
+            <list string="Requisition Register" create="0" edit="0">
+                <field name="requisition_id"/>
+                <field name="department_id"/>
+                <field name="product_id"/>
+                <field name="requested_qty" sum="Total"/>
+                <field name="product_uom_id" groups="uom.group_uom"/>
+                <field name="issued_qty" sum="Total"/>
+                <field name="pending_qty" sum="Total"/>
+                <field name="date_required" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_requisition_line_search" model="ir.ui.view">
+        <field name="name">stores.requisition.line.search</field>
+        <field name="model">stores.requisition.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="requisition_id"/>
+                <field name="product_id"/>
+                <field name="department_id"/>
+                <filter string="Pending to Issue" name="pending" domain="[('pending_qty', '>', 0), ('state', 'in', ('approved', 'part_issued'))]"/>
+                <group>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Item" name="group_product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_requisition_register" model="ir.actions.act_window">
+        <field name="name">Requisition Register</field>
+        <field name="res_model">stores.requisition.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_stores_requisition_line_register"/>
+        <field name="search_view_id" ref="view_stores_requisition_line_search"/>
+    </record>
+
+    <!-- Purchase Order Pending: confirmed lines not fully received. -->
+    <record id="view_stores_po_pending_list" model="ir.ui.view">
+        <field name="name">purchase.order.line.stores.pending</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Purchase Order Pending" create="0" edit="0">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="product_qty" sum="Total"/>
+                <field name="qty_received" sum="Total"/>
+                <field name="stores_pending_qty" sum="Total"/>
+                <field name="product_uom_id" groups="uom.group_uom"/>
+                <field name="date_planned"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stores_po_pending" model="ir.actions.act_window">
+        <field name="name">Purchase Order Pending</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_stores_po_pending_list"/>
+        <field name="domain">[('stores_pending_qty', '>', 0)]</field>
+    </record>
+
+    <!-- Short Received: something arrived, but not all of it. -->
+    <record id="action_stores_short_received" model="ir.actions.act_window">
+        <field name="name">Short Received</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_stores_po_pending_list"/>
+        <field name="domain">[('qty_received', '&gt;', 0), ('stores_pending_qty', '&gt;', 0)]</field>
+        <field name="context">{'group_by': ['partner_id']}</field>
+    </record>
+
+    <!-- Below Minimum: reordering rules whose location holds less than the
+         minimum. -->
+    <record id="view_stores_below_min_list" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.stores.below.min</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Below Minimum Level" create="0" edit="0" decoration-danger="qty_on_hand &lt;= 0">
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="qty_on_hand"/>
+                <field name="product_min_qty" string="Minimum"/>
+                <field name="product_max_qty" string="Maximum"/>
+                <field name="qty_to_order" optional="show"/>
+                <field name="product_uom_name" string="Unit"/>
+                <field name="stores_auto_indent" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stores_below_min" model="ir.actions.act_window">
+        <field name="name">Below Minimum Level</field>
+        <field name="res_model">stock.warehouse.orderpoint</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_stores_below_min_list"/>
+        <field name="domain">[('stores_below_min', '=', True)]</field>
+        <field name="context">{'group_by': ['location_id']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is below its minimum</p>
+            <p>Items appear here when the stock in a location falls under the
+               minimum of its Minimum Stock Level. Select them and use Actions
+               &gt; Create Indent to restock the Main Store.</p>
+        </field>
+    </record>
+
+    <!-- Current Stock: what each Stores location holds right now. -->
+    <record id="action_stores_current_stock" model="ir.actions.act_window">
+        <field name="name">Current Stock</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="stock.view_stock_quant_tree"/>
+        <field name="domain">[('location_id.is_stores_location', '=', True)]</field>
+        <field name="context">{'group_by': ['location_id'], 'create': False}</field>
+    </record>
+
+    <!-- Expiry Dates: every batch in the Stores locations, nearest expiry first. -->
+    <record id="view_stores_expiry_quant_list" model="ir.ui.view">
+        <field name="name">stock.quant.stores.expiry</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Expiry Dates" create="false" edit="false" default_order="expiration_date"
+                  decoration-danger="removal_date and removal_date &lt;= current_date">
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="location_id"/>
+                <field name="expiration_date" widget="date" options="{'numeric': true}"/>
+                <field name="stores_days_left" string="Days Left"
+                       decoration-danger="stores_days_left &lt;= 0" decoration-warning="stores_days_left &gt; 0 and stores_days_left &lt;= 7"/>
+                <field name="removal_date" column_invisible="True"/>
+                <field name="quantity" sum="Total"/>
+                <field name="product_uom_id" string="Unit"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_expiry_quant_search" model="ir.ui.view">
+        <field name="name">stock.quant.stores.expiry.search</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="location_id"/>
+                <filter name="filter_expired" string="Expired"
+                        domain="[('removal_date', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter name="filter_3_days" string="Expiring in 3 days"
+                        domain="[('expiration_date', '&lt;=', (context_today() + relativedelta(days=3)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter name="filter_7_days" string="Expiring in 7 days"
+                        domain="[('expiration_date', '&lt;=', (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter name="filter_15_days" string="Expiring in 15 days"
+                        domain="[('expiration_date', '&lt;=', (context_today() + relativedelta(days=15)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_expiry" model="ir.actions.act_window">
+        <field name="name">Expiry Dates</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_stores_expiry_quant_list"/>
+        <field name="search_view_id" ref="view_stores_expiry_quant_search"/>
+        <field name="domain">[('location_id.is_stores_location', '=', True), ('expiration_date', '!=', False), ('quantity', '&gt;', 0)]</field>
+        <field name="context">{'search_default_filter_15_days': 1, 'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing expires in the next 15 days</p>
+            <p>Batches with an expiry date, nearest first. Expired ones are red: write them off under
+               Stock ▸ Wastage or return them to the vendor.</p>
+        </field>
+    </record>
+
+    <!-- Rejected at Receipt. -->
+    <record id="view_stores_rejected_move_list" model="ir.ui.view">
+        <field name="name">stock.move.stores.rejected</field>
+        <field name="model">stock.move</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Rejected at Receipt" create="0" edit="0">
+                <field name="date"/>
+                <field name="reference"/>
+                <field name="origin" string="Purchase Order"/>
+                <field name="product_id"/>
+                <field name="product_uom_qty" string="Ordered"/>
+                <field name="quantity" string="Accepted" sum="Total"/>
+                <field name="stores_rejected_qty" sum="Total"/>
+                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="stores_reject_reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stores_rejected_receipts" model="ir.actions.act_window">
+        <field name="name">Rejected at Receipt</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_stores_rejected_move_list"/>
+        <field name="domain">[('stores_rejected_qty', '>', 0), ('state', '=', 'done')]</field>
+    </record>
+
+    <!-- Issue and Receipt Registers, straight from done move lines. -->
+    <record id="action_stores_issue_register" model="ir.actions.act_window">
+        <field name="name">Issue Register</field>
+        <field name="res_model">stock.move.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">[('state', '=', 'done'), ('picking_id.picking_type_id.stores_kind', 'in', ('issue', 'return'))]</field>
+        <field name="context">{'create': False, 'search_default_groupby_location_dest_id': 1}</field>
+    </record>
+
+    <record id="action_stores_receipt_register" model="ir.actions.act_window">
+        <field name="name">Receipt Register</field>
+        <field name="res_model">stock.move.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">[('state', '=', 'done'), ('picking_code', '=', 'incoming')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+</odoo>

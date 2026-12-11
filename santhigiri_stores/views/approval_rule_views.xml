@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_approval_rule_list" model="ir.ui.view">
+        <field name="name">stores.approval.rule.list</field>
+        <field name="model">stores.approval.rule</field>
+        <field name="arch" type="xml">
+            <list string="Approval Rules" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="sequence" string="Level"/>
+                <field name="name"/>
+                <field name="min_amount"/>
+                <field name="department_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All departments"/>
+                <field name="categ_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All categories"/>
+                <field name="group_id" options="{'no_create': True}"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stores_approval_rule" model="ir.actions.act_window">
+        <field name="name">Indent Approval Rules</field>
+        <field name="res_model">stores.approval.rule</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Set up who approves Indents</p>
+            <p>Every active rule that matches a submitted Indent - on
+               estimated value, department and item category - becomes an
+               approval step. Steps are cleared in order of level.</p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_damage_form" model="ir.ui.view">
+        <field name="name">stores.damage.form</field>
+        <field name="model">stores.damage</field>
+        <field name="arch" type="xml">
+            <form string="Damage Report">
+                <header>
+                    <button name="action_submit" type="object" string="Assessed" class="btn-primary"
+                            invisible="state != 'draft'" groups="santhigiri_stores.group_stores_keeper"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'to_approve'"
+                            confirm="Approve? The items are scrapped, returned to the vendor or sent to production now."/>
+                    <button name="action_open_reject" type="object" string="Reject" invisible="state != 'to_approve'"/>
+                    <button name="action_reset_draft" type="object" string="Back to Reported"
+                            invisible="state not in ('to_approve', 'rejected')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(stock.action_picking_tree_all)d" type="action" class="oe_stat_button" icon="fa-truck"
+                                invisible="not picking_ids" context="{'search_default_origin': name}"
+                                groups="stock.group_stock_user">
+                            <span class="o_stat_text">Transfers</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        List the damaged items with the reason. The store team then picks a route for each line:
+                        <b>Return to Vendor</b>, <b>Send to Production</b> (Kitchen / Bakery can still use it) or <b>Scrap</b>.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'rejected'">
+                        Rejected: <field name="reject_reason" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="reported_by_id"/>
+                            <field name="assessed_by_id" invisible="not assessed_by_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                    <field name="picking_ids" invisible="1"/>
+                    <field name="line_ids" readonly="state not in ('draft', 'to_approve')">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="tracking" column_invisible="True"/>
+                            <field name="lot_id" options="{'no_create': True}" required="tracking != 'none'"
+                                   readonly="tracking == 'none'"/>
+                            <field name="expiration_date" widget="date" options="{'numeric': true}" optional="show"/>
+                            <field name="quantity"/>
+                            <field name="uom_id" options="{'no_open': True}"/>
+                            <field name="reason"/>
+                            <field name="disposition" class="fw-bold"/>
+                            <field name="vendor_id" options="{'no_create': True}"
+                                   invisible="disposition != 'vendor'" required="disposition == 'vendor'"/>
+                            <field name="production_location_id" options="{'no_create': True}"
+                                   invisible="disposition != 'production'" required="disposition == 'production'"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="unit_cost" optional="hide"/>
+                            <field name="value" sum="Total"/>
+                            <field name="note" optional="hide"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="loss_value"/>
+                        <field name="vendor_value"/>
+                        <field name="production_value"/>
+                    </group>
+                    <field name="notes" placeholder="How was it found? Photos can be attached in the chatter."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stores_damage_list" model="ir.ui.view">
+        <field name="name">stores.damage.list</field>
+        <field name="model">stores.damage</field>
+        <field name="arch" type="xml">
+            <list string="Damage Reports" decoration-info="state == 'to_approve'" decoration-muted="state in ('cancel', 'rejected')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="reported_by_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="loss_value" sum="Loss" optional="show"/>
+                <field name="vendor_value" sum="To Recover" optional="show"/>
+                <field name="production_value" sum="To Production" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'to_approve'"
+                       decoration-success="state == 'done'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_damage_search" model="ir.ui.view">
+        <field name="name">stores.damage.search</field>
+        <field name="model">stores.damage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="location_id"/>
+                <filter name="to_assess" string="To Assess" domain="[('state', '=', 'draft')]"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_damage" model="ir.actions.act_window">
+        <field name="name">Damage Reports</field>
+        <field name="res_model">stores.damage</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Report damaged stock</p>
+            <p>Broken, leaking, spoiled or expired items: the store team decides whether they go back to the
+               vendor, to the Kitchen / Bakery, or are scrapped.</p>
+        </field>
+    </record>
+
+    <record id="view_stores_damage_reject_form" model="ir.ui.view">
+        <field name="name">stores.damage.reject.form</field>
+        <field name="model">stores.damage.reject</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="reason" placeholder="Why is this rejected?"/></group>
+                <footer>
+                    <button name="action_reject" type="object" string="Reject" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Damage Analysis: cost impact of completed reports. -->
+    <record id="view_stores_damage_line_list" model="ir.ui.view">
+        <field name="name">stores.damage.line.list</field>
+        <field name="model">stores.damage.line</field>
+        <field name="arch" type="xml">
+            <list string="Damage Analysis" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="damage_id"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="quantity"/>
+                <field name="uom_id"/>
+                <field name="reason"/>
+                <field name="disposition"/>
+                <field name="vendor_id" optional="hide"/>
+                <field name="production_location_id" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="value" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_damage_line_pivot" model="ir.ui.view">
+        <field name="name">stores.damage.line.pivot</field>
+        <field name="model">stores.damage.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Damage Analysis">
+                <field name="location_id" type="row"/>
+                <field name="disposition" type="col"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stores_damage_line_search" model="ir.ui.view">
+        <field name="name">stores.damage.line.search</field>
+        <field name="model">stores.damage.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="vendor_id"/>
+                <filter name="scrap" string="Scrapped" domain="[('disposition', '=', 'scrap')]"/>
+                <filter name="vendor" string="Returned to Vendor" domain="[('disposition', '=', 'vendor')]"/>
+                <filter name="production" string="Sent to Production" domain="[('disposition', '=', 'production')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                    <filter name="group_disposition" string="Route" context="{'group_by': 'disposition'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_damage_analysis" model="ir.actions.act_window">
+        <field name="name">Damage Analysis</field>
+        <field name="res_model">stores.damage.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="search_view_id" ref="view_stores_damage_line_search"/>
+    </record>
+
+</odoo>
