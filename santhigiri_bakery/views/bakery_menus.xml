@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Every menu opens the Bakery's own records; the actions find the
+         company's Bakery department. -->
+    <record id="action_server_bakery_baking" model="ir.actions.server">
+        <field name="name">Baking Entries</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_baking()</field>
+    </record>
+    <record id="action_server_bakery_send" model="ir.actions.server">
+        <field name="name">Send to Supermarket</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_send()</field>
+    </record>
+    <record id="action_server_bakery_recipes" model="ir.actions.server">
+        <field name="name">Recipes</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_recipes()</field>
+    </record>
+    <record id="action_server_bakery_items" model="ir.actions.server">
+        <field name="name">Bakery Items</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_items()</field>
+    </record>
+    <record id="action_server_bakery_stock" model="ir.actions.server">
+        <field name="name">Bakery Stock</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_stock()</field>
+    </record>
+    <record id="action_server_bakery_requisitions" model="ir.actions.server">
+        <field name="name">Request from Main Store</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_requisitions()</field>
+    </record>
+    <record id="action_server_bakery_transfers" model="ir.actions.server">
+        <field name="name">Sent to Supermarket</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_transfers()</field>
+    </record>
+    <record id="action_server_bakery_analysis" model="ir.actions.server">
+        <field name="name">Baking Analysis</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_analysis()</field>
+    </record>
+    <record id="action_server_bakery_expiry" model="ir.actions.server">
+        <field name="name">Expiry Dates</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_bakery_expiry()</field>
+    </record>
+
+    <menuitem id="menu_bakery_root" name="Bakery" sequence="58"
+              web_icon="santhigiri_bakery,static/description/icon.png"
+              action="action_server_bakery_baking"
+              groups="santhigiri_bakery.group_bakery_user"/>
+
+    <menuitem id="menu_bakery_baking_top" name="Baking" parent="menu_bakery_root" sequence="10"/>
+    <menuitem id="menu_bakery_baking" name="Baking Entries" parent="menu_bakery_baking_top"
+              action="action_server_bakery_baking" sequence="10"/>
+    <menuitem id="menu_bakery_send" name="Send to Supermarket" parent="menu_bakery_baking_top"
+              action="action_server_bakery_send" sequence="20"/>
+
+    <menuitem id="menu_bakery_recipes_top" name="Recipes" parent="menu_bakery_root" sequence="20"/>
+    <menuitem id="menu_bakery_recipes" name="Recipes" parent="menu_bakery_recipes_top"
+              action="action_server_bakery_recipes" sequence="10"/>
+    <menuitem id="menu_bakery_items" name="Bakery Items" parent="menu_bakery_recipes_top"
+              action="action_server_bakery_items" sequence="20"/>
+
+    <menuitem id="menu_bakery_stock_top" name="Stock" parent="menu_bakery_root" sequence="30"/>
+    <menuitem id="menu_bakery_stock" name="Bakery Stock" parent="menu_bakery_stock_top"
+              action="action_server_bakery_stock" sequence="10"/>
+    <menuitem id="menu_bakery_requisitions" name="Request from Main Store" parent="menu_bakery_stock_top"
+              action="action_server_bakery_requisitions" sequence="20"/>
+    <menuitem id="menu_bakery_transfers" name="Sent to Supermarket" parent="menu_bakery_stock_top"
+              action="action_server_bakery_transfers" sequence="30"/>
+
+    <menuitem id="menu_bakery_reports" name="Reports" parent="menu_bakery_root" sequence="80"/>
+    <menuitem id="menu_bakery_analysis" name="Baking Analysis" parent="menu_bakery_reports"
+              action="action_server_bakery_analysis" sequence="10"/>
+    <menuitem id="menu_bakery_expiry" name="Expiry Dates" parent="menu_bakery_reports"
+              action="action_server_bakery_expiry" sequence="20"/>
+
+</odoo>

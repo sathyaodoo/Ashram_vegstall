@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bakery_send_supermarket_form" model="ir.ui.view">
+        <field name="name">bakery.send.supermarket.form</field>
+        <field name="model">bakery.send.supermarket</field>
+        <field name="arch" type="xml">
+            <form string="Send to Supermarket">
+                <p class="text-muted">Everything baked and still in date is listed; change the quantities to send
+                    less. Oldest batches go first; expired ones stay in the Bakery.</p>
+                <field name="line_ids">
+                    <list editable="bottom">
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="available_qty"/>
+                        <field name="quantity" class="fw-bold"/>
+                        <field name="uom_id"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_send" type="object" string="Send" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
