@@ -46,9 +46,6 @@
             <attribute name="class" add="d-none d-sm-inline" separator=" " />
         </xpath>
 
-        <xpath expr="//button[@t-if='showsAttachmentPopout']" position="attributes">
-            <attribute name="t-if">props.isChatterAside and showsAttachmentPopout</attribute>
-        </xpath>
         <xpath expr="//button[@t-on-click='onClickSearch']" position="after">
         	<button
                 class="btn btn-link text-action px-1"
