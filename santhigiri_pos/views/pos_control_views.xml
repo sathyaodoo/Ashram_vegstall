@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reasons -->
+    <record id="pos_control_reason_view_list" model="ir.ui.view">
+        <field name="name">pos.control.reason.list</field>
+        <field name="model">pos.control.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="for_discount"/>
+                <field name="for_complimentary"/>
+                <field name="for_price"/>
+                <field name="for_refund"/>
+                <field name="for_void"/>
+                <field name="note_required"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_control_reason_action" model="ir.actions.act_window">
+        <field name="name">Control Reasons</field>
+        <field name="res_model">pos.control.reason</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a reason</p>
+            <p>Reasons the cashier picks for a discount, a complimentary item,
+               a changed price, a refund or a cancelled item.</p>
+        </field>
+    </record>
+
+    <!-- Log -->
+    <record id="pos_control_log_view_list" model="ir.ui.view">
+        <field name="name">pos.control.log.list</field>
+        <field name="model">pos.control.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="date"/>
+                <field name="control_type" widget="badge"
+                       decoration-info="control_type == 'discount'"
+                       decoration-success="control_type == 'complimentary'"
+                       decoration-warning="control_type in ('price', 'refund')"
+                       decoration-danger="control_type == 'void'"/>
+                <field name="config_id"/>
+                <field name="order_ref"/>
+                <field name="employee_id"/>
+                <field name="user_id" optional="hide"/>
+                <field name="product_id"/>
+                <field name="qty"/>
+                <field name="original_price" optional="hide"/>
+                <field name="final_price" optional="hide"/>
+                <field name="discount" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="reason_id"/>
+                <field name="note"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_control_log_view_form" model="ir.ui.view">
+        <field name="name">pos.control.log.form</field>
+        <field name="model">pos.control.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="control_type"/>
+                            <field name="date"/>
+                            <field name="config_id"/>
+                            <field name="session_id"/>
+                            <field name="order_id"/>
+                            <field name="order_ref"/>
+                            <field name="refunded_order_id" invisible="not refunded_order_id"/>
+                            <field name="employee_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="qty"/>
+                            <field name="original_price"/>
+                            <field name="final_price"/>
+                            <field name="discount"/>
+                            <field name="amount"/>
+                            <field name="reason_id"/>
+                            <field name="note"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_control_log_view_pivot" model="ir.ui.view">
+        <field name="name">pos.control.log.pivot</field>
+        <field name="model">pos.control.log</field>
+        <field name="arch" type="xml">
+            <pivot sample="1">
+                <field name="control_type" type="row"/>
+                <field name="reason_id" type="row"/>
+                <field name="config_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="pos_control_log_view_search" model="ir.ui.view">
+        <field name="name">pos.control.log.search</field>
+        <field name="model">pos.control.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="employee_id"/>
+                <field name="reason_id"/>
+                <field name="order_ref"/>
+                <field name="config_id"/>
+                <filter name="discount" string="Discounts" domain="[('control_type', '=', 'discount')]"/>
+                <filter name="complimentary" string="Complimentary" domain="[('control_type', '=', 'complimentary')]"/>
+                <filter name="price" string="Price Overrides" domain="[('control_type', '=', 'price')]"/>
+                <filter name="refund" string="Refunds" domain="[('control_type', '=', 'refund')]"/>
+                <filter name="void" string="Voids" domain="[('control_type', '=', 'void')]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('date', '&gt;=', 'today')]"/>
+                <filter name="filter_date" date="date"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'control_type'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason_id'}"/>
+                    <filter name="group_config" string="Counter" context="{'group_by': 'config_id'}"/>
+                    <filter name="group_employee" string="Cashier" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pos_control_log_action" model="ir.actions.act_window">
+        <field name="name">Discounts, Refunds &amp; Voids</field>
+        <field name="res_model">pos.control.log</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing logged yet</p>
+            <p>Every discount, complimentary item, changed price, refund and
+               cancelled kitchen item at the counters, with the cashier's reason.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_control_log" name="Discounts, Refunds &amp; Voids"
+              parent="point_of_sale.menu_point_rep" action="pos_control_log_action" sequence="6"/>
+    <menuitem id="menu_pos_control_reason" name="Control Reasons"
+              parent="point_of_sale.menu_point_config_product" action="pos_control_reason_action"
+              groups="point_of_sale.group_pos_manager" sequence="60"/>
+</odoo>

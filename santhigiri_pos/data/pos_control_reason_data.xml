@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Starting list; the client edits it in Point of Sale > Configuration > Control Reasons. -->
+    <record id="reason_staff" model="pos.control.reason">
+        <field name="name">Staff / Ashram member</field>
+        <field name="sequence">10</field>
+        <field name="for_refund" eval="False"/>
+        <field name="for_void" eval="False"/>
+    </record>
+    <record id="reason_regular" model="pos.control.reason">
+        <field name="name">Regular / bulk customer</field>
+        <field name="sequence">20</field>
+        <field name="for_complimentary" eval="False"/>
+        <field name="for_refund" eval="False"/>
+        <field name="for_void" eval="False"/>
+    </record>
+    <record id="reason_guest" model="pos.control.reason">
+        <field name="name">Guest of the Ashram</field>
+        <field name="sequence">30</field>
+        <field name="for_price" eval="False"/>
+        <field name="for_refund" eval="False"/>
+        <field name="for_void" eval="False"/>
+    </record>
+    <record id="reason_quality" model="pos.control.reason">
+        <field name="name">Quality complaint</field>
+        <field name="sequence">40</field>
+        <field name="for_price" eval="False"/>
+    </record>
+    <record id="reason_near_expiry" model="pos.control.reason">
+        <field name="name">Near expiry / damaged pack</field>
+        <field name="sequence">50</field>
+        <field name="for_complimentary" eval="False"/>
+        <field name="for_void" eval="False"/>
+    </record>
+    <record id="reason_wrong_entry" model="pos.control.reason">
+        <field name="name">Wrong item / entered by mistake</field>
+        <field name="sequence">60</field>
+        <field name="for_discount" eval="False"/>
+        <field name="for_complimentary" eval="False"/>
+    </record>
+    <record id="reason_customer_changed" model="pos.control.reason">
+        <field name="name">Customer changed / cancelled the order</field>
+        <field name="sequence">70</field>
+        <field name="for_discount" eval="False"/>
+        <field name="for_complimentary" eval="False"/>
+        <field name="for_price" eval="False"/>
+    </record>
+    <record id="reason_price_wrong" model="pos.control.reason">
+        <field name="name">Shelf price differs from system</field>
+        <field name="sequence">80</field>
+        <field name="for_discount" eval="False"/>
+        <field name="for_complimentary" eval="False"/>
+        <field name="for_refund" eval="False"/>
+        <field name="for_void" eval="False"/>
+    </record>
+    <record id="reason_other" model="pos.control.reason">
+        <field name="name">Other</field>
+        <field name="sequence">100</field>
+        <field name="note_required" eval="True"/>
+    </record>
+</odoo>
