@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="product_template_form_masters" model="ir.ui.view">
+        <field name="name">product.template.form.masters</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_lots_and_weight']" position="inside">
+                <field name="storage_condition"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_form_masters_purchase" model="ir.ui.view">
+        <field name="name">product.template.form.masters.purchase</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="purchase.view_product_supplier_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='purchase']" position="inside">
+                <field name="last_purchase_price" widget="monetary" options="{'currency_field': 'currency_id'}"
+                       invisible="not last_purchase_date"/>
+                <field name="last_purchase_partner_id" invisible="not last_purchase_date"/>
+                <field name="last_purchase_date" invisible="not last_purchase_date"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

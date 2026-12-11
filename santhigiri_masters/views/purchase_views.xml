@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vendor Price History: confirmed PO lines of one vendor. -->
+    <record id="view_masters_price_history_list" model="ir.ui.view">
+        <field name="name">purchase.order.line.price.history</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Price History" create="0" edit="0" delete="0">
+                <field name="date_approve"/>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="product_qty"/>
+                <field name="product_uom_id" string="Unit"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="price_unit" widget="monetary"/>
+                <field name="price_subtotal" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_masters_price_history_search" model="ir.ui.view">
+        <field name="name">purchase.order.line.price.history.search</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="order_id"/>
+                <filter name="filter_date" string="Date" date="date_approve"/>
+                <group>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_approve:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vendor Rejection History: receipts with rejected or short quantities. -->
+    <record id="view_masters_rejection_list" model="ir.ui.view">
+        <field name="name">stock.move.vendor.rejections</field>
+        <field name="model">stock.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Rejection History" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="picking_id"/>
+                <field name="origin"/>
+                <field name="product_id"/>
+                <field name="product_uom_qty" string="Ordered"/>
+                <field name="quantity" string="Accepted"/>
+                <field name="stores_rejected_qty" decoration-danger="stores_rejected_qty &gt; 0"/>
+                <field name="masters_short_qty" decoration-warning="masters_short_qty &gt; 0"/>
+                <field name="product_uom" string="Unit"/>
+                <field name="stores_reject_reason"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

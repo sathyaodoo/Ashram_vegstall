@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_masters_vendor_block_form" model="ir.ui.view">
+        <field name="name">masters.vendor.block.form</field>
+        <field name="model">masters.vendor.block</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="partner_id" invisible="1"/>
+                <group><field name="reason" placeholder="Why is this vendor blocked? (quality, delivery, pricing...)"/></group>
+                <footer>
+                    <button name="action_block" type="object" string="Block Vendor" class="btn-danger"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
