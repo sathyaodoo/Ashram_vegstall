@@ -1,0 +1,214 @@
+// ---------------------------------------------------------------------------
+// Chatter
+// ---------------------------------------------------------------------------
+// The chatter is where most of the reading happens on a record, so it follows
+// the same surface, border and type rules as the rest of the theme rather than
+// looking like a bolted-on panel.
+// ---------------------------------------------------------------------------
+
+.o-mail-Chatter {
+    background-color: var(--iza-surface);
+
+    // Toolbar
+
+    .o-mail-Chatter-top {
+        padding: 0 var(--iza-space-3) var(--iza-space-2);
+        border-bottom: 1px solid var(--iza-border);
+        background-color: var(--iza-surface);
+    }
+
+    .o-mail-Chatter-topbar {
+        padding-block: var(--iza-space-2);
+
+        .btn {
+            font-size: var(--iza-font-dense);
+        }
+    }
+
+    // Messages
+
+    .o-mail-Message {
+        padding: var(--iza-space-2) var(--iza-space-3);
+        border-radius: var(--iza-radius-md);
+
+        @include iza-transition(background-color);
+
+        &:hover {
+            background-color: var(--iza-surface-hover);
+        }
+
+        .o-mail-Message-author {
+            color: var(--iza-text);
+            font-size: var(--iza-font-dense);
+            font-weight: var(--iza-weight-semibold);
+        }
+
+        .o-mail-Message-date,
+        .o-mail-Message-header small {
+            color: var(--iza-text-muted);
+            font-size: var(--iza-font-caption);
+        }
+
+        .o-mail-Message-body {
+            color: var(--iza-text);
+            font-size: var(--iza-font-dense);
+            line-height: 1.55;
+        }
+
+        .o-mail-Message-avatar {
+            border-radius: var(--iza-radius-pill);
+            box-shadow: 0 0 0 1px var(--iza-border);
+        }
+
+        // Hover actions: present but quiet until the message is pointed at,
+        // and always visible once one of them holds focus.
+        .o-mail-Message-actions {
+            border: 1px solid var(--iza-border);
+            border-radius: var(--iza-radius-md);
+            background-color: var(--iza-surface-raised);
+            box-shadow: var(--iza-shadow-sm);
+
+            .btn {
+                color: var(--iza-text-secondary);
+
+                &:hover {
+                    color: var(--iza-text);
+                }
+            }
+        }
+    }
+
+    // Mentions and internal links inside a message
+
+    .o-mail-Message-body .o_mail_redirect,
+    .o-mail-Message-body a.o_mention {
+        padding: 0 3px;
+        border-radius: var(--iza-radius-xs);
+        background-color: var(--iza-primary-soft);
+        color: var(--iza-primary-text);
+        font-weight: var(--iza-weight-medium);
+        text-decoration: none;
+    }
+
+    // Tracking values and system notifications read as metadata, not as posts.
+
+    .o-mail-NotificationMessage,
+    .o-mail-Message-notification {
+        color: var(--iza-text-secondary);
+        font-size: var(--iza-font-caption);
+    }
+
+    // Activities
+
+    .o-mail-Activity {
+        margin-bottom: var(--iza-space-2);
+        padding: var(--iza-space-3);
+        border: 1px solid var(--iza-border);
+        border-radius: var(--iza-radius-md);
+        background-color: var(--iza-surface);
+
+        .o-mail-Activity-user {
+            color: var(--iza-text);
+            font-size: var(--iza-font-dense);
+            font-weight: var(--iza-weight-medium);
+        }
+
+        .o-mail-Activity-note,
+        .o-mail-Activity-info {
+            color: var(--iza-text-secondary);
+            font-size: var(--iza-font-caption);
+        }
+    }
+
+    // Attachments
+
+    .o-mail-AttachmentCard,
+    .o-mail-AttachmentImage {
+        border: 1px solid var(--iza-border);
+        border-radius: var(--iza-radius-md);
+        background-color: var(--iza-surface);
+
+        @include iza-transition(border-color, background-color);
+
+        &:hover {
+            border-color: var(--iza-border-strong);
+            background-color: var(--iza-surface-hover);
+        }
+    }
+
+    // Composer
+
+    .o-mail-Composer {
+        .o-mail-Composer-input {
+            border: 1px solid var(--iza-border-strong);
+            border-radius: var(--iza-radius-md);
+            background-color: var(--iza-surface);
+            color: var(--iza-text);
+            font-size: var(--iza-font-dense);
+
+            @include iza-transition(border-color, box-shadow);
+
+            &::placeholder {
+                color: var(--iza-text-muted);
+            }
+
+            &:focus {
+                @include iza-focus-inset();
+            }
+        }
+
+        .o-mail-Composer-footer .btn {
+            font-size: var(--iza-font-dense);
+        }
+    }
+}
+
+// A message about to leave the building is not the same action as an internal
+// note, so the send button changes tone with the composer mode.
+.o-mail-Chatter-top:has(.o-mail-Chatter-sendMessage.active) .o-mail-Composer-send {
+    --btn-bg: var(--iza-danger);
+    --btn-border-color: var(--iza-danger);
+    --btn-hover-bg: var(--iza-danger);
+    --btn-hover-border-color: var(--iza-danger);
+    --btn-active-bg: var(--iza-danger);
+    --btn-active-border-color: var(--iza-danger);
+}
+
+// Side chatter: the resize handle stays a 5px hit area, now with a visible
+// hover state so it can be found without guessing.
+
+.o-mail-Form-chatter.o-aside {
+    border-left: 1px solid var(--iza-border);
+
+    .iza_chatter_resize {
+        top: 0;
+        bottom: 0;
+        z-index: 1;
+        width: 5px;
+        height: 100%;
+        cursor: col-resize;
+        position: absolute;
+        background-color: transparent;
+
+        @include iza-transition(background-color);
+
+        &:hover {
+            background-color: var(--iza-primary-soft);
+        }
+    }
+}
+
+// Bottom chatter sits inside the form sheet, so it needs a separator instead
+// of a border on every side.
+
+.o-mail-Form-chatter.o-isInFormSheetBg {
+    border-top: 1px solid var(--iza-border);
+    background-color: var(--iza-surface);
+}
+
+@include media-breakpoint-down(md) {
+    .o-mail-Form-chatter.o-aside {
+        border-left: 0;
+        border-top: 1px solid var(--iza-border);
+    }
+}
