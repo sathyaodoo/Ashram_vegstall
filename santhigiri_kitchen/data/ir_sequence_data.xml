@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Prefix left empty on purpose: santhigiri_stores' fy_sequence builds
+         COOK/26-27/0001 around the running number. -->
+    <data noupdate="1">
+
+        <record id="seq_kitchen_cooking" model="ir.sequence">
+            <field name="name">Cooking Entry</field>
+            <field name="code">kitchen.cooking</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

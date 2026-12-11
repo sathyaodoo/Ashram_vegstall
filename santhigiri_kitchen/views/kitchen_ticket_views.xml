@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Station displays (kitchen / juice counter tablets) -->
+    <record id="action_kitchen_display_kitchen" model="ir.actions.client">
+        <field name="name">Kitchen Display</field>
+        <field name="tag">santhigiri_kitchen.display</field>
+        <field name="params" eval="{'station': 'kitchen'}"/>
+    </record>
+    <record id="action_kitchen_display_juice" model="ir.actions.client">
+        <field name="name">Juice Counter Display</field>
+        <field name="tag">santhigiri_kitchen.display</field>
+        <field name="params" eval="{'station': 'juice'}"/>
+    </record>
+
+    <!-- Ticket history -->
+    <record id="view_kitchen_ticket_list" model="ir.ui.view">
+        <field name="name">kitchen.ticket.list</field>
+        <field name="model">kitchen.ticket</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false"
+                  decoration-info="state == 'new'" decoration-warning="state == 'preparing'"
+                  decoration-muted="state == 'cancel'">
+                <field name="create_date" string="Sent At"/>
+                <field name="station"/>
+                <field name="name"/>
+                <field name="floor_id" optional="show"/>
+                <field name="order_ref"/>
+                <field name="preset_id" optional="show"/>
+                <field name="waiter"/>
+                <field name="date_preparing" optional="hide"/>
+                <field name="date_ready"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'" decoration-warning="state == 'preparing'"
+                       decoration-success="state == 'ready'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kitchen_ticket_form" model="ir.ui.view">
+        <field name="name">kitchen.ticket.form</field>
+        <field name="model">kitchen.ticket</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <header>
+                    <button name="action_kitchen_next" type="object" string="Start Preparing"
+                            class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_kitchen_next" type="object" string="Ready"
+                            class="btn-primary" invisible="state != 'preparing'"/>
+                    <button name="action_kitchen_recall" type="object" string="Recall"
+                            invisible="state != 'ready'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,preparing,ready"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="station"/>
+                            <field name="floor_id" invisible="not floor_id"/>
+                            <field name="order_ref"/>
+                            <field name="preset_id" invisible="not preset_id"/>
+                            <field name="waiter"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Sent At"/>
+                            <field name="date_preparing"/>
+                            <field name="date_ready"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="note" invisible="not note"/>
+                    <field name="line_ids">
+                        <list>
+                            <field name="product_id"/>
+                            <field name="qty"/>
+                            <field name="cancelled_qty"/>
+                            <field name="note"/>
+                            <field name="is_serve"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kitchen_ticket_search" model="ir.ui.view">
+        <field name="name">kitchen.ticket.search</field>
+        <field name="model">kitchen.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_ref"/>
+                <field name="waiter"/>
+                <filter name="open" string="Waiting" domain="[('state', 'in', ('new', 'preparing'))]"/>
+                <filter name="ready" string="Ready" domain="[('state', '=', 'ready')]"/>
+                <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="today" string="Today"
+                        domain="[('create_date', '>=', datetime.datetime.combine(context_today(), datetime.time(0, 0, 0)).to_utc().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="sent_on" string="Sent On" date="create_date"/>
+                <group>
+                    <filter name="group_station" string="Station" context="{'group_by': 'station'}"/>
+                    <filter name="group_preset" string="Order Type" context="{'group_by': 'preset_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kitchen_ticket" model="ir.actions.act_window">
+        <field name="name">Kitchen Tickets</field>
+        <field name="res_model">kitchen.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No tickets yet</p>
+            <p>Tickets are created when a waiter taps <b>Send</b> on a restaurant POS order.</p>
+        </field>
+    </record>
+
+</odoo>

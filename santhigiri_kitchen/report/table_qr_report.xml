@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Table QR codes for ordering, made here rather than on odoo.com. -->
+    <record id="action_report_table_qr" model="ir.actions.report">
+        <field name="name">Table QR Codes</field>
+        <field name="model">pos.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_kitchen.report_table_qr</field>
+        <field name="report_file">santhigiri_kitchen.report_table_qr</field>
+        <field name="print_report_name">'Table QR Codes - %s' % object.name</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_config"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_table_qr">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="config">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <t t-set="rows" t-value="config._kitchen_table_qr_rows()"/>
+                        <p t-if="not rows" class="text-muted">
+                            Set the Self Order mode of <t t-esc="config.name"/> to "QR menu + Ordering" to print table QR codes.
+                        </p>
+                        <!-- Plain table: the PDF engine has no flexbox grid. -->
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 12px;">
+                            <tr t-foreach="config._kitchen_table_qr_pairs(rows)" t-as="pair" style="page-break-inside: avoid;">
+                                <td t-foreach="pair" t-as="row"
+                                    style="width: 50%; border: 1px solid #999; border-radius: 8px; padding: 14px; text-align: center; vertical-align: top;">
+                                    <div style="font-size: 14px; color: #666;" t-esc="row['floor']"/>
+                                    <div style="font-size: 30px; font-weight: bold; margin: 2px 0 8px;">Table <t t-esc="row['table']"/></div>
+                                    <img t-att-src="row['qr_src']" style="width: 200px; height: 200px;" alt="QR code"/>
+                                    <div style="font-size: 16px; font-weight: bold; margin-top: 8px;">Scan to see the menu and order</div>
+                                    <div style="font-size: 9px; color: #888; word-break: break-all;" t-esc="row['url']"/>
+                                </td>
+                                <td t-if="len(pair) == 1" style="width: 50%;"/>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

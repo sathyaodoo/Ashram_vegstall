@@ -1,0 +1,12 @@
+.pos .product.o_kitchen_sold_out {
+    opacity: 0.5;
+
+    .product-img img {
+        filter: grayscale(1);
+    }
+}
+
+.pos .product .o_kitchen_left {
+    z-index: 1;
+    font-size: 0.75rem;
+}

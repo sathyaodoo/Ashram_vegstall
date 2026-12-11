@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The kitchen's view of a Bill of Materials: a versioned recipe. -->
+    <record id="mrp_bom_view_form_kitchen" model="ir.ui.view">
+        <field name="name">mrp.bom.form.kitchen</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="mode">primary</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_recipe_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="recipe_state != 'draft'" groups="santhigiri_kitchen.group_kitchen_manager"/>
+                    <button name="action_recipe_new_version" type="object" string="New Version"
+                            invisible="recipe_state != 'approved'" groups="santhigiri_kitchen.group_kitchen_manager"/>
+                    <button name="action_recipe_reset_draft" type="object" string="Reset to Draft"
+                            invisible="recipe_state != 'approved' or cooking_count" groups="santhigiri_kitchen.group_kitchen_manager"/>
+                    <field name="recipe_state" widget="statusbar"/>
+                </header>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_view_cookings" type="object" class="oe_stat_button" icon="fa-fire"
+                        invisible="not cooking_count">
+                    <field name="cooking_count" widget="statinfo" string="Cooked"/>
+                </button>
+            </div>
+            <field name="product_tmpl_id" position="attributes">
+                <attribute name="string">Item</attribute>
+                <attribute name="domain">[('kitchen_item_type', 'in', ('semi', 'dish'))]</attribute>
+                <attribute name="readonly">recipe_state == 'approved'</attribute>
+            </field>
+            <label for="product_qty" position="attributes">
+                <attribute name="string">Standard Yield</attribute>
+            </label>
+            <field name="product_qty" position="attributes">
+                <attribute name="readonly">recipe_state == 'approved'</attribute>
+            </field>
+            <field name="product_uom_id" position="attributes">
+                <attribute name="readonly">recipe_state == 'approved'</attribute>
+            </field>
+            <field name="code" position="before">
+                <field name="recipe_version"/>
+                <field name="effective_date" readonly="recipe_state == 'approved'"/>
+                <field name="approved_by_id" invisible="not approved_by_id"/>
+                <field name="approved_on" invisible="not approved_on"/>
+            </field>
+            <field name="type" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="bom_line_ids" position="attributes">
+                <attribute name="readonly">recipe_state == 'approved'</attribute>
+                <attribute name="string">Ingredients</attribute>
+            </field>
+            <page name="components" position="attributes">
+                <attribute name="string">Ingredients</attribute>
+            </page>
+            <page name="components" position="after">
+                <page string="Recipe" name="recipe">
+                    <group>
+                        <group string="Serving">
+                            <field name="portion_size"/>
+                            <field name="cook_time"/>
+                            <field name="expected_wastage" readonly="recipe_state == 'approved'"/>
+                            <field name="allergens"/>
+                        </group>
+                        <group string="Cost (current item costs)">
+                            <field name="recipe_cost"/>
+                            <field name="portion_cost"/>
+                        </group>
+                    </group>
+                    <field name="recipe_note" placeholder="Method: steps, temperatures, timings..."/>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="mrp_bom_view_list_kitchen" model="ir.ui.view">
+        <field name="name">mrp.bom.list.kitchen</field>
+        <field name="model">mrp.bom</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <list string="Recipes" decoration-muted="recipe_state == 'draft'">
+                <field name="product_tmpl_id" string="Item"/>
+                <field name="recipe_version" string="Ver."/>
+                <field name="effective_date"/>
+                <field name="product_qty" string="Std. Yield"/>
+                <field name="product_uom_id" string="Unit"/>
+                <field name="portion_size" optional="show"/>
+                <field name="expected_wastage" optional="show"/>
+                <field name="portion_cost" optional="show"/>
+                <field name="approved_by_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="recipe_state" widget="badge" decoration-success="recipe_state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mrp_bom_view_search_kitchen" model="ir.ui.view">
+        <field name="name">mrp.bom.search.kitchen</field>
+        <field name="model">mrp.bom</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <search string="Recipes">
+                <field name="product_tmpl_id" string="Item"/>
+                <field name="bom_line_ids" string="Ingredient" filter_domain="[('bom_line_ids.product_id', 'ilike', self)]"/>
+                <filter string="Approved" name="approved" domain="[('recipe_state', '=', 'approved')]"/>
+                <filter string="Draft" name="draft" domain="[('recipe_state', '=', 'draft')]"/>
+                <separator/>
+                <filter string="Dishes" name="dishes" domain="[('product_tmpl_id.kitchen_item_type', '=', 'dish')]"/>
+                <filter string="Semi-finished" name="semi" domain="[('product_tmpl_id.kitchen_item_type', '=', 'semi')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Item" name="groupby_item" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter string="Status" name="groupby_state" context="{'group_by': 'recipe_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kitchen_recipe" model="ir.actions.act_window">
+        <field name="name">Recipes</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_kitchen_recipe', '=', True)]</field>
+        <field name="context">{'default_consumption': 'flexible', 'default_type': 'normal'}</field>
+        <field name="search_view_id" ref="mrp_bom_view_search_kitchen"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_bom_view_list_kitchen')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('mrp_bom_view_form_kitchen')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write the first recipe</p>
+            <p>A recipe lists the ingredients for one batch and what the batch yields. Once approved it is locked; a change becomes a new version.</p>
+        </field>
+    </record>
+
+</odoo>

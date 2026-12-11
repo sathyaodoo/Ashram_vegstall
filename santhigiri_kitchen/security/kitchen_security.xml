@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="res_groups_privilege_kitchen" model="res.groups.privilege">
+            <field name="name">Kitchen</field>
+            <field name="category_id" ref="base.module_category_supply_chain"/>
+        </record>
+
+        <!-- Cooks: records Cooking Entries, reads recipes. -->
+        <record id="group_kitchen_user" model="res.groups">
+            <field name="name">Cook</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_privilege_kitchen"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('mrp.group_mrp_user'))]"/>
+            <field name="comment">Records Cooking Entries on the kitchen tablet and reads the recipes.</field>
+        </record>
+
+        <!-- Owns the recipes and the kitchen set-up. -->
+        <record id="group_kitchen_manager" model="res.groups">
+            <field name="name">Kitchen Manager</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="res_groups_privilege_kitchen"/>
+            <field name="implied_ids" eval="[(4, ref('group_kitchen_user')), (4, ref('mrp.group_mrp_manager'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Creates, approves and versions recipes; cancels Cooking Entries; sets the kitchen up.</field>
+        </record>
+
+    </data>
+
+    <data noupdate="1">
+
+        <record id="rule_kitchen_cooking_company" model="ir.rule">
+            <field name="name">Cooking Entry: multi-company</field>
+            <field name="model_id" ref="model_kitchen_cooking"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_kitchen_cooking_line_company" model="ir.rule">
+            <field name="name">Cooking Entry line: multi-company</field>
+            <field name="model_id" ref="model_kitchen_cooking_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_kitchen_ticket_company" model="ir.rule">
+            <field name="name">Kitchen Ticket: multi-company</field>
+            <field name="model_id" ref="model_kitchen_ticket"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_kitchen_ticket_line_company" model="ir.rule">
+            <field name="name">Kitchen Ticket Item: multi-company</field>
+            <field name="model_id" ref="model_kitchen_ticket_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_kitchen_day_close_company" model="ir.rule">
+            <field name="name">Day Close: multi-company</field>
+            <field name="model_id" ref="model_kitchen_day_close"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_kitchen_day_close_line_company" model="ir.rule">
+            <field name="name">Day Close line: multi-company</field>
+            <field name="model_id" ref="model_kitchen_day_close_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

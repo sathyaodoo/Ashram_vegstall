@@ -1,0 +1,121 @@
+.o_kds {
+    background-color: $o-webclient-background-color;
+    color: $o-main-text-color;
+
+    .o_kds_header {
+        background-color: $o-view-background-color;
+
+        h2 {
+            color: $o-main-text-color;
+        }
+    }
+
+    .o_kds_badge {
+        font-size: 1rem;
+        padding: 0.45em 0.9em;
+    }
+
+    .o_kds_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .o_kds_ticket {
+        border-top-width: 6px;
+        font-size: 1.15rem;
+        color: $o-main-text-color;
+        background-color: $o-view-background-color;
+
+        .card-header,
+        .list-group-item,
+        .card-footer {
+            color: $o-main-text-color;
+            background-color: transparent;
+        }
+
+        .o_kds_ticket_name {
+            font-size: 1.35rem;
+        }
+
+        .o_kds_time {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .o_kds_product {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .btn {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 0.7rem 1rem;
+        }
+    }
+
+    .o_kds_state_new {
+        border-top-color: $info;
+    }
+
+    .o_kds_state_preparing {
+        border-top-color: $warning;
+    }
+
+    .o_kds_state_ready {
+        border-top-color: $success;
+        opacity: 0.85;
+    }
+
+    .o_kds_late_amber .o_kds_time {
+        color: $warning;
+    }
+
+    .o_kds_late_red {
+        border-color: $danger;
+
+        .o_kds_time {
+            color: $danger;
+        }
+    }
+
+    .o_kds_badge_new {
+        background-color: $info;
+        color: $white;
+    }
+
+    .o_kds_badge_preparing {
+        background-color: $warning;
+        color: $black;
+    }
+
+    .o_kds_serve {
+        font-size: 0.85rem;
+        background-color: $success;
+        color: $white;
+    }
+
+    .o_kds_cancelled {
+        text-decoration: line-through;
+        color: $danger;
+    }
+
+    .o_kds_note {
+        color: $o-main-text-color;
+        opacity: 0.8;
+    }
+}
+
+.o_kds .o_kds_order_type {
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+    background-color: #e67e22;
+
+    &.o_kds_order_type_online {
+        background-color: #8e44ad;
+    }
+}
