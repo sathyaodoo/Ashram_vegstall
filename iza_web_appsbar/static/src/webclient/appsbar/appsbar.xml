@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <t t-name="iza_web_appsbar.AppsBar">
+        <nav
+            class="iza_apps_sidebar_panel"
+            t-att-class="{ iza_flyout_open: state.flyoutOpen }"
+            aria-label="Applications"
+        >
+            <div class="iza_apps_sidebar" t-ref="scroller">
+                <ul class="iza_apps_sidebar_menu" role="list">
+                    <t t-foreach="this.appMenuService.getAppsMenuItems()" t-as="app" t-key="app.id">
+                        <li
+                            class="iza_apps_sidebar_item"
+                            t-att-class="{ active: isCurrentApp(app) }"
+                        >
+                            <a
+                                class="iza_apps_sidebar_link"
+                                t-att-href="app.href"
+                                t-att-data-menu-id="app.id"
+                                t-att-data-menu-xmlid="app.xmlid"
+                                t-att-data-action-id="app.actionID"
+                                t-att-data-tooltip="tooltipFor(app)"
+                                data-tooltip-position="right"
+                                t-att-aria-current="isCurrentApp(app) ? 'page' : false"
+                                t-on-click.prevent="(ev) => this._onAppClick(app, ev)"
+                                t-on-pointerenter="(ev) => this._onAppPointerEnter(app, ev)"
+                                t-on-pointerleave="() => this._onAppPointerLeave()"
+                            >
+                                <img
+                                    class="iza_apps_sidebar_icon"
+                                    t-att-src="app.webIconData || '/base/static/description/icon.png'"
+                                    alt=""
+                                />
+                                <span class="iza_apps_sidebar_name" t-out="app.label"/>
+                            </a>
+                        </li>
+                    </t>
+                </ul>
+
+                <div class="iza_apps_sidebar_footer">
+                    <div t-if="sidebarImageUrl" class="iza_apps_sidebar_logo">
+                        <img class="img-fluid" t-att-src="sidebarImageUrl" alt="Logo"/>
+                    </div>
+                    <button
+                        type="button"
+                        class="iza_apps_sidebar_toggle"
+                        t-att-title="toggleLabel"
+                        t-att-aria-label="toggleLabel"
+                        t-att-data-tooltip="showTooltips ? toggleLabel : false"
+                        data-tooltip-position="right"
+                        t-att-aria-expanded="isCollapsed ? 'false' : 'true'"
+                        t-on-click="(ev) => this._onToggleSidebar(ev)"
+                    >
+                        <i t-att-class="toggleIcon" role="presentation"/>
+                        <span class="iza_apps_sidebar_name" t-out="toggleLabel"/>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </t>
+
+</templates>

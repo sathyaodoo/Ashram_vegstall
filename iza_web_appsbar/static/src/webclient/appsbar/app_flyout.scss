@@ -1,0 +1,133 @@
+// ---------------------------------------------------------------------------
+// Rail flyout
+// ---------------------------------------------------------------------------
+// The cascading menu that opens beside the application rail.
+//
+// Every colour, radius, shadow and duration here is an existing theme token, so
+// the menu follows the light and dark schemes and the configured brand colour
+// without defining a surface of its own. There is no new palette, and nothing
+// below ever names a literal colour - which is what keeps a white panel out of
+// dark mode and a dark one out of light.
+//
+// The panels are rendered into Odoo's overlay container at body level, so they
+// are laid out in viewport coordinates and cannot be clipped by the rail's
+// `overflow: hidden` or by the transform that slides it in and out. The rail
+// itself is untouched: same icons, same sizes, same spacing, same position.
+// ---------------------------------------------------------------------------
+
+@keyframes iza-flyout-in {
+    from {
+        opacity: 0;
+        // Out of the thing that opened it, and a little down: the slight
+        // vertical component is what makes a submenu feel like it grew from its
+        // parent entry rather than simply arriving beside it.
+        transform: translateX(-10px) translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) translateY(0);
+    }
+}
+
+.iza_flyout_panel {
+    position: fixed;
+    // Above the rail and the navbar, below Odoo's dialogs.
+    z-index: 1045;
+
+    padding: var(--iza-space-1);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-surface-raised);
+    box-shadow: var(--iza-shadow-lg);
+
+    // A long menu scrolls rather than running off the screen; the panel places
+    // itself to stay on screen, and this is the backstop for the extreme case.
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    @include iza-scrollbar(6px);
+
+    // 200-300ms, as asked. `--iza-duration-slow` is the theme's overlay step,
+    // so this opens at the same speed as every other panel in the product.
+    animation: iza-flyout-in var(--iza-duration-slow) var(--iza-ease);
+}
+
+// The application's name, at the top of the first panel.
+//
+// Quiet and small: it says where you are, and must not compete with the entries
+// below it, which are the things you came to click.
+.iza_flyout_title {
+    padding: var(--iza-space-1) var(--iza-space-2) var(--iza-space-2);
+    margin-bottom: var(--iza-space-1);
+    border-bottom: 1px solid var(--iza-border);
+
+    color: var(--iza-text-muted);
+    font-size: var(--iza-font-caption);
+    font-weight: var(--iza-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    @include iza-truncate;
+}
+
+.iza_flyout_item {
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-2);
+
+    min-height: 30px;
+    padding: var(--iza-space-1) var(--iza-space-2);
+    border-radius: var(--iza-radius-sm);
+
+    color: var(--iza-text);
+    font-size: var(--iza-font-dense);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    @include iza-transition(background-color, color);
+    @include iza-focus-ring(-2px, var(--iza-radius-sm));
+
+    &:hover,
+    &.open {
+        background-color: var(--iza-surface-hover);
+        color: var(--iza-text);
+        text-decoration: none;
+    }
+
+    // The entry whose submenu is open stays marked while the pointer is away
+    // in that submenu, so the trail back is always visible.
+    &.open {
+        background-color: var(--iza-primary-soft);
+        color: var(--iza-primary-text);
+    }
+}
+
+.iza_flyout_label {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    @include iza-truncate;
+}
+
+.iza_flyout_caret {
+    flex: 0 0 auto;
+    font-size: var(--iza-font-caption);
+    color: var(--iza-text-muted);
+
+    .iza_flyout_item.open & {
+        color: var(--iza-primary-text);
+    }
+}
+
+// Reduced motion
+//
+// The delay before a level opens is the interaction, not decoration, so it
+// stays. Only the travel goes: the panel appears where it belongs.
+
+@media (prefers-reduced-motion: reduce) {
+    .iza_flyout_panel {
+        animation: none;
+    }
+}

@@ -1,0 +1,308 @@
+// ---------------------------------------------------------------------------
+// Application navigation rail
+// ---------------------------------------------------------------------------
+// Three states driven by one CSS variable and a body class written server side:
+//
+//   iza_sidebar_type_large      labelled rail   (240px)
+//   iza_sidebar_type_small      icon rail       (68px)
+//   iza_sidebar_type_invisible  hidden
+//
+// The active application is marked with an accent bar and a soft tint rather
+// than a saturated block, so a long list of apps stays calm and the current one
+// is still unmistakable.
+// ---------------------------------------------------------------------------
+
+.iza_apps_sidebar_panel {
+    width: var(--iza-sidebar-width, 0);
+    background-color: var(--iza-rail-bg);
+    overflow: hidden;
+
+    // An inset shadow rather than a border: a border would still paint a 1px
+    // sliver in the states where the rail collapses to zero width.
+    box-shadow: inset -1px 0 0 var(--iza-rail-border);
+
+    @include iza-transition(width);
+}
+
+.iza_apps_sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    width: var(--iza-sidebar-width, 0);
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    @include iza-scrollbar(6px);
+}
+
+.iza_apps_sidebar_menu {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: var(--iza-space-2) var(--iza-space-2) 0;
+    list-style: none;
+}
+
+.iza_apps_sidebar_item {
+    margin-bottom: 2px;
+}
+
+.iza_apps_sidebar_link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-3);
+    height: 38px;
+    padding: 0 var(--iza-space-2);
+    border-radius: var(--iza-radius-md);
+    color: var(--iza-rail-text);
+    font-size: var(--iza-font-dense);
+    font-weight: var(--iza-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    @include iza-transition(background-color, color);
+    @include iza-focus-ring(-2px, var(--iza-radius-md));
+
+    &:hover {
+        background-color: var(--iza-rail-hover-bg);
+        color: var(--iza-rail-text-strong);
+    }
+}
+
+.iza_apps_sidebar_item.active .iza_apps_sidebar_link {
+    background-color: var(--iza-rail-active-bg);
+    color: var(--iza-rail-active-text);
+    font-weight: var(--iza-weight-semibold);
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 3px;
+        height: 20px;
+        border-radius: 0 3px 3px 0;
+        background-color: var(--iza-rail-accent);
+        transform: translateY(-50%);
+    }
+}
+
+.iza_apps_sidebar_icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.iza_apps_sidebar_name {
+    min-width: 0;
+
+    @include iza-truncate();
+}
+
+// ---------------------------------------------------------------------------
+// Magnification
+// ---------------------------------------------------------------------------
+// The pointed-at icon grows and its neighbours follow, the way a dock does.
+// The falloff is the point: a single icon growing on its own reads as a button
+// changing size, not as a row responding to the pointer.
+//
+// Only `transform` is animated, so nothing around it moves - the labelled
+// rail's text stays exactly where it was - and the growth stays well inside the
+// 38px row, so the panel's `overflow: hidden` never clips it.
+//
+// Wrapped in `no-preference` rather than undone later with `!important`: for
+// anyone who has asked for less motion these rules simply never exist.
+
+@media (prefers-reduced-motion: no-preference) {
+    .iza_apps_sidebar_icon {
+        transition: transform var(--iza-duration-base) $iza-ease-spring;
+    }
+
+    .iza_apps_sidebar_item:hover .iza_apps_sidebar_icon {
+        transform: scale($iza-magnify);
+    }
+
+    .iza_apps_sidebar_item:hover + .iza_apps_sidebar_item .iza_apps_sidebar_icon {
+        transform: scale($iza-magnify-neighbour);
+    }
+
+    // The neighbour above needs `:has()`, kept in its own rule so a browser
+    // without it loses only the upward half of the falloff.
+    .iza_apps_sidebar_item:has(+ .iza_apps_sidebar_item:hover) .iza_apps_sidebar_icon {
+        transform: scale($iza-magnify-neighbour);
+    }
+}
+
+// Footer: company logo and the collapse control
+
+.iza_apps_sidebar_footer {
+    flex: 0 0 auto;
+    padding: var(--iza-space-2);
+    border-top: 1px solid var(--iza-rail-border);
+}
+
+.iza_apps_sidebar_logo {
+    display: flex;
+    justify-content: center;
+    padding-bottom: var(--iza-space-2);
+
+    img {
+        max-height: 40px;
+    }
+}
+
+.iza_apps_sidebar_toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-3);
+    width: 100%;
+    height: 32px;
+    padding: 0 var(--iza-space-2);
+    border: 0;
+    border-radius: var(--iza-radius-md);
+    background: transparent;
+    color: var(--iza-rail-text);
+    font-size: var(--iza-font-caption);
+    white-space: nowrap;
+
+    @include iza-transition(background-color, color);
+    @include iza-focus-ring(-2px, var(--iza-radius-md));
+
+    &:hover {
+        background-color: var(--iza-rail-hover-bg);
+        color: var(--iza-rail-text-strong);
+    }
+
+    .oi {
+        flex: 0 0 22px;
+        text-align: center;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// States
+// ---------------------------------------------------------------------------
+
+.iza_sidebar_type_large {
+    --iza-sidebar-width: #{$iza-sidebar-large-width};
+}
+
+/// The hover rail, out.
+@mixin iza-rail-revealed {
+    transform: translateX(0);
+    box-shadow: var(--iza-shadow-lg);
+}
+
+/// The icon rail: labels off, everything centred, logo dropped because a logo
+/// squeezed into 68px is illegible. Shared by the stored "Icons only" mode, the
+/// hover rail, and the tablet breakpoint.
+@mixin iza-rail-icons-only {
+    --iza-sidebar-width: #{$iza-sidebar-small-width};
+
+    .iza_apps_sidebar_name {
+        display: none;
+    }
+
+    .iza_apps_sidebar_link,
+    .iza_apps_sidebar_toggle {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .iza_apps_sidebar_logo {
+        display: none;
+    }
+}
+
+.iza_sidebar_type_small {
+    @include iza-rail-icons-only;
+}
+
+.iza_sidebar_type_invisible {
+    --iza-sidebar-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Reveal on hover
+// ---------------------------------------------------------------------------
+// The rail gives the content its full width and slides in when the pointer
+// reaches the left edge, the way an auto-hidden taskbar does.
+//
+// It is taken out of the grid entirely (`position: fixed`) rather than animated
+// from zero width, so revealing it never reflows the view underneath. The body
+// keeps `--iza-sidebar-width: 0` for the grid column, while the panel sets its
+// own value - which the inner list inherits - so the rail is full size the
+// moment it appears.
+
+.iza_sidebar_type_auto {
+    --iza-sidebar-width: 0;
+
+    .iza_apps_sidebar_panel {
+        @include iza-rail-icons-only;
+
+        position: fixed;
+        top: var(--o-navbar-height, 46px);
+        bottom: 0;
+        left: 0;
+        z-index: 999;
+
+        // A few pixels stay on screen: they are the hover target, and the
+        // border on that sliver is the only hint that the rail is there.
+        transform: translateX(calc(-100% + #{$iza-sidebar-peek}));
+
+        @include iza-transition(transform, box-shadow);
+
+        // `:focus-within` keeps the rail out while anything inside it holds
+        // focus, which is what makes it reachable by keyboard. Clicking an
+        // application also focuses its link, and focus does not leave when the
+        // pointer does - that is handled where the click is handled, by
+        // dropping focus for pointer clicks only, so keyboard focus still
+        // reveals the rail.
+        // `.iza_flyout_open` is set while a cascading menu is open. The
+        // pointer has left the rail for the menu by then, so without it the
+        // rail would slide away and leave the menu floating against nothing.
+        &:hover,
+        &:focus-within,
+        &.iza_flyout_open {
+            @include iza-rail-revealed;
+        }
+    }
+}
+
+// Contexts that take over the whole viewport
+
+.editor_has_snippets_hide_backend_navbar,
+.o_home_menu_background,
+.o_fullscreen {
+    --iza-sidebar-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+// Tablets get the icon rail whatever the stored preference is - there is not
+// enough width for labels next to a form sheet. Phones lose the rail entirely
+// and navigate through the burger drawer instead.
+
+@include media-breakpoint-only(md) {
+    .iza_sidebar_type_large {
+        @include iza-rail-icons-only;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .iza_sidebar_type_large,
+    .iza_sidebar_type_small {
+        --iza-sidebar-width: 0;
+    }
+
+    // There is no hover on a touch screen, so an edge-triggered rail would be
+    // unreachable - and its sliver would sit on top of the content. Phones use
+    // the burger drawer instead, as the other modes already do.
+    .iza_sidebar_type_auto .iza_apps_sidebar_panel {
+        display: none;
+    }
+}

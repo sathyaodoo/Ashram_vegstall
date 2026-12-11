@@ -1,0 +1,18 @@
+// ---------------------------------------------------------------------------
+// Navigation rail runtime tokens
+// ---------------------------------------------------------------------------
+// Published here rather than in iza_web_theme so the rail keeps its own colors
+// when this module is installed on its own. Compiled per bundle, so the dark
+// bundle emits the dark values under the same property names.
+// ---------------------------------------------------------------------------
+
+:root {
+    --iza-rail-bg: #{$iza-rail-bg};
+    --iza-rail-border: #{$iza-rail-border};
+    --iza-rail-text: #{$iza-rail-text};
+    --iza-rail-text-strong: #{$iza-rail-text-strong};
+    --iza-rail-accent: #{$iza-rail-accent};
+    --iza-rail-hover-bg: #{$iza-rail-hover-bg};
+    --iza-rail-active-bg: #{$iza-rail-active-bg};
+    --iza-rail-active-text: #{$iza-rail-active-text};
+}

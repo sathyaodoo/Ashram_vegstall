@@ -1,0 +1,34 @@
+// ---------------------------------------------------------------------------
+// Navigation rail variables
+// ---------------------------------------------------------------------------
+// Declared with `!default` so iza_web_theme can override them from the
+// administrator's configured navigation colors without this module having to
+// know the theme exists.
+// ---------------------------------------------------------------------------
+
+// Metrics
+
+$iza-sidebar-large-width: 240px !default;
+$iza-sidebar-small-width: 68px !default;
+
+// How much of the hover-revealed rail stays on screen as its hover target.
+$iza-sidebar-peek: 6px !default;
+
+// Legacy color inputs
+//
+// Still read by third-party overrides and by the theme's settings fields.
+
+$iza-appbar-color: $iza-text-secondary !default;
+$iza-appbar-active: $iza-primary !default;
+$iza-appbar-background: $iza-surface !default;
+
+// Rail tokens
+
+$iza-rail-bg: $iza-appbar-background !default;
+$iza-rail-border: $iza-border !default;
+$iza-rail-text: $iza-appbar-color !default;
+$iza-rail-text-strong: $iza-text !default;
+$iza-rail-accent: $iza-appbar-active !default;
+$iza-rail-hover-bg: $iza-surface-hover !default;
+$iza-rail-active-bg: iza-soft($iza-appbar-active) !default;
+$iza-rail-active-text: iza-text-tone($iza-appbar-active) !default;
