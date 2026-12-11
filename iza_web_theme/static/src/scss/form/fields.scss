@@ -1,0 +1,404 @@
+// ---------------------------------------------------------------------------
+// Form fields
+// ---------------------------------------------------------------------------
+// One treatment for every widget Odoo ships and every widget a module adds
+// later. The rules key off `.o_field_widget` and the modifier classes Odoo puts
+// on it - `o_required_modifier`, `o_readonly_modifier`, `o_field_empty`,
+// `o_field_invalid` - so a custom widget inherits the states for free as long
+// as it renders inside a field, which every widget does.
+//
+// Every input carries a resting line - see "The field line" immediately below,
+// which is also the one rule in this file that is not scoped to a form view.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// The field line
+// ---------------------------------------------------------------------------
+// Odoo draws an input as an underline: `.o_input` has only a bottom border, at
+// the 1px Bootstrap gives it. That width is left alone; what changes here is
+// whether the line is drawn at all, and the change is deliberately global - an
+// input in a dialog, a settings page or an inline list row is the same control
+// as one on a form, and they should not disagree about how they are drawn.
+//
+// Odoo hides the line on form views until an input is hovered or focused:
+//
+//   .o_form_view:not(.o_field_highlight)
+//       .o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+//       .o_input:not(:hover):not(:focus) { --o-input-border-color: transparent }
+//
+// Nothing outranks that by accident - it scores (0,8,0). The selector is
+// matched exactly rather than beaten with `!important`, so the two rules differ
+// only in which came last, and every state Odoo layers on top of it (required,
+// invalid, focus-within) keeps working untouched.
+//
+// Feeding the variable rather than setting `border-color` matters for the same
+// reason: Odoo's own rules for required and invalid fields set this variable,
+// and they still win where they apply.
+
+.o_form_view:not(.o_field_highlight)
+    .o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+    .o_input:not(:hover):not(:focus) {
+    // The full border token, the same hairline that separates rows in a list
+    // and sections on a sheet. One weight for every line in the product.
+    --o-input-border-color: var(--form-border);
+}
+
+.o_form_view {
+
+    // -- Base control --------------------------------------------------------
+
+    // No font-size here on purpose. A field is placed by the form's author, and
+    // a form is free to put one inside a heading - `<h1><field name="name"/></h1>`
+    // is how nearly every Odoo document titles itself. Setting a size on the
+    // widget would shrink every one of those titles back to body text. The base
+    // size already comes from the document, so the widget only needs to inherit.
+    .o_field_widget {
+        color: var(--form-text);
+        min-width: 0;
+    }
+
+    // Transparent on purpose. An input that paints its own surface is only
+    // invisible while the thing behind it happens to be the same colour - the
+    // moment it sits on a hovered row, a striped row, an editable list row or a
+    // decorated one, the fill cuts a grey rectangle out of the background and
+    // every field in the row reads as a box. Letting the control inherit
+    // whatever it is placed on removes that everywhere at once, and the field
+    // is still legible as a control: it has a line under it and a ring on
+    // focus. The states that genuinely need a fill - invalid and disabled,
+    // below - set their own.
+    .o_field_widget .o_input,
+    .o_field_widget input.o_input,
+    .o_field_widget textarea.o_input {
+        border-radius: var(--form-radius-sm);
+        background-color: transparent;
+        color: var(--form-text);
+
+        @include iza-transition(border-color, box-shadow, background-color);
+
+        &::placeholder {
+            color: var(--form-text-muted);
+        }
+
+        &:hover:not(:focus):not([disabled]) {
+            --o-input-border-color: var(--form-border-strong);
+        }
+
+        // Focus is shown on the line the field already has, never with a ring
+        // around it. A spread shadow paints a filled rounded rectangle, and on
+        // a sheet where every other field is a bare underline that one box
+        // reads as a highlight someone left behind - most of all on the field
+        // Odoo autofocuses when a form opens, which nobody clicked. Taking the
+        // underline to the brand and doubling it says the same thing in the
+        // vocabulary the rest of the form already speaks.
+        //
+        // The second line is an inset shadow rather than a thicker border so
+        // the control does not change height and the text under the caret does
+        // not jump by a pixel the moment the field is entered.
+        &:focus {
+            --o-input-border-color: var(--form-primary);
+
+            box-shadow: inset 0 -1px 0 var(--form-primary);
+            outline: none;
+        }
+    }
+
+    // In the title and in field groups an editable value starts where a
+    // read-only one does. Odoo indents the text inside an input by a few
+    // pixels, which was invisible while the input had no line under it; with
+    // the line drawn, every editable value sat a step to the right of the
+    // read-only value above or below it. Lists keep the inset - their cells
+    // have their own padding to line up with.
+    :is(.oe_title, .o_inner_group) .o_field_widget .o_input {
+        padding-left: 0;
+    }
+
+    // Required fields get the same resting line as the rest. Odoo would colour
+    // theirs with the brand instead, but the rule above outranks that, and a
+    // form where a third of the lines are blue reads as a form full of errors
+    // rather than one with a few mandatory fields.
+
+    // -- Invalid -------------------------------------------------------------
+    //
+    // Colour alone is never the only signal: Odoo keeps its own invalid
+    // messaging and the field stays focusable and announced, this adds the
+    // visual layer on top.
+
+    .o_field_invalid,
+    .o_field_widget.o_field_invalid {
+        .o_input,
+        input.o_input,
+        textarea.o_input,
+        .o_input_dropdown input {
+            --o-input-border-color: var(--form-danger);
+
+            background-color: var(--form-danger-soft);
+
+            // Same treatment as a valid field, in the colour the field is
+            // already wearing - an invalid field that is being corrected
+            // should not be the one place a ring comes back.
+            &:focus {
+                border-color: var(--form-danger);
+                box-shadow: inset 0 -1px 0 var(--form-danger);
+                outline: none;
+            }
+        }
+    }
+
+    // Some widgets (and some modules) flag a soft problem rather than a hard
+    // one. Styled defensively - the rule costs nothing on the forms that never
+    // emit the class.
+    .o_field_widget.o_field_warning .o_input {
+        --o-input-border-color: var(--form-warning);
+    }
+
+    // -- Readonly and disabled -----------------------------------------------
+    //
+    // A readonly field is information, so it drops every control affordance and
+    // reads as text. A disabled one is a control that is temporarily out of
+    // reach, so it keeps its shape and loses contrast instead.
+
+    .o_field_widget.o_readonly_modifier {
+        .o_input {
+            background-color: transparent;
+            --o-input-border-color: transparent;
+        }
+    }
+
+    // Buttons are left out: they already have a disabled look of their own in
+    // `layout.scss`, and a widget can draw something on a disabled button that
+    // must stay legible - the statusbar's folded "current step" button is
+    // disabled on every read-only status, and this fill turned it into white
+    // text on pale grey.
+    .o_field_widget [disabled]:not(.btn):not(.form-check-input:checked),
+    .o_field_widget .o_input[disabled] {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background-color: var(--form-surface-sunken);
+    }
+
+    // A read-only choice (radio, checkbox) still shows what was chosen: keep
+    // the checked fill instead of the sunken grey, which hid the dot.
+    .o_field_widget .form-check-input:checked[disabled] {
+        opacity: 1;
+        cursor: not-allowed;
+    }
+
+    // -- Empty ---------------------------------------------------------------
+
+    .o_field_empty,
+    .o_form_label_empty {
+        color: var(--form-text-muted);
+    }
+
+    // -- Text and rich text --------------------------------------------------
+
+    .o_field_text textarea,
+    .o_field_html .note-editable,
+    .o_field_html .odoo-editor-editable {
+        line-height: 1.55;
+    }
+
+    .o_field_html {
+        .odoo-editor-editable {
+            border-radius: var(--form-radius-sm);
+        }
+
+        // The wysiwyg brings its own toolbar; it only needs to agree with the
+        // surrounding surfaces rather than be restyled.
+        .o_we_power_buttons {
+            color: var(--form-text-muted);
+        }
+    }
+
+    // -- Numeric -------------------------------------------------------------
+    //
+    // Numbers are compared down a column far more often than they are read one
+    // at a time, so they get tabular figures wherever they appear in a form.
+
+    .o_field_integer,
+    .o_field_float,
+    .o_field_monetary,
+    .o_field_float_time,
+    .o_field_percentage {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // No right alignment for amounts on forms: a monetary input fills its
+    // group cell, so a right-aligned value ended up at the far edge with the
+    // currency symbol stranded at the start. Lists right-align amounts on
+    // their own.
+
+    // -- Selection and dropdowns ---------------------------------------------
+
+    // Same reasoning as the base control: the select inherits its surface
+    // rather than stamping one, so it does not become a box inside a list row.
+    .o_field_selection select,
+    .o_field_widget select.o_input {
+        border-radius: var(--form-radius-sm);
+        background-color: transparent;
+        color: var(--form-text);
+    }
+
+    .o_field_many2one,
+    .o_field_reference {
+        .o_input_dropdown .o_dropdown_button {
+            color: var(--form-text-muted);
+        }
+
+        .o_external_button {
+            color: var(--form-text-muted);
+            border-radius: var(--form-radius-sm);
+
+            @include iza-transition(color, background-color);
+
+            &:hover {
+                color: var(--form-primary-text);
+                background-color: var(--form-surface-hover);
+            }
+        }
+    }
+
+    // Autocomplete results share the dialog and dropdown language rather than
+    // inventing a third one.
+    .o-autocomplete--dropdown-menu {
+        border-radius: var(--form-radius-md);
+        border-color: var(--form-border);
+        box-shadow: var(--form-shadow-md);
+    }
+
+    // -- Tags ----------------------------------------------------------------
+
+    .o_field_many2many_tags,
+    .o_field_tags {
+        .o_tag {
+            border-radius: var(--form-radius-sm);
+            font-size: var(--form-font-meta);
+            font-weight: var(--form-weight-medium);
+
+            @include iza-transition(box-shadow);
+        }
+
+        .o_tags_input {
+            min-width: 8ch;
+        }
+    }
+
+    // -- Boolean, radio, checkbox --------------------------------------------
+
+    .o_field_boolean .form-check-input,
+    .o-checkbox .form-check-input {
+        border-color: var(--form-border-strong);
+
+        @include iza-transition(background-color, border-color, box-shadow);
+
+        &:checked {
+            background-color: var(--form-primary);
+            border-color: var(--form-primary);
+        }
+    }
+
+    .o_field_radio {
+        .o_radio_item {
+            margin-bottom: var(--form-spacing-xs);
+        }
+
+        .form-check-label {
+            color: var(--form-text);
+            font-size: var(--form-font-base);
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        &.o_horizontal .o_radio_item {
+            margin-right: var(--form-spacing-lg);
+            margin-bottom: 0;
+        }
+    }
+
+    // -- Date and datetime ---------------------------------------------------
+
+    .o_field_date,
+    .o_field_datetime,
+    .o_field_daterange {
+        .o_input {
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    // -- Priority, activity, status dots -------------------------------------
+    //
+    // Small stateful markers. They carry meaning through Odoo's own colours, so
+    // the theme only makes them react to the pointer.
+
+    .o_field_priority .o_priority_star,
+    .o_field_widget .o_status {
+        @include iza-transition(transform, color);
+        box-shadow: none;
+    }
+
+    .o_field_priority .o_priority_star:hover {
+        transform: scale(1.15);
+    }
+
+    // -- Binary, image, attachments in a field -------------------------------
+
+    .o_field_binary,
+    .o_field_image {
+        .o_select_file_button,
+        .o_clear_file_button,
+        .o_field_input_buttons .btn {
+            color: var(--form-text-secondary);
+            border-radius: var(--form-radius-sm);
+
+            @include iza-transition(color, background-color);
+
+            &:hover {
+                color: var(--form-text);
+                background-color: var(--form-surface-hover);
+            }
+        }
+    }
+
+    .o_field_image img {
+        border-radius: var(--form-radius-md);
+        background-color: var(--form-surface-sunken);
+    }
+
+    // -- Links ---------------------------------------------------------------
+
+    .o_form_uri,
+    .o_field_email a,
+    .o_field_url a,
+    .o_field_phone a {
+        color: var(--form-primary-text);
+        text-decoration-color: transparent;
+        text-underline-offset: 2px;
+
+        @include iza-transition(text-decoration-color, color);
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    // -- Composite rows ------------------------------------------------------
+    //
+    // `o_row` is Odoo's inline group of controls (a value and its unit, a range
+    // and its separator). It only needs a predictable gap.
+
+    .o_row {
+        gap: var(--form-spacing-sm);
+        align-items: center;
+    }
+
+    // -- Focus ---------------------------------------------------------------
+    //
+    // Applied to everything focusable inside a form that is not an input, so
+    // keyboard users get the same ring on a tag, a star, a toggle or a custom
+    // widget without each of them opting in.
+
+    .o_field_widget button,
+    .o_field_widget [tabindex]:not(input):not(textarea):not(select) {
+        @include iza-focus-ring(2px, var(--form-radius-sm));
+    }
+}

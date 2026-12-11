@@ -1,0 +1,34 @@
+// ---------------------------------------------------------------------------
+// Theme tokens - dark overrides
+// ---------------------------------------------------------------------------
+// Loaded only in `web.assets_web_dark`, after tokens.scss. Only the shell
+// surfaces are restated: shape, rhythm, typography and motion are scheme
+// independent by design.
+// ---------------------------------------------------------------------------
+
+$iza-navbar-bg: $iza-neutral-50;
+$iza-navbar-border: $iza-border;
+$iza-navbar-text: $iza-text-secondary;
+$iza-navbar-text-strong: $iza-text;
+$iza-navbar-hover-bg: $iza-surface-hover;
+
+// The configured accent is a light-mode value; lift it until it can carry a
+// selected state on a dark rail instead of dropping it on the floor.
+$iza-rail-accent: if(
+    lightness($iza-appbar-active) < 46%,
+    lighten($iza-appbar-active, 46% - lightness($iza-appbar-active)),
+    $iza-appbar-active
+);
+
+$iza-rail-bg: $iza-neutral-25;
+$iza-rail-border: $iza-border;
+$iza-rail-text: $iza-text-secondary;
+$iza-rail-text-strong: $iza-text;
+$iza-rail-hover-bg: $iza-surface-hover;
+$iza-rail-active-bg: mix($iza-rail-accent, $iza-neutral-25, 18%);
+$iza-rail-active-text: mix($iza-rail-accent, #FFFFFF, 82%);
+
+$iza-launcher-bg: $iza-app-background;
+$iza-launcher-scrim: rgba(#0B0F14, 0.94);
+$iza-launcher-text: $iza-text;
+$iza-launcher-tile-bg: $iza-surface;

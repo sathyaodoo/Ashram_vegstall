@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_payment_method_view_form" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.santhigiri</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <field name="split_transactions" position="after">
+                <field name="control_require_reference" invisible="type == 'cash' or split_transactions"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_pos_pos_form" model="ir.ui.view">
+        <field name="name">pos.order.form.santhigiri.controls</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lines']/list/field[@name='discount']" position="after">
+                <field name="control_reason_id" optional="show" readonly="1"/>
+                <field name="control_note" optional="hide" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_ids']/list/field[@name='amount']" position="after">
+                <field name="payment_ref_no" string="Reference" optional="show"/>
+            </xpath>
+            <xpath expr="//page[@name='extra']//group[@name='other_information']" position="inside">
+                <field name="is_refund" invisible="1"/>
+                <field name="control_refund_reason_id" invisible="not is_refund" readonly="1"/>
+                <field name="control_refund_note" invisible="not is_refund" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pos_payment_tree" model="ir.ui.view">
+        <field name="name">pos.payment.list.santhigiri</field>
+        <field name="model">pos.payment</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_payment_tree"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="after">
+                <field name="payment_ref_no" string="Reference" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.santhigiri.pos</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <setting id="manual_discount" position="after">
+                <setting id="control_discount_limit" string="Reasons for Discounts"
+                         help="Discounts above this need a reason at Payment (0: every discount). Complimentary items, changed prices, refunds and cancelled kitchen items always ask for one.">
+                    <field name="pos_control_discount_limit"/>
+                </setting>
+            </setting>
+        </field>
+    </record>
+</odoo>

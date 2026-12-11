@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!--
+        The sign-in page.
+
+        `web.login_layout` is shared by every page a user meets before they are
+        logged in - sign in, sign up, reset password, the two-factor prompt and
+        the "you are logged in" confirmation - so replacing it here restyles all
+        of them at once and none of them can drift apart.
+
+        Priority 30 puts this after `website.login_layout` (priority 20), which
+        replaces Odoo's card with the full site layout. Inheriting after it,
+        rather than disabling it, means a future change to that template still
+        applies and is simply replaced in turn - the page can never end up half
+        rendered by one and half by the other.
+
+        `web.frontend_layout` rather than `website.layout` is what makes the page
+        standalone: the site header and footer belong to the website, not to the
+        front door of the application.
+
+        Everything the form itself contains is untouched. It arrives through
+        `t-out="0"` exactly as Odoo built it - the database selector, the user
+        switcher, the fields, the alerts, the OAuth slot, the hidden csrf and
+        redirect inputs - so nothing about signing in changes, only where it sits.
+    -->
+    <template
+        id="login_layout"
+        inherit_id="web.login_layout"
+        name="IZA Sign-in Layout"
+        priority="30"
+    >
+        <xpath expr="t" position="replace">
+            <t t-call="web.frontend_layout">
+                <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
+                <!--
+                    `iza_auth` is what the stylesheet hangs the design on. It is
+                    also what scopes the token layer: ordinary website pages
+                    never match it, so they carry none of this.
+                -->
+                <!--
+                    No user here yet, so no stored appearance: the scheme last
+                    used in this browser (the `color_scheme` cookie the web
+                    client keeps) decides; without it, the operating system.
+                -->
+                <t t-set="iza_scheme" t-value="request.httprequest.cookies.get('color_scheme')"/>
+                <t t-set="body_classname"
+                   t-value="'iza_auth' + {'light': ' iza_auth_light', 'dark': ' iza_auth_dark'}.get(iza_scheme, '')"/>
+                <t t-set="no_header" t-value="True"/>
+                <t t-set="no_footer" t-value="True"/>
+
+                <!-- Read once, with sudo: an anonymous visitor has no rights on
+                     res.company, and every value used below is already public
+                     on this page. -->
+                <t t-set="company" t-value="request.env.company.sudo()"/>
+
+                <div class="iza_auth_split">
+
+                    <aside class="iza_auth_brand">
+                        <!--
+                            The backdrop is a separate element rather than a
+                            background on the panel so the scrim above it can be
+                            a sibling: one element to fade, and the panel's own
+                            text never inherits any of it.
+                        -->
+                        <div
+                            t-if="company.login_background or company.background_image"
+                            class="iza_auth_backdrop"
+                            style="background-image: url('/iza_web_theme/login_background');"
+                        />
+                        <div class="iza_auth_scrim"/>
+
+                        <div class="iza_auth_brand_body">
+                            <!--
+                                Served by the theme rather than by Odoo's own
+                                logo route: logos are very often exported onto a
+                                white card, which is invisible on a white page
+                                and an obvious rectangle here. The route takes a
+                                flat border off and caches the result; the
+                                stored logo is never modified.
+                            -->
+                            <!--
+                                `loading="eager"` on purpose. The website layer
+                                marks every image on a frontend page as lazy,
+                                which for the one piece of artwork above the
+                                fold means the browser is asked to defer the
+                                thing it is about to paint - and, with no
+                                intrinsic size declared, to reserve no room for
+                                it either, so the panel reflows when it lands.
+                            -->
+                            <img
+                                class="iza_auth_logo"
+                                src="/iza_web_theme/login_logo"
+                                alt="Logo"
+                                loading="eager"
+                            />
+                            <h1 class="iza_auth_title" t-out="company.name"/>
+                            <p
+                                t-if="company.login_tagline"
+                                class="iza_auth_tagline"
+                                t-out="company.login_tagline"
+                            />
+                        </div>
+                    </aside>
+
+                    <main class="iza_auth_panel">
+                        <div class="iza_auth_form">
+                            <!--
+                                The card holds the credentials and nothing else.
+                                Manage Databases and Powered by Odoo are about
+                                the installation rather than about signing in,
+                                so they sit under it on the page instead of
+                                inside the thing being filled in.
+                            -->
+                            <div class="iza_auth_card">
+                                <t t-out="0"/>
+                            </div>
+
+                            <div
+                                class="iza_auth_meta"
+                                t-if="not disable_footer"
+                            >
+                                <a
+                                    t-if="not disable_database_manager"
+                                    href="/web/database/manager"
+                                >Manage Databases</a>
+                                <a
+                                    href="https://www.odoo.com?utm_source=db&amp;utm_medium=auth"
+                                    target="_blank"
+                                >Powered by <span>Odoo</span></a>
+                            </div>
+                        </div>
+                    </main>
+
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!--
+        The separator above the other ways to sign in (a passkey, an OAuth
+        provider). Odoo types its rule into the text as "- or -"; the theme
+        draws the rule as two hairlines either side of the word, so only the
+        word is kept.
+    -->
+    <template
+        id="login_oauth"
+        inherit_id="web.login_oauth"
+        name="IZA Sign-in Alternatives"
+    >
+        <xpath expr="//div[hasclass('o_login_auth')]/em" position="replace">
+            <div class="iza_auth_divider">or</div>
+        </xpath>
+    </template>
+
+</odoo>

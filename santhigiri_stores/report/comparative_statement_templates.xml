@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Comparative Statement (BRS P-04): the vendor rates for each item,
+         from an RFQ and its alternatives, the lowest marked. -->
+    <record id="action_report_comparative_statement" model="ir.actions.report">
+        <field name="name">Comparative Statement</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_stores.report_comparative_statement</field>
+        <field name="report_file">santhigiri_stores.report_comparative_statement</field>
+        <field name="print_report_name">'Comparative Statement - %s' % object.name</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <template id="report_comparative_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc._stores_comparison()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="santhigiri_stores.stores_document_heading">
+                            <t t-set="doc_title">COMPARATIVE STATEMENT</t>
+                        </t>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Reference:</strong> <span t-field="doc.origin"/><br/>
+                                <strong>RFQs:</strong> <t t-out="', '.join(data['orders'].mapped('name'))"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Date:</strong> <span t-out="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y')"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Unit</th>
+                                    <th t-foreach="data['orders']" t-as="order" class="text-end">
+                                        <span t-field="order.partner_id"/><br/>
+                                        <small t-field="order.name"/>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['rows']" t-as="row">
+                                    <td><span t-field="row['product'].display_name"/></td>
+                                    <td><span t-field="row['product'].uom_id"/></td>
+                                    <td t-foreach="data['orders']" t-as="order" class="text-end"
+                                        t-att-style="'background-color: #d4edda; font-weight: bold;' if order.id in row['cells'] and row['cells'][order.id]['rate'] and row['cells'][order.id]['rate'] == row['best'] else None">
+                                        <t t-if="order.id in row['cells']">
+                                            <t t-set="cell" t-value="row['cells'][order.id]"/>
+                                            <span t-out="cell['rate']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/><br/>
+                                            <small>Qty <t t-out="cell['line'].product_qty"/> <t t-out="cell['line'].product_uom_id.name"/></small>
+                                        </t>
+                                        <t t-else="">-</t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2">Total (with taxes)</th>
+                                    <th t-foreach="data['orders']" t-as="order" class="text-end">
+                                        <span t-field="order.amount_total"/>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">Payment Terms</td>
+                                    <td t-foreach="data['orders']" t-as="order" class="text-end">
+                                        <span t-field="order.payment_term_id"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">Expected Delivery</td>
+                                    <td t-foreach="data['orders']" t-as="order" class="text-end">
+                                        <span t-field="order.date_planned" t-options="{'widget': 'date'}"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="small">Rates are per the item's unit, without taxes. The lowest rate for each item is highlighted.</p>
+                        <t t-call="santhigiri_stores.stores_signature_block">
+                            <t t-set="left_label">Prepared By</t>
+                            <t t-set="mid_label">Checked By</t>
+                            <t t-set="right_label">Approved By</t>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <!--
+        The expand control, placed beside the cog in the form's control panel.
+
+        `control-panel-additional-actions` is the slot Odoo already uses for
+        view-level controls, so it lands where a user looks for them rather than
+        among the record actions. Anchoring on `//CogMenu` keeps the inheritance
+        to one node and leaves the slot's own contents untouched.
+
+        Hidden inside a dialog: a dialog form has no room for view chrome, and
+        its controller deliberately does not drive the body class this sets.
+    -->
+    <t
+        t-name="iza_web_theme.FormViewTools"
+        t-inherit="web.FormView"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//CogMenu" position="before">
+            <button
+                t-if="!env.inDialog"
+                type="button"
+                class="btn iza_form_tool"
+                t-att-class="{ active: izaFormTools.focus }"
+                t-att-title="izaFocusModeLabel"
+                t-att-aria-label="izaFocusModeLabel"
+                t-att-aria-pressed="izaFormTools.focus ? 'true' : 'false'"
+                t-on-click.stop="() => this.izaToggleFocusMode()"
+            >
+                <i
+                    class="fa fa-fw"
+                    t-att-class="izaFormTools.focus ? 'fa-compress' : 'fa-expand'"
+                    role="presentation"
+                />
+            </button>
+        </xpath>
+    </t>
+
+</templates>

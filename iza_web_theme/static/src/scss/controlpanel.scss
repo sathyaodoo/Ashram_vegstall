@@ -1,0 +1,125 @@
+// ---------------------------------------------------------------------------
+// Control panel, breadcrumbs and search
+// ---------------------------------------------------------------------------
+
+.o_control_panel {
+    background-color: var(--iza-surface);
+    border-bottom: 1px solid var(--iza-border);
+    padding-block: var(--iza-space-2) var(--iza-space-3);
+}
+
+// Breadcrumbs
+//
+// Two clear levels: the trail is metadata, the record title is the page
+// heading. Odoo ships them at nearly the same weight.
+
+.o_breadcrumb {
+    .o_last_breadcrumb_item {
+        font-size: var(--iza-font-heading);
+        font-weight: var(--iza-weight-semibold);
+        line-height: 1.25;
+        color: var(--iza-text);
+        letter-spacing: -0.01em;
+    }
+
+    .breadcrumb-item,
+    .o_back_button {
+        font-size: var(--iza-font-caption);
+        color: var(--iza-text-secondary);
+    }
+
+    .breadcrumb-item > a:hover {
+        color: var(--iza-primary-text);
+        text-decoration: none;
+    }
+}
+
+// Search view
+
+.o_searchview {
+    min-height: var(--iza-control-height);
+    padding-block: 2px;
+    border: 1px solid var(--iza-border-strong);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-surface);
+
+    @include iza-transition(border-color, box-shadow);
+
+    &:focus-within {
+        @include iza-focus-inset();
+    }
+
+    .o_searchview_input {
+        color: var(--iza-text);
+
+        &::placeholder {
+            color: var(--iza-text-muted);
+        }
+
+        // The search view draws its own ring on :focus-within, so the global
+        // focus outline here would only box the input inside that ring.
+        &:focus,
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    .o_searchview_icon {
+        color: var(--iza-text-muted);
+    }
+}
+
+// Search facets
+
+.o_searchview_facet {
+    border-radius: var(--iza-radius-sm);
+    background-color: var(--iza-surface-sunken);
+    font-size: var(--iza-font-caption);
+
+    @include iza-focus-ring(1px, var(--iza-radius-sm));
+
+    .o_searchview_facet_label {
+        display: flex;
+        align-items: center;
+        border-radius: var(--iza-radius-sm) 0 0 var(--iza-radius-sm);
+    }
+
+    .o_facet_value {
+        color: var(--iza-text);
+    }
+}
+
+// Filter dropdown
+
+.o_search_options .dropdown-menu {
+    min-width: 240px;
+}
+
+// View switcher and pager
+
+.o_cp_switch_buttons .btn {
+    --btn-padding-x: 8px;
+    color: var(--iza-text-secondary);
+
+    &.active {
+        background-color: var(--iza-surface-active);
+        border-color: var(--iza-border-strong);
+        color: var(--iza-text);
+    }
+}
+
+.o_pager {
+    font-size: var(--iza-font-dense);
+    color: var(--iza-text-secondary);
+
+    .o_pager_counter .o_pager_value {
+        color: var(--iza-text);
+        font-weight: var(--iza-weight-medium);
+    }
+}
+
+// Cog / action menus in the control panel
+
+.o_cp_action_menus .dropdown-toggle {
+    color: var(--iza-text-secondary);
+}

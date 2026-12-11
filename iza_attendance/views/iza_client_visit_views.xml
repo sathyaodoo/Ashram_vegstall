@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="iza_client_visit_view_list" model="ir.ui.view">
+        <field name="name">iza.client.visit.list</field>
+        <field name="model">iza.client.visit</field>
+        <field name="arch" type="xml">
+            <!--
+                `decoration-info` marks the visits still running: in a list
+                sorted by start time they are the rows at the top, and an
+                officer scanning for who is still out should not have to read
+                the empty Visit Out column to find them.
+            -->
+            <list string="Client Visits" decoration-info="not check_out" sample="1">
+                <field name="employee_id" optional="show"/>
+                <field name="project_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="duration" widget="float_time" sum="Total"/>
+                <field name="has_report" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="iza_client_visit_view_form" model="ir.ui.view">
+        <field name="name">iza.client.visit.form</field>
+        <field name="model">iza.client.visit</field>
+        <field name="arch" type="xml">
+            <form string="Client Visit">
+                <!--
+                    The trip is where the money was spent, so the claim starts
+                    here: the employee, the project and the link back are all
+                    taken from the visit rather than typed again.
+                -->
+                <header>
+                    <button
+                        name="action_create_expense"
+                        type="object"
+                        string="Create Expense"
+                        class="btn-primary"
+                        icon="fa-money"
+                        invisible="not employee_id"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_view_expenses"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-money"
+                            invisible="not expense_count"
+                        >
+                            <field name="expense_count" widget="statinfo" string="Expenses"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <!--
+                                Kept in the view but not shown: it is required
+                                and it is what Employee is derived from, so the
+                                form still needs to carry it - the employee is
+                                the name anyone reading this form is looking
+                                for, and showing both says the same thing twice.
+                            -->
+                            <field name="user_id" invisible="1"/>
+                            <field name="employee_id"/>
+                            <!--
+                                Chosen in the dialog before the visit is
+                                stamped in. Changing it afterwards would move
+                                the time onto a project nobody was at.
+                            -->
+                            <field name="project_id" readonly="1"/>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                                options="{'no_create': True}"
+                            />
+                        </group>
+                        <group>
+                            <!--
+                                Stamps, not entries. They are written by the
+                                attendance dialog at the moment they happen,
+                                and the whole point of the pair is that nobody
+                                decided them afterwards.
+                            -->
+                            <field name="check_in" readonly="1"/>
+                            <field name="check_out" readonly="1"/>
+                            <field name="duration" widget="float_time"/>
+                        </group>
+                    </group>
+                    <!--
+                        Hidden until there is something to show. The browser is
+                        free to refuse the location, and four empty coordinate
+                        fields on every visit would read as data that failed to
+                        save rather than data that was never offered.
+                    -->
+                    <group
+                        string="Location"
+                        invisible="not in_latitude and not in_longitude and not out_latitude and not out_longitude"
+                    >
+                        <group string="Visit In">
+                            <field name="in_latitude"/>
+                            <field name="in_longitude"/>
+                            <button
+                                name="action_view_map"
+                                type="object"
+                                string="View on map"
+                                icon="fa-map-marker"
+                                class="btn-link ps-0"
+                                colspan="2"
+                                context="{'iza_map_point': 'in'}"
+                                invisible="not in_latitude and not in_longitude"
+                            />
+                        </group>
+                        <group string="Visit Out">
+                            <field name="out_latitude"/>
+                            <field name="out_longitude"/>
+                            <button
+                                name="action_view_map"
+                                type="object"
+                                string="View on map"
+                                icon="fa-map-marker"
+                                class="btn-link ps-0"
+                                colspan="2"
+                                context="{'iza_map_point': 'out'}"
+                                invisible="not out_latitude and not out_longitude"
+                            />
+                        </group>
+                    </group>
+
+                    <!--
+                        The write-up. One of the two has to be filled before
+                        the visit can be stamped out, so they sit together,
+                        full width, as the part of the form that is actually
+                        typed into - everything above it is stamped.
+                    -->
+                    <separator string="Visit Report"/>
+                    <field
+                        name="notes"
+                        nolabel="1"
+                        placeholder="What was discussed, what was agreed, what comes next..."
+                    />
+                    <separator string="Attachments"/>
+                    <field name="attachment_ids" nolabel="1" widget="iza_many2many_binary_camera"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="iza_client_visit_view_search" model="ir.ui.view">
+        <field name="name">iza.client.visit.search</field>
+        <field name="model">iza.client.visit</field>
+        <field name="arch" type="xml">
+            <search string="Client Visits">
+                <field name="project_id"/>
+                <field name="employee_id"/>
+                <filter
+                    name="my_visits"
+                    string="My Visits"
+                    domain="[('user_id', '=', uid)]"
+                />
+                <separator/>
+                <filter
+                    name="in_progress"
+                    string="In Progress"
+                    domain="[('check_out', '=', False)]"
+                />
+                <separator/>
+                <!--
+                    Compared against the local date the same way the stock
+                    attendance filters are: a datetime column read against a
+                    date string, close enough to the day boundary for a filter
+                    and far simpler than carrying the timezone through a domain.
+                -->
+                <filter
+                    name="today"
+                    string="Today"
+                    domain="[('check_in', '&gt;=', context_today().strftime('%Y-%m-%d'))]"
+                />
+                <filter
+                    name="this_month"
+                    string="This Month"
+                    domain="[('check_in', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"
+                />
+                <group>
+                    <filter
+                        name="group_employee"
+                        string="Employee"
+                        context="{'group_by': 'employee_id'}"
+                    />
+                    <filter
+                        name="group_project"
+                        string="Project"
+                        context="{'group_by': 'project_id'}"
+                    />
+                    <filter
+                        name="group_check_in"
+                        string="Visit Date"
+                        context="{'group_by': 'check_in:day'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="iza_client_visit_action" model="ir.actions.act_window">
+        <field name="name">Client Visits</field>
+        <field name="res_model">iza.client.visit</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="iza_client_visit_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No client visit recorded yet
+            </p>
+            <p>
+                Visits are stamped from the attendance dialog in the navbar:
+                open it while you are checked in, switch to Client Visit, pick
+                the project and stamp in on your way out.
+            </p>
+        </field>
+    </record>
+
+    <!--
+        Under Project rather than under Attendances: a visit is read back by
+        project far more often than by attendance, and the Attendances root
+        menu is restricted to attendance officers, which would have hidden an
+        employee's own visits from them.
+
+        Deliberately not restricted to a group. What each person sees is left
+        to the record rules - their own visits, or all of them for an
+        attendance officer - so the menu does not have to guess.
+    -->
+    <menuitem
+        id="iza_client_visit_menu"
+        name="Client Visits"
+        parent="project.menu_project_report"
+        action="iza_client_visit_action"
+        sequence="20"
+    />
+
+</odoo>

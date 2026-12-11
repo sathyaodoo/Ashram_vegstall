@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="res_groups_privilege_stores" model="res.groups.privilege">
+            <field name="name">Stores</field>
+            <field name="category_id" ref="base.module_category_supply_chain"/>
+        </record>
+
+        <!-- Raises Requisitions and Indents for its own departments. -->
+        <record id="group_stores_department_user" model="res.groups">
+            <field name="name">Department User</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_privilege_stores"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Raises Requisitions and Indents for the departments listed on their user. Cannot approve.</field>
+        </record>
+
+        <!-- Receives goods and issues material to the departments. -->
+        <record id="group_stores_keeper" model="res.groups">
+            <field name="name">Store Keeper</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="res_groups_privilege_stores"/>
+            <field name="implied_ids" eval="[(4, ref('group_stores_department_user')), (4, ref('stock.group_stock_user'))]"/>
+            <field name="comment">Validates receipts; approves, issues and short-closes Requisitions; raises shortfall Indents; records returns and wastage.</field>
+        </record>
+
+        <!-- Raises Purchase Orders from approved Indents. -->
+        <record id="group_stores_purchase_officer" model="res.groups">
+            <field name="name">Purchase Officer</field>
+            <field name="sequence">30</field>
+            <field name="privilege_id" ref="res_groups_privilege_stores"/>
+            <field name="implied_ids" eval="[(4, ref('group_stores_department_user')), (4, ref('purchase.group_purchase_user'))]"/>
+            <field name="comment">Turns approved Indents into Purchase Orders and maintains vendors. Approves Indents where an approval rule names this group.</field>
+        </record>
+
+        <!-- Approves Purchase Orders. Separate from the Purchase Officer so
+             that whoever raises an order is not the one who approves it. -->
+        <record id="group_stores_purchase_manager" model="res.groups">
+            <field name="name">Purchase Manager</field>
+            <field name="sequence">40</field>
+            <field name="privilege_id" ref="res_groups_privilege_stores"/>
+            <field name="implied_ids" eval="[(4, ref('group_stores_purchase_officer')), (4, ref('purchase.group_purchase_manager'))]"/>
+            <field name="comment">Approves, rejects and sends back Purchase Orders.</field>
+        </record>
+
+        <!-- Full access to every Stores document and to configuration. -->
+        <record id="group_stores_manager" model="res.groups">
+            <field name="name">Stores Manager</field>
+            <field name="sequence">50</field>
+            <field name="privilege_id" ref="res_groups_privilege_stores"/>
+            <field name="implied_ids" eval="[(4, ref('group_stores_keeper')), (4, ref('group_stores_purchase_manager')), (4, ref('stock.group_stock_manager'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Full access - approves every step, all departments, master data and configuration.</field>
+        </record>
+
+        <record id="rule_damage_own_departments" model="ir.rule">
+            <field name="name">Damage Report: own departments</field>
+            <field name="model_id" ref="model_stores_damage"/>
+            <field name="domain_force">[('location_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_damage_all" model="ir.rule">
+            <field name="name">Damage Report: all locations</field>
+            <field name="model_id" ref="model_stores_damage"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper'))]"/>
+        </record>
+        <record id="rule_damage_line_own_departments" model="ir.rule">
+            <field name="name">Damage line: own departments</field>
+            <field name="model_id" ref="model_stores_damage_line"/>
+            <field name="domain_force">[('location_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_damage_line_all" model="ir.rule">
+            <field name="name">Damage line: all locations</field>
+            <field name="model_id" ref="model_stores_damage_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper'))]"/>
+        </record>
+        <record id="rule_stock_count_own_departments" model="ir.rule">
+            <field name="name">Stock Count: own departments</field>
+            <field name="model_id" ref="model_stores_stock_count"/>
+            <field name="domain_force">[('location_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_stock_count_all" model="ir.rule">
+            <field name="name">Stock Count: all locations</field>
+            <field name="model_id" ref="model_stores_stock_count"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper'))]"/>
+        </record>
+        <record id="rule_stock_count_line_own_departments" model="ir.rule">
+            <field name="name">Stock Count line: own departments</field>
+            <field name="model_id" ref="model_stores_stock_count_line"/>
+            <field name="domain_force">[('count_location_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_stock_count_line_all" model="ir.rule">
+            <field name="name">Stock Count line: all locations</field>
+            <field name="model_id" ref="model_stores_stock_count_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper'))]"/>
+        </record>
+        <record id="rule_stock_count_company" model="ir.rule">
+            <field name="name">Stock Count: multi-company</field>
+            <field name="model_id" ref="model_stores_stock_count"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_damage_company" model="ir.rule">
+            <field name="name">Damage Report: multi-company</field>
+            <field name="model_id" ref="model_stores_damage"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+
+    <data noupdate="1">
+
+        <!-- A Department User sees only the documents of its own departments.
+             Every other Stores role sees all departments. -->
+        <record id="rule_indent_own_department" model="ir.rule">
+            <field name="name">Indent: own departments</field>
+            <field name="model_id" ref="model_stores_indent"/>
+            <field name="domain_force">[('department_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_indent_all_departments" model="ir.rule">
+            <field name="name">Indent: all departments</field>
+            <field name="model_id" ref="model_stores_indent"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper')), (4, ref('group_stores_purchase_officer')), (4, ref('purchase.group_purchase_user'))]"/>
+        </record>
+
+        <record id="rule_indent_line_own_department" model="ir.rule">
+            <field name="name">Indent line: own departments</field>
+            <field name="model_id" ref="model_stores_indent_line"/>
+            <field name="domain_force">[('department_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_indent_line_all_departments" model="ir.rule">
+            <field name="name">Indent line: all departments</field>
+            <field name="model_id" ref="model_stores_indent_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper')), (4, ref('group_stores_purchase_officer')), (4, ref('purchase.group_purchase_user'))]"/>
+        </record>
+
+        <record id="rule_requisition_own_department" model="ir.rule">
+            <field name="name">Requisition: own departments</field>
+            <field name="model_id" ref="model_stores_requisition"/>
+            <field name="domain_force">[('department_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_requisition_all_departments" model="ir.rule">
+            <field name="name">Requisition: all departments</field>
+            <field name="model_id" ref="model_stores_requisition"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper')), (4, ref('group_stores_purchase_officer'))]"/>
+        </record>
+
+        <record id="rule_requisition_line_own_department" model="ir.rule">
+            <field name="name">Requisition line: own departments</field>
+            <field name="model_id" ref="model_stores_requisition_line"/>
+            <field name="domain_force">[('department_id', 'in', user.stores_department_ids.ids)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_department_user'))]"/>
+        </record>
+        <record id="rule_requisition_line_all_departments" model="ir.rule">
+            <field name="name">Requisition line: all departments</field>
+            <field name="model_id" ref="model_stores_requisition_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_stores_keeper')), (4, ref('group_stores_purchase_officer'))]"/>
+        </record>
+
+        <!-- Multi-company isolation. -->
+        <record id="rule_indent_company" model="ir.rule">
+            <field name="name">Indent: multi-company</field>
+            <field name="model_id" ref="model_stores_indent"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_requisition_company" model="ir.rule">
+            <field name="name">Requisition: multi-company</field>
+            <field name="model_id" ref="model_stores_requisition"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_approval_rule_company" model="ir.rule">
+            <field name="name">Approval rule: multi-company</field>
+            <field name="model_id" ref="model_stores_approval_rule"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

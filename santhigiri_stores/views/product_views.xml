@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="product_template_form_view_stores" model="ir.ui.view">
+        <field name="name">product.template.form.stores</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_stock_ageing" type="object"
+                        class="oe_stat_button" icon="fa-hourglass-half"
+                        string="Stock Ageing"
+                        invisible="not is_storable"
+                        groups="santhigiri_stores.group_stores_department_user"/>
+            </xpath>
+            <xpath expr="//page[@name='purchase']/group[@name='purchase']" position="inside">
+                <group string="Stores" name="stores">
+                    <field name="stores_pack_size" placeholder="e.g. 1 Bag = 25 Kgs"/>
+                    <field name="stores_on_hand_qty" invisible="not is_storable"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stores_item_list" model="ir.ui.view">
+        <field name="name">product.template.list.stores</field>
+        <field name="model">product.template</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Items">
+                <field name="default_code"/>
+                <field name="name"/>
+                <field name="categ_id"/>
+                <field name="l10n_in_hsn_code" optional="show"/>
+                <field name="uom_id" string="Unit"/>
+                <field name="stores_pack_size" optional="show"/>
+                <field name="standard_price" optional="show"/>
+                <field name="stores_on_hand_qty"/>
+                <field name="qty_available" string="Total On Hand" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stores_item" model="ir.actions.act_window">
+        <field name="name">Items</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="view_stores_item_list"/>
+        <field name="domain">[('purchase_ok', '=', True), '|', ('is_storable', '=', True), ('type', '=', 'service')]</field>
+        <field name="context">{'default_is_storable': True, 'default_type': 'consu', 'default_purchase_ok': True, 'default_sale_ok': False}</field>
+    </record>
+
+    <!-- Action menu on the item list: ageing of the selected items. -->
+    <record id="action_server_item_stock_ageing" model="ir.actions.server">
+        <field name="name">Stock Ageing</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('santhigiri_stores.group_stores_department_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_open_stock_ageing()</field>
+    </record>
+
+    <record id="action_stores_item_category" model="ir.actions.act_window">
+        <field name="name">Item Categories</field>
+        <field name="res_model">product.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

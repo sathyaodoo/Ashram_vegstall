@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_stock_register_form" model="ir.ui.view">
+        <field name="name">stores.stock.register.form</field>
+        <field name="model">stores.stock.register</field>
+        <field name="arch" type="xml">
+            <form string="Stock Register">
+                <div class="text-muted mb-2">
+                    Opening Balance + Receipt - Issues = Closing Balance, per
+                    department and item category. Every figure comes from
+                    validated receipts, issues, returns, wastage and inventory
+                    adjustments.
+                </div>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group>
+                        <field name="location_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All departments"/>
+                        <field name="categ_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All categories"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" string="Print" type="object" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stores_stock_register" model="ir.actions.act_window">
+        <field name="name">Stock Register</field>
+        <field name="res_model">stores.stock.register</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

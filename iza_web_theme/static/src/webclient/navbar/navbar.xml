@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <t
+        t-name="iza_web_theme.NavBar.AppsMenu"
+        t-inherit="web.NavBar.AppsMenu"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//Dropdown" position="replace">
+            <AppsMenu menuClass="'iza_app_menu'">
+                <button
+                    data-hotkey="h"
+                    title="Applications"
+                    aria-label="Applications"
+                    aria-haspopup="dialog"
+                >
+                    <i class="oi oi-apps" role="presentation"/>
+                </button>
+                <t t-set-slot="content">
+                    <AppsLauncher/>
+                </t>
+            </AppsMenu>
+        </xpath>
+    </t>
+
+</templates>

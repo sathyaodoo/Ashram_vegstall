@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Item Ledger: an OWL client view. Opening + Receipts - Issues =
+         Closing for every item and location, with stock status and the
+         movement history behind each row. -->
+    <record id="action_stores_item_ledger" model="ir.actions.client">
+        <field name="name">Stock Dashboard</field>
+        <field name="tag">santhigiri_stores.item_ledger</field>
+        <field name="path">stores-dashboard</field>
+    </record>
+
+</odoo>

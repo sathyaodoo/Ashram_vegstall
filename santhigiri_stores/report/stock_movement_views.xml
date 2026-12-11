@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Slow / Non-Moving Stock: worked out fresh each time it is opened. -->
+    <record id="action_server_stores_stock_movement" model="ir.actions.server">
+        <field name="name">Slow / Non-Moving Stock</field>
+        <field name="model_id" ref="model_stores_stock_movement"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_report()</field>
+    </record>
+
+    <record id="view_stores_stock_movement_line_list" model="ir.ui.view">
+        <field name="name">stores.stock.movement.line.list</field>
+        <field name="model">stores.stock.movement.line</field>
+        <field name="arch" type="xml">
+            <list string="Slow / Non-Moving Stock" create="0" edit="0" delete="0"
+                  decoration-danger="status in ('non_moving', 'never')" decoration-warning="status == 'slow'">
+                <field name="location_id"/>
+                <field name="categ_id" optional="show"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="uom_id" string="Unit"/>
+                <field name="last_sold_date" options="{'numeric': true}"/>
+                <field name="in_stock_since" options="{'numeric': true}" optional="hide"/>
+                <field name="days_since_sale"/>
+                <field name="status" widget="badge"
+                       decoration-danger="status in ('non_moving', 'never')" decoration-warning="status == 'slow'"
+                       decoration-success="status == 'moving'"/>
+                <field name="unit_cost" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Total Value Locked"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_stock_movement_line_pivot" model="ir.ui.view">
+        <field name="name">stores.stock.movement.line.pivot</field>
+        <field name="model">stores.stock.movement.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Slow / Non-Moving Stock">
+                <field name="location_id" type="row"/>
+                <field name="status" type="col"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stores_stock_movement_line_search" model="ir.ui.view">
+        <field name="name">stores.stock.movement.line.search</field>
+        <field name="model">stores.stock.movement.line</field>
+        <field name="arch" type="xml">
+            <search string="Slow / Non-Moving Stock">
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="location_id"/>
+                <filter name="not_moving" string="Slow or Not Moving" domain="[('status', '!=', 'moving')]"/>
+                <filter name="over_30" string="No Sale for 30+ Days" domain="[('days_since_sale', '&gt;=', 30)]"/>
+                <filter name="over_60" string="No Sale for 60+ Days" domain="[('days_since_sale', '&gt;=', 60)]"/>
+                <filter name="over_90" string="No Sale for 90+ Days" domain="[('days_since_sale', '&gt;=', 90)]"/>
+                <filter name="never" string="Never Sold" domain="[('status', '=', 'never')]"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Batch Audit: every batch, in / out / on hand. -->
+    <record id="action_server_stores_batch_audit" model="ir.actions.server">
+        <field name="name">Batch Audit</field>
+        <field name="model_id" ref="model_stores_batch_audit"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_report()</field>
+    </record>
+
+    <record id="view_stores_batch_audit_line_list" model="ir.ui.view">
+        <field name="name">stores.batch.audit.line.list</field>
+        <field name="model">stores.batch.audit.line</field>
+        <field name="arch" type="xml">
+            <list string="Batch Audit" create="0" edit="0" delete="0" decoration-danger="variance_qty != 0">
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="received_date" options="{'numeric': true}"/>
+                <field name="expiration_date" widget="date" options="{'numeric': true}" optional="show"/>
+                <field name="received_qty" sum="Received"/>
+                <field name="sold_qty" sum="Sold"/>
+                <field name="used_qty" sum="Used" optional="show"/>
+                <field name="written_off_qty" sum="Written Off"/>
+                <field name="vendor_return_qty" sum="Returned" optional="hide"/>
+                <field name="on_hand_qty" sum="On Hand"/>
+                <field name="variance_qty" sum="Variance"/>
+                <field name="uom_id" string="Unit"/>
+                <field name="locations" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_batch_audit_line_pivot" model="ir.ui.view">
+        <field name="name">stores.batch.audit.line.pivot</field>
+        <field name="model">stores.batch.audit.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Batch Audit">
+                <field name="received_date" interval="month" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="received_qty" type="measure"/>
+                <field name="sold_qty" type="measure"/>
+                <field name="on_hand_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stores_batch_audit_line_search" model="ir.ui.view">
+        <field name="name">stores.batch.audit.line.search</field>
+        <field name="model">stores.batch.audit.line</field>
+        <field name="arch" type="xml">
+            <search string="Batch Audit">
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="categ_id"/>
+                <filter name="this_month" string="Received This Month"
+                        domain="[('received_date', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
+                <filter name="received_date" string="Received" date="received_date"/>
+                <separator/>
+                <filter name="on_hand" string="Still on Hand" domain="[('on_hand_qty', '&gt;', 0)]"/>
+                <filter name="variance" string="With Variance" domain="[('variance_qty', '!=', 0)]"/>
+                <group>
+                    <filter name="group_month" string="Month Received" context="{'group_by': 'received_date:month'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

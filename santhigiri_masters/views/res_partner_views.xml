@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_masters" model="ir.ui.view">
+        <field name="name">res.partner.form.masters</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_vendor_prices" type="object" class="oe_stat_button" icon="fa-line-chart"
+                        invisible="not supplier_rank" groups="purchase.group_purchase_user">
+                    <field name="vendor_price_count" widget="statinfo" string="Price History"/>
+                </button>
+                <button name="action_view_vendor_rejections" type="object" class="oe_stat_button" icon="fa-times-circle"
+                        invisible="not supplier_rank" groups="purchase.group_purchase_user">
+                    <field name="vendor_rejection_count" widget="statinfo" string="Rejections"/>
+                </button>
+            </div>
+            <div name="button_box" position="after">
+                <div class="alert alert-danger" role="alert" invisible="vendor_status != 'blocked'">
+                    <b>Blocked vendor</b>: <field name="vendor_block_reason" class="oe_inline"/>
+                    (<field name="vendor_blocked_by_id" class="oe_inline" options="{'no_open': True}"/>,
+                    <field name="vendor_blocked_date" class="oe_inline"/>).
+                    No RFQ or Purchase Order can be made for it.
+                    <button name="action_vendor_unblock" type="object" string="Unblock" class="btn-link"
+                            groups="purchase.group_purchase_manager"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="customer_approval != 'to_approve'">
+                    <b>Customer waiting for approval</b>: no Sales Order can be confirmed for it yet.
+                    <button name="action_customer_approve" type="object" string="Approve Customer" class="btn-link"
+                            groups="sales_team.group_sale_manager"/>
+                </div>
+            </div>
+            <xpath expr="//group[@name='sale']" position="inside">
+                <field name="customer_type"/>
+                <field name="customer_approval" readonly="1" invisible="customer_type not in ('institutional', 'ashram')"/>
+                <field name="customer_approved_by_id" invisible="not customer_approved_by_id"/>
+            </xpath>
+            <xpath expr="//group[@name='purchase']" position="inside">
+                <field name="vendor_category"/>
+                <field name="vendor_delivery_schedule" placeholder="e.g. Mon / Thu, 7-9 AM"/>
+                <label for="vendor_status"/>
+                <div class="o_row">
+                    <field name="vendor_status" readonly="1" widget="badge"
+                           decoration-success="vendor_status == 'approved'" decoration-danger="vendor_status == 'blocked'"/>
+                    <button name="action_open_vendor_block" type="object" string="Block" class="btn-link"
+                            invisible="vendor_status == 'blocked' or not supplier_rank" groups="purchase.group_purchase_manager"/>
+                </div>
+                <field name="vendor_quality_rating" invisible="not supplier_rank"/>
+                <field name="vendor_quality_rate" invisible="not supplier_rank or vendor_quality_rate &lt; 0"/>
+                <field name="vendor_delivery_rating" invisible="not supplier_rank"/>
+                <field name="vendor_service_rating" invisible="not supplier_rank"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_tree_masters" model="ir.ui.view">
+        <field name="name">res.partner.list.masters</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <field name="email" position="after">
+                <field name="vendor_category" optional="hide"/>
+                <field name="customer_type" optional="hide"/>
+                <field name="vendor_status" optional="hide" widget="badge" decoration-danger="vendor_status == 'blocked'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_partner_search_masters" model="ir.ui.view">
+        <field name="name">res.partner.search.masters</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter name="vendor_blocked" string="Blocked Vendors" domain="[('vendor_status', '=', 'blocked')]"/>
+                <filter name="customer_to_approve" string="Customers to Approve"
+                        domain="[('customer_approval', '=', 'to_approve')]"/>
+                <separator/>
+            </filter>
+            <xpath expr="//group[@name='group_by']" position="inside">
+                <filter name="group_vendor_category" string="Vendor Category" context="{'group_by': 'vendor_category'}"/>
+                <filter name="group_customer_type" string="Customer Type" context="{'group_by': 'customer_type'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

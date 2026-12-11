@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Today's Rates, like the old Price List (Advanced): Latest Cost and the
+         margins are typed; Retail, Wholesale and Shop follow (cost + margin +
+         GST, to the rupee, capped at the MRP). Every rate change is logged. -->
+    <record id="view_supermarket_rates_list" model="ir.ui.view">
+        <field name="name">product.template.supermarket.rates</field>
+        <field name="model">product.template</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Today's Rates" editable="bottom" create="0" delete="0" default_order="name"
+                  decoration-warning="supermarket_scale_changed"
+                  decoration-danger="supermarket_last_cost &gt; list_price">
+                <header>
+                    <button name="action_supermarket_scale_export" type="object" string="Export to Scale"
+                            class="btn-primary" display="always"
+                            groups="santhigiri_supermarket.group_supermarket_manager"/>
+                </header>
+                <field name="name" string="Item Name" readonly="1"/>
+                <field name="supermarket_plu" string="PLU No" readonly="1"/>
+                <field name="barcode" readonly="1" optional="hide"/>
+                <field name="default_code" readonly="1" optional="hide"/>
+                <field name="uom_id" string="Per" readonly="1" optional="show"/>
+                <field name="supermarket_last_cost" string="Latest Cost" class="fw-bold"/>
+                <field name="supermarket_gst" string="GST %" readonly="1"/>
+                <field name="list_price" string="Retail (with GST)" class="fw-bold" readonly="1"/>
+                <field name="supermarket_margin" string="Margin %"/>
+                <field name="supermarket_wholesale_price" string="Wholesale" readonly="1"/>
+                <field name="supermarket_wholesale_margin" string="Margin %"/>
+                <field name="supermarket_shop_price" string="Shop" readonly="1"/>
+                <field name="supermarket_shop_margin" string="Margin %"/>
+                <field name="supermarket_mrp" optional="hide" readonly="1"/>
+                <field name="supermarket_rate_date" readonly="1" optional="hide"/>
+                <field name="supermarket_scale_changed" string="Price Changed"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supermarket_rates_search" model="ir.ui.view">
+        <field name="name">product.template.supermarket.rates.search</field>
+        <field name="model">product.template</field>
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search string="Today's Rates">
+                <field name="name" string="Item" filter_domain="['|', '|', ('name', 'ilike', self), ('default_code', 'ilike', self), ('barcode', 'ilike', self)]"/>
+                <field name="supermarket_plu" string="Scale Item Code (PLU)" filter_domain="[('supermarket_plu', '=', self)]"/>
+                <field name="pos_categ_ids" string="Section"/>
+                <filter name="on_scale" string="On the Scales" domain="[('supermarket_plu', '!=', False)]"/>
+                <filter name="not_on_scale" string="Not on the Scales" domain="[('supermarket_plu', '=', False)]"/>
+                <separator/>
+                <filter name="scale_changed" string="Price Changed (not yet sent to the scales)"
+                        domain="[('supermarket_scale_changed', '=', True)]"/>
+                <group>
+                    <filter name="group_section" string="Section" context="{'group_by': 'pos_categ_ids'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_supermarket_rate_history_list" model="ir.ui.view">
+        <field name="name">supermarket.rate.history.list</field>
+        <field name="model">supermarket.rate.history</field>
+        <field name="arch" type="xml">
+            <list string="Rate History" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="product_tmpl_id"/>
+                <field name="uom_id"/>
+                <field name="old_rate"/>
+                <field name="new_rate" class="fw-bold"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supermarket_rate_history_search" model="ir.ui.view">
+        <field name="name">supermarket.rate.history.search</field>
+        <field name="model">supermarket.rate.history</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_tmpl_id"/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_item" string="Item" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Batch Margin. -->
+    <record id="view_supermarket_batch_margin_line_list" model="ir.ui.view">
+        <field name="name">supermarket.batch.margin.line.list</field>
+        <field name="model">supermarket.batch.margin.line</field>
+        <field name="arch" type="xml">
+            <list string="Batch Margin" create="0" edit="0" delete="0" decoration-danger="margin &lt; 0">
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="purchase_date" options="{'numeric': true}"/>
+                <field name="purchase_rate"/>
+                <field name="received_qty" optional="hide"/>
+                <field name="sold_qty"/>
+                <field name="uom_id"/>
+                <field name="avg_selling_rate"/>
+                <field name="margin_per_unit" class="fw-bold"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="sales_value" sum="Sales" optional="show"/>
+                <field name="margin" sum="Margin"/>
+                <field name="days_held"/>
+                <field name="on_hand_qty" optional="show"/>
+                <field name="current_rate" optional="hide"/>
+                <field name="current_margin_per_unit" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supermarket_batch_margin_line_pivot" model="ir.ui.view">
+        <field name="name">supermarket.batch.margin.line.pivot</field>
+        <field name="model">supermarket.batch.margin.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Batch Margin">
+                <field name="product_id" type="row"/>
+                <field name="sold_qty" type="measure"/>
+                <field name="sales_value" type="measure"/>
+                <field name="margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_supermarket_batch_margin_line_search" model="ir.ui.view">
+        <field name="name">supermarket.batch.margin.line.search</field>
+        <field name="model">supermarket.batch.margin.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="weighed" string="Weighed (Fruit &amp; Veg)" domain="[('is_weighed', '=', True)]"/>
+                <filter name="sold" string="Sold" domain="[('sold_qty', '&gt;', 0)]"/>
+                <filter name="loss" string="Sold at a Loss" domain="[('margin', '&lt;', 0)]"/>
+                <filter name="purchase_date" string="Purchased" date="purchase_date"/>
+                <group>
+                    <filter name="group_item" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_month" string="Month Purchased" context="{'group_by': 'purchase_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_supermarket_rate_history" model="ir.actions.act_window">
+        <field name="name">Rate History</field>
+        <field name="res_model">supermarket.rate.history</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_supermarket_rate_history_search"/>
+    </record>
+
+</odoo>

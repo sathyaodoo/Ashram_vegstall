@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_stores" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.stores</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Stores" string="Stores" name="santhigiri_stores" groups="santhigiri_stores.group_stores_manager">
+                    <block title="Stock" name="stores_stock">
+                        <setting string="Main Store" help="The single location vendor goods are received into and issued from.">
+                            <field name="stores_main_store_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting string="Expiry Alerts"
+                                 help="Days before a batch expires on which a To-Do is sent (comma separated), plus one on the expiry day. Empty recipients: every Store Keeper.">
+                            <div><field name="stores_expiry_alert_days" placeholder="15,7,3" class="oe_inline"/> days before expiry</div>
+                            <div class="mt8"><field name="stores_expiry_alert_user_ids" widget="many2many_tags"
+                                 placeholder="Store Keepers" options="{'no_create': True}"/></div>
+                        </setting>
+                    </block>
+                    <block title="Purchase" name="stores_purchase">
+                        <setting string="Purchase Order Approval"
+                                 help="Orders at or above the amount wait in To Approve for a Purchase Manager. Set the amount to 0 to approve every order.">
+                            <field name="po_order_approval"/>
+                            <div class="mt8" invisible="not po_order_approval">
+                                Minimum amount <field name="po_double_validation_amount" class="oe_inline"/>
+                            </div>
+                        </setting>
+                        <setting string="Local Purchase Bill Date Tolerance"
+                                 help="A Local Purchase whose Bill Date differs from the PO date by more than this many days needs a reason and a bill image.">
+                            <field name="stores_bill_date_tolerance_days"/> days
+                        </setting>
+                        <setting string="3-Way Match Tolerance"
+                                 help="Vendor bills are checked against the Purchase Order rate and the quantity received. Beyond these, a Purchase or Accounting Manager approves the exception before the bill is posted.">
+                            <div>Rate above PO <field name="stores_bill_price_tolerance_pct" class="oe_inline"/> %</div>
+                            <div>Quantity above received <field name="stores_bill_qty_tolerance_pct" class="oe_inline"/> %</div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_stores_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'santhigiri_stores', 'bin_size': False}</field>
+    </record>
+
+</odoo>

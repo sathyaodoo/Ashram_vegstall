@@ -1,0 +1,46 @@
+// ---------------------------------------------------------------------------
+// Tour pointer
+// ---------------------------------------------------------------------------
+// The onboarding bubble web_tour shows beside the element it is pointing at.
+// Its colors are hardcoded in `web_tour/static/src/scss/tour_pointer.scss` - a light
+// surface with `color: $o-black` on top - and none of them are part of the
+// dark bundle, so in dark mode the bubble kept black body text on a dark
+// panel and the text was unreadable. Everything here goes through the runtime
+// tokens, which already carry the right value for the scheme in use.
+// ---------------------------------------------------------------------------
+
+// The closed, bouncing tip is left alone: it reads `$o-enterprise-color`,
+// which `iza_web_colors/palette.scss` already points at the brand color.
+
+.o_tour_pointer {
+    .o_tour_pointer_content {
+        background-color: var(--iza-surface-raised);
+    }
+
+    &.o_open {
+        border-color: var(--iza-border);
+        background-color: var(--iza-surface-raised);
+        border-radius: var(--iza-radius-lg);
+
+        @include iza-elevation(3);
+
+        // The arrow is a rotated square cut from the same surface, so it has
+        // to track the bubble or it shows as a lighter notch against it.
+        .o_tour_pointer_tip {
+            border-color: var(--iza-border);
+            background: var(--iza-surface-raised);
+        }
+
+        .o_tour_pointer_content {
+            color: var(--iza-text);
+        }
+
+        .o_skip_tour {
+            color: var(--iza-text-muted);
+
+            &:hover {
+                color: var(--iza-text);
+            }
+        }
+    }
+}

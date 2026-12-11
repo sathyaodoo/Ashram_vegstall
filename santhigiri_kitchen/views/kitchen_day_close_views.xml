@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The counting sheet: one row per item left, the counts the cook
+         enters in bold, one Close Day button. -->
+    <record id="kitchen_day_close_view_form" model="ir.ui.view">
+        <field name="name">kitchen.day.close.form</field>
+        <field name="model">kitchen.day.close</field>
+        <field name="arch" type="xml">
+            <form string="Day Close">
+                <header>
+                    <button name="action_close" type="object" string="Close Day" class="btn-primary btn-lg"
+                            icon="fa-lock" invisible="state != 'draft'" groups="santhigiri_kitchen.group_kitchen_manager"
+                            confirm="Close the day? Wastage and the Ashram's share leave stock, and the counts cannot be changed afterwards."/>
+                    <button name="action_refresh" type="object" string="Refresh Stock" icon="fa-refresh"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-exchange"
+                                invisible="not move_ids" groups="stock.group_stock_user">
+                            <span class="o_stat_text">Stock Moves</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        Count what is left and enter it under <b>Counted</b>. Put what is thrown away under
+                        <b>Wastage</b> and what goes to the Ashram under <b>To Ashram</b>; the rest is carried
+                        forward to tomorrow. All tables must have paid before the day is closed.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group invisible="state != 'done'">
+                            <field name="closed_by_id"/>
+                            <field name="date_closed"/>
+                        </group>
+                    </group>
+                    <field name="move_ids" invisible="1"/>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom" create="false" delete="false"
+                              decoration-danger="shortage_qty &gt; 0" decoration-muted="not counted_qty and not shortage_qty">
+                            <field name="product_id"/>
+                            <field name="location_id" optional="show" options="{'no_open': True}"/>
+                            <field name="opening_qty" optional="show"/>
+                            <field name="in_qty"/>
+                            <field name="out_qty"/>
+                            <field name="expected_qty"/>
+                            <field name="counted_qty" class="fw-bold"/>
+                            <field name="wastage_qty" class="fw-bold"/>
+                            <field name="ashram_qty" class="fw-bold"/>
+                            <field name="carry_qty"/>
+                            <field name="shortage_qty" decoration-bf="shortage_qty != 0"/>
+                            <field name="uom_id" options="{'no_open': True}"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="wastage_value" optional="hide" sum="Wastage"/>
+                            <field name="ashram_value" optional="hide" sum="Ashram"/>
+                            <field name="shortage_value" optional="hide" sum="Short"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer" invisible="state != 'done'">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="wastage_value"/>
+                        <field name="ashram_value"/>
+                        <field name="shortage_value"/>
+                    </group>
+                    <field name="notes" placeholder="Anything unusual today: a function, a power cut, food spoiled..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="kitchen_day_close_view_list" model="ir.ui.view">
+        <field name="name">kitchen.day.close.list</field>
+        <field name="model">kitchen.day.close</field>
+        <field name="arch" type="xml">
+            <list string="Day Closes" decoration-info="state == 'draft'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="closed_by_id" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="wastage_value" sum="Wastage"/>
+                <field name="ashram_value" sum="Ashram"/>
+                <field name="shortage_value" sum="Short"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_kitchen_day_close" model="ir.actions.act_window">
+        <field name="name">Day Close</field>
+        <field name="res_model">kitchen.day.close</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Close today</p>
+            <p>At closing time, count the cooked food that is left and decide what is carried forward,
+               sent to the Ashram or written off.</p>
+        </field>
+    </record>
+
+    <!-- Leftover report: cooked, sold and left, per item and day. -->
+    <record id="kitchen_day_close_line_view_list" model="ir.ui.view">
+        <field name="name">kitchen.day.close.line.list</field>
+        <field name="model">kitchen.day.close.line</field>
+        <field name="arch" type="xml">
+            <list string="Leftovers" create="false" edit="false" decoration-danger="shortage_qty &gt; 0">
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="location_id" optional="hide"/>
+                <field name="opening_qty"/>
+                <field name="in_qty" sum="Cooked"/>
+                <field name="out_qty" sum="Sold / Used"/>
+                <field name="counted_qty"/>
+                <field name="wastage_qty" sum="Wastage"/>
+                <field name="ashram_qty" sum="Ashram"/>
+                <field name="carry_qty"/>
+                <field name="shortage_qty" sum="Short"/>
+                <field name="uom_id"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="wastage_value" sum="Wastage" optional="show"/>
+                <field name="ashram_value" sum="Ashram" optional="show"/>
+                <field name="shortage_value" sum="Short" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="kitchen_day_close_line_view_pivot" model="ir.ui.view">
+        <field name="name">kitchen.day.close.line.pivot</field>
+        <field name="model">kitchen.day.close.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Leftovers">
+                <field name="product_id" type="row"/>
+                <field name="date" interval="week" type="col"/>
+                <field name="in_qty" type="measure"/>
+                <field name="out_qty" type="measure"/>
+                <field name="wastage_qty" type="measure"/>
+                <field name="ashram_qty" type="measure"/>
+                <field name="shortage_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="kitchen_day_close_line_view_graph" model="ir.ui.view">
+        <field name="name">kitchen.day.close.line.graph</field>
+        <field name="model">kitchen.day.close.line</field>
+        <field name="arch" type="xml">
+            <graph string="Leftovers" type="bar" stacked="1">
+                <field name="product_id"/>
+                <field name="wastage_value" type="measure"/>
+                <field name="ashram_value" type="measure"/>
+                <field name="shortage_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="kitchen_day_close_line_view_search" model="ir.ui.view">
+        <field name="name">kitchen.day.close.line.search</field>
+        <field name="model">kitchen.day.close.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <filter name="filter_dishes" string="Dishes" domain="[('kitchen_item_type', '=', 'dish')]"/>
+                <filter name="filter_semi" string="Semi-finished" domain="[('kitchen_item_type', '=', 'semi')]"/>
+                <separator/>
+                <filter name="filter_short" string="Short" domain="[('shortage_qty', '&gt;', 0)]"/>
+                <filter name="filter_wasted" string="Wasted" domain="[('wastage_qty', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_date" string="Day" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kitchen_leftover_report" model="ir.actions.act_window">
+        <field name="name">Leftover Report</field>
+        <field name="res_model">kitchen.day.close.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="search_view_id" ref="kitchen_day_close_line_view_search"/>
+        <field name="context">{'search_default_filter_dishes': 1}</field>
+    </record>
+
+</odoo>

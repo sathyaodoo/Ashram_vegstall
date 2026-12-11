@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="santhigiri_kitchen.KitchenDisplay">
+        <div class="o_kds d-flex flex-column h-100">
+            <div class="o_kds_header d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+                <h2 class="m-0 me-auto"><t t-esc="stationName"/> Display</h2>
+                <span class="badge rounded-pill o_kds_badge o_kds_badge_new">New <t t-esc="count('new')"/></span>
+                <span class="badge rounded-pill o_kds_badge o_kds_badge_preparing">Preparing <t t-esc="count('preparing')"/></span>
+                <button class="btn btn-lg btn-secondary o_kds_toggle_done"
+                        t-on-click="() => this.state.showDone = !this.state.showDone">
+                    <t t-if="state.showDone">Back to orders</t>
+                    <t t-else="">Done (<t t-esc="doneTickets.length"/>)</t>
+                </button>
+            </div>
+
+            <div class="o_kds_board flex-grow-1 overflow-auto p-3">
+                <t t-set="tickets" t-value="state.showDone ? doneTickets : openTickets"/>
+                <div t-if="!tickets.length" class="o_kds_empty text-center text-muted mt-5">
+                    <i class="fa fa-cutlery fa-3x mb-3" aria-hidden="true"/>
+                    <h3 t-if="state.showDone">Nothing made ready in the last hours.</h3>
+                    <h3 t-else="">No orders waiting.</h3>
+                </div>
+                <div class="o_kds_grid">
+                    <div t-foreach="tickets" t-as="ticket" t-key="ticket.id"
+                         t-attf-class="o_kds_ticket card o_kds_state_{{ ticket.state }} {{ ticket.state !== 'ready' ? lateClass(ticket) : '' }}">
+                        <div class="card-header d-flex align-items-start gap-2">
+                            <div class="me-auto">
+                                <span t-if="ticket.order_type"
+                                      t-attf-class="badge o_kds_order_type o_kds_order_type_{{ ticket.order_type_kind }} mb-1"
+                                      t-esc="ticket.order_type"/>
+                                <div class="o_kds_ticket_name fw-bold" t-esc="ticket.name"/>
+                                <small class="text-muted">
+                                    <t t-if="ticket.floor"><t t-esc="ticket.floor"/> · </t>
+                                    <t t-if="ticket.tracking_number">#<t t-esc="ticket.tracking_number"/> · </t>
+                                    <t t-esc="ticket.waiter"/>
+                                </small>
+                            </div>
+                            <span t-if="ticket.state === 'ready'" class="o_kds_time">Ready <t t-esc="readyTime(ticket)"/></span>
+                            <span t-else="" class="o_kds_time"><t t-esc="minutesWaiting(ticket)"/> min</span>
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            <li t-foreach="ticket.lines" t-as="line" t-key="line.id"
+                                class="list-group-item o_kds_line">
+                                <div class="d-flex align-items-start gap-2">
+                                    <t t-set="left" t-value="line.qty - line.cancelled_qty"/>
+                                    <span class="o_kds_qty fw-bold text-nowrap" t-if="left > 0"><t t-esc="formatQty(left)"/> ×</span>
+                                    <span class="o_kds_product flex-grow-1" t-att-class="{'o_kds_cancelled': left &lt;= 0}" t-esc="line.product"/>
+                                    <span t-if="line.serve" class="badge o_kds_serve flex-shrink-0">Serve</span>
+                                </div>
+                                <div t-if="line.cancelled_qty" class="o_kds_cancelled small">
+                                    <t t-esc="formatQty(line.cancelled_qty)"/> cancelled
+                                </div>
+                                <div t-if="line.note" class="o_kds_note small fst-italic" t-esc="line.note"/>
+                            </li>
+                        </ul>
+                        <div t-if="ticket.note" class="o_kds_note px-3 py-2 small fst-italic border-top" t-esc="ticket.note"/>
+                        <div class="card-footer p-2">
+                            <button t-if="ticket.state === 'new'" class="btn btn-lg btn-primary w-100 o_kds_start"
+                                    t-att-disabled="state.busy[ticket.id]"
+                                    t-on-click="() => this.act(ticket, 'action_kitchen_next')">Start Preparing</button>
+                            <button t-elif="ticket.state === 'preparing'" class="btn btn-lg btn-success w-100 o_kds_ready"
+                                    t-att-disabled="state.busy[ticket.id]"
+                                    t-on-click="() => this.act(ticket, 'action_kitchen_next')">Ready</button>
+                            <button t-elif="ticket.state === 'ready'" class="btn btn-lg btn-secondary w-100 o_kds_recall"
+                                    t-att-disabled="state.busy[ticket.id]"
+                                    t-on-click="() => this.act(ticket, 'action_kitchen_recall')">Recall</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

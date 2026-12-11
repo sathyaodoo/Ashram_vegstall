@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_picking_form_stores" model="ir.ui.view">
+        <field name="name">stock.picking.form.stores</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="bill_no" invisible="picking_type_code != 'incoming'"/>
+                <field name="bill_date" invisible="picking_type_code != 'incoming'"/>
+                <field name="stores_kind" invisible="1"/>
+                <field name="stores_requisition_id" invisible="not stores_requisition_id"/>
+                <field name="stores_return_reason" invisible="stores_kind != 'return'"/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='quantity']" position="after">
+                <field name="use_expiration_date" column_invisible="True"/>
+                <field name="stores_expiry_date" options="{'numeric': true}"
+                       column_invisible="parent.picking_type_code != 'incoming'"
+                       invisible="not use_expiration_date"
+                       required="use_expiration_date and parent.picking_type_code == 'incoming' and state not in ('done', 'cancel')"
+                       readonly="state in ('done', 'cancel')"/>
+                <field name="stores_batches" optional="show"
+                       column_invisible="parent.picking_type_code == 'incoming' and parent.state != 'done'"/>
+                <field name="stores_rejected_qty" string="Rejected"
+                       column_invisible="parent.picking_type_code != 'incoming'"
+                       readonly="state in ('done', 'cancel')"/>
+                <field name="stores_reject_reason"
+                       column_invisible="parent.picking_type_code != 'incoming'"
+                       readonly="state in ('done', 'cancel')" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_stores_receipts" model="ir.actions.act_window">
+        <field name="name">Receipts</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'incoming')]</field>
+        <field name="context">{'contact_display': 'partner_address', 'search_default_available': 1}</field>
+    </record>
+
+    <record id="action_stores_issues" model="ir.actions.act_window">
+        <field name="name">Issues to Departments</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_id.stores_kind', '=', 'issue')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_stores_returns" model="ir.actions.act_window">
+        <field name="name">Department Returns</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_id.stores_kind', '=', 'return')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_stores_wastage" model="ir.actions.act_window">
+        <field name="name">Wastage</field>
+        <field name="res_model">stock.scrap</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record wastage</p>
+            <p>Spoilage, expired stock, items cancelled after preparation and
+               staff meals. Pick the department as source location and tag a
+               reason, so food-cost variance can be explained.</p>
+        </field>
+    </record>
+
+</odoo>

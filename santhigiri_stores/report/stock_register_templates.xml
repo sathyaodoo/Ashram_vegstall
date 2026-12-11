@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_stock_register">
+        <t t-call="web.html_container">
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <div class="text-center" style="border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px;">
+                        <h3 style="margin: 0; font-weight: bold;"><t t-out="company.name"/></h3>
+                        <h4 style="margin: 8px 0 0 0; font-weight: bold; letter-spacing: 2px;">STOCK REGISTER</h4>
+                        <div style="font-size: 11px;">
+                            <span t-field="wizard.date_from"/> to <span t-field="wizard.date_to"/>
+                        </div>
+                        <div style="font-size: 10px; font-style: italic;">
+                            Opening + Receipt - Issues = Closing
+                        </div>
+                    </div>
+
+                    <t t-foreach="register" t-as="group">
+                        <table class="table table-sm table-bordered" style="margin-bottom: 14px;">
+                            <thead>
+                                <tr style="background-color: #343a40; color: #fff;">
+                                    <th colspan="9">
+                                        <t t-out="group['location'].display_name"/>
+                                        <t t-if="group['location'].is_main_store"> (Main Store)</t>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th style="width: 40px;">#</th>
+                                    <th style="width: 90px;">Code</th>
+                                    <th>Item</th>
+                                    <th style="width: 70px;">HSN</th>
+                                    <th style="width: 55px;">Unit</th>
+                                    <th style="width: 80px;" class="text-end">Opening</th>
+                                    <th style="width: 80px;" class="text-end">Receipt</th>
+                                    <th style="width: 80px;" class="text-end">Issues</th>
+                                    <th style="width: 80px;" class="text-end">Closing</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="counter" t-value="0"/>
+                                <t t-foreach="group['categories']" t-as="block">
+                                    <tr style="background-color: #f1f3f5;">
+                                        <td colspan="9"><strong t-out="block['category'].display_name"/></td>
+                                    </tr>
+                                    <tr t-foreach="block['rows']" t-as="row">
+                                        <t t-set="counter" t-value="counter + 1"/>
+                                        <td class="text-center"><t t-out="counter"/></td>
+                                        <td><t t-out="row['product'].default_code or ''"/></td>
+                                        <td><t t-out="row['product'].name"/></td>
+                                        <td><t t-out="row['product'].l10n_in_hsn_code or ''"/></td>
+                                        <td><t t-out="row['product'].uom_id.name"/></td>
+                                        <td class="text-end"><t t-out="row['opening']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                        <td class="text-end"><t t-out="row['receipt']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                        <td class="text-end"><t t-out="row['issue']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                        <td class="text-end"><strong t-out="row['closing']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <div style="font-size: 10px; font-style: italic; margin-top: 10px;">
+                        Quantities are in each item's default unit. Units differ
+                        between items, so the register is not totalled.
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

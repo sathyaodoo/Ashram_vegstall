@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <!--
+        The full-screen blocking loader.
+
+        Replaces core's `web.BlockUI` outright. The class reads `static
+        template` by name at render time, so pointing it at this template (see
+        block_ui.js) replaces the markup without touching the component's
+        state, its event bus or its message timers.
+
+        Everything below the markup level is unchanged from core: the same
+        classes, the same block states, the same two message lines. What is new
+        is the three ring elements - a pseudo-element pair could only give two,
+        and three is what makes the ripple read as continuous.
+    -->
+    <t t-name="iza_web_theme.BlockUI">
+        <t t-if="state.blockState === BLOCK_STATES.UNBLOCKED">
+            <div/>
+        </t>
+        <t t-else="">
+            <t t-set="visiblyBlocked" t-value="state.blockState === BLOCK_STATES.VISIBLY_BLOCKED"/>
+            <div
+                class="o_blockUI fixed-top d-flex justify-content-center align-items-center flex-column vh-100"
+                t-att-class="visiblyBlocked ? '' : 'o_blockUI_invisible'"
+            >
+                <t t-if="visiblyBlocked">
+                    <!--
+                        `o_spinner` is kept as the outer class: core styles and
+                        anything else looking for the loader still find it.
+                    -->
+                    <div class="o_spinner" role="status" aria-label="Loading">
+                        <t t-call="iza_web_theme.Loader"/>
+                    </div>
+
+                    <!--
+                        Held back until core escalates past its opening
+                        "Loading...", twenty seconds in: a short wait is just the
+                        mark, a long one still gets the reassurance core wrote
+                        for it. See `izaShowMessage` in block_ui.js.
+                    -->
+                    <div t-if="state.izaShowMessage" class="o_message text-center px-4">
+                        <t t-esc="state.line1"/><br/>
+                        <t t-esc="state.line2"/>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </t>
+
+</templates>

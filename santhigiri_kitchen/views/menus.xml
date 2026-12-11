@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_kitchen_root"
+              name="Kitchen"
+              web_icon="santhigiri_kitchen,static/description/icon.png"
+              sequence="56"
+              groups="santhigiri_kitchen.group_kitchen_user"/>
+
+    <menuitem id="menu_kitchen_displays" name="Displays" parent="menu_kitchen_root" sequence="3"/>
+    <menuitem id="menu_kitchen_display_kitchen" name="Kitchen Display" parent="menu_kitchen_displays"
+              action="action_kitchen_display_kitchen" sequence="10"/>
+    <menuitem id="menu_kitchen_display_juice" name="Juice Counter Display" parent="menu_kitchen_displays"
+              action="action_kitchen_display_juice" sequence="20"/>
+    <menuitem id="menu_kitchen_order_status" name="Order Status (Counter)" parent="menu_kitchen_displays"
+              action="action_kitchen_order_status" sequence="24"/>
+    <menuitem id="menu_kitchen_order_status_tv" name="Order Status (TV)" parent="menu_kitchen_displays"
+              action="action_kitchen_order_status_tv" sequence="26"/>
+    <menuitem id="menu_kitchen_tickets" name="Kitchen Tickets" parent="menu_kitchen_displays"
+              action="action_kitchen_ticket" sequence="30"/>
+
+    <menuitem id="menu_kitchen_board" name="Cooking Board" parent="menu_kitchen_root"
+              action="action_kitchen_cooking_board" sequence="5"/>
+    <menuitem id="menu_kitchen_cooking" name="Cooking Entries" parent="menu_kitchen_root"
+              action="action_kitchen_cooking" sequence="10"/>
+    <menuitem id="menu_kitchen_day_close" name="Day Close" parent="menu_kitchen_root"
+              action="action_kitchen_day_close" sequence="15"/>
+
+    <menuitem id="menu_kitchen_recipes_top" name="Recipes" parent="menu_kitchen_root" sequence="20"/>
+    <menuitem id="menu_kitchen_recipe" name="Recipes" parent="menu_kitchen_recipes_top"
+              action="action_kitchen_recipe" sequence="10"/>
+    <menuitem id="menu_kitchen_dishes" name="Dishes" parent="menu_kitchen_recipes_top"
+              action="action_kitchen_dishes" sequence="20"/>
+    <menuitem id="menu_kitchen_semi" name="Semi-finished Items" parent="menu_kitchen_recipes_top"
+              action="action_kitchen_semi" sequence="30"/>
+    <menuitem id="menu_kitchen_raw" name="Raw Materials" parent="menu_kitchen_recipes_top"
+              action="action_kitchen_raw" sequence="40"/>
+    <menuitem id="menu_kitchen_items" name="All Kitchen Items" parent="menu_kitchen_recipes_top"
+              action="action_kitchen_items" sequence="50"/>
+
+    <menuitem id="menu_kitchen_reporting" name="Reporting" parent="menu_kitchen_root" sequence="80"/>
+    <menuitem id="menu_kitchen_analysis" name="Cooking Analysis" parent="menu_kitchen_reporting"
+              action="action_kitchen_cooking_analysis" sequence="10"/>
+    <menuitem id="menu_kitchen_ready_food" name="Ready Food Stock" parent="menu_kitchen_reporting"
+              action="action_kitchen_ready_food" sequence="20"/>
+    <menuitem id="menu_kitchen_leftover_report" name="Leftover Report" parent="menu_kitchen_reporting"
+              action="action_kitchen_leftover_report" sequence="30"/>
+    <menuitem id="menu_kitchen_sales_by_order_type" name="Sales by Order Type" parent="menu_kitchen_reporting"
+              action="action_kitchen_sales_by_order_type" sequence="40"
+              groups="point_of_sale.group_pos_user"/>
+
+    <menuitem id="menu_kitchen_config" name="Configuration" parent="menu_kitchen_root" sequence="90"
+              groups="santhigiri_kitchen.group_kitchen_manager"/>
+    <menuitem id="menu_kitchen_setup" name="Set Up Kitchen" parent="menu_kitchen_config"
+              action="action_server_kitchen_setup" sequence="10"/>
+    <menuitem id="menu_kitchen_order_types_setup" name="Set Up Order Types &amp; Points" parent="menu_kitchen_config"
+              action="action_server_kitchen_order_types_setup" sequence="20"/>
+    <menuitem id="menu_kitchen_order_types" name="Order Types" parent="menu_kitchen_config"
+              action="point_of_sale.action_pos_preset_form" sequence="30"
+              groups="point_of_sale.group_pos_manager"/>
+
+</odoo>

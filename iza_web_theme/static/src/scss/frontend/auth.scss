@@ -1,0 +1,622 @@
+// ---------------------------------------------------------------------------
+// Sign-in pages
+// ---------------------------------------------------------------------------
+// The split screen behind every page a user meets before they are logged in:
+// sign in, sign up, reset password, the two-factor prompt and the "you are
+// logged in" confirmation.
+//
+// The markup that arrives in the right-hand panel is Odoo's own, untouched -
+// the database selector, the user switcher, the fields, the alerts, the OAuth
+// slot. Everything below either places that markup or restyles it through
+// Bootstrap's own classes, so a module that adds a field to the form gets the
+// design for free and nothing here has to know it exists.
+//
+// Every colour comes from the token layer in `auth_tokens.scss`, which is
+// scoped to `.iza_auth` - so the public website carries none of this.
+// ---------------------------------------------------------------------------
+
+// Both halves arrive rather than appearing. Short and small - 220ms and 8px -
+// because this plays on every visit to the page and anything longer becomes
+// something to wait through.
+@keyframes iza-auth-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.iza_auth {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--iza-bg);
+    color: var(--iza-text);
+}
+
+// -- The split ---------------------------------------------------------------
+//
+// Grid rather than flex: the two columns are a fixed proportion of the viewport
+// and neither should ever be sized by its content - a long error message in the
+// form must not widen the panel and shift the seam.
+
+.iza_auth_split {
+    display: grid;
+    grid-template-columns: 55fr 45fr;
+    min-height: 100vh;
+}
+
+// -- Brand panel -------------------------------------------------------------
+
+.iza_auth_brand {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+
+    // The fallback when no image is configured, and the base the scrim sits on
+    // when one is. A company that uploads nothing still gets a finished page.
+    background-image: linear-gradient(
+        135deg,
+        var(--iza-brand) 0%,
+        var(--iza-primary) 100%
+    );
+}
+
+.iza_auth_backdrop,
+.iza_auth_scrim {
+    position: absolute;
+    inset: 0;
+}
+
+.iza_auth_backdrop {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+// Whatever image is uploaded, the text above it has to stay readable. The scrim
+// is weighted toward the bottom, where the text actually sits, so the top of
+// the photograph keeps most of its contrast.
+.iza_auth_scrim {
+    background-image: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.62) 0%,
+        rgba(0, 0, 0, 0.24) 42%,
+        rgba(0, 0, 0, 0.04) 100%
+    );
+}
+
+.iza_auth_brand_body {
+    position: relative;
+    padding: var(--iza-space-8);
+    max-width: 34rem;
+
+    animation: iza-auth-in 320ms var(--iza-ease) both;
+}
+
+.iza_auth_logo {
+    display: block;
+    max-height: 56px;
+    max-width: 240px;
+    width: auto;
+    margin-bottom: var(--iza-space-6);
+}
+
+// White rather than a token: this text sits on a photograph behind a dark
+// scrim, not on one of the theme's surfaces, so the scheme's text colour would
+// be the wrong answer in light mode.
+.iza_auth_title {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: var(--iza-font-display);
+    font-weight: var(--iza-weight-semibold);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.iza_auth_tagline {
+    margin: var(--iza-space-3) 0 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: var(--iza-font-emphasis);
+    line-height: 1.5;
+}
+
+// -- Form panel --------------------------------------------------------------
+
+
+// The page behind the card rather than the card itself, so the card has
+// something to float above.
+.iza_auth_panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--iza-space-8) var(--iza-space-6);
+    background-color: var(--iza-bg);
+}
+
+// The column: width, and the arrival. The card inside it carries the surface,
+// so the page meta below can sit outside the card and still line up with it.
+.iza_auth_form {
+    width: 100%;
+    max-width: 26rem;
+
+    // A beat behind the brand panel, so the eye is led left to right and lands
+    // on the field it has to fill in.
+    animation: iza-auth-in 320ms var(--iza-ease) 80ms both;
+}
+
+// -- The card ----------------------------------------------------------------
+//
+// Everything a visitor has to fill in, lifted off the page as one object. The
+// elevation is the largest the system has: this is the only thing on its half
+// of the screen, so there is nothing for it to compete with and every reason
+// for it to read as the place to act.
+
+
+.iza_auth_card {
+    padding: var(--iza-space-8) var(--iza-space-6);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-xl);
+    background-color: var(--iza-surface);
+
+    // Two shadows doing two jobs. The first is the ordinary elevation, a
+    // neutral shadow that says how far off the page the card sits. The second
+    // is the brand at low alpha, thrown wide and low with a negative spread so
+    // it never reads as an edge - light pooling under the card rather than a
+    // second border around it.
+    box-shadow:
+        var(--iza-shadow-xl),
+        0 18px 50px -20px var(--iza-primary-glow);
+
+    transition:
+        border-color var(--iza-duration-base) var(--iza-ease),
+        box-shadow 240ms var(--iza-ease),
+        transform 240ms var(--iza-ease);
+
+
+    // Focus brightens the pool of light and firms the edge, but moves nothing:
+    // Odoo puts the caret in the first field as the page loads, so anything
+    // keyed off focus alone would have the card already lifted before the user
+    // had done a thing, and the hover below would then have nothing to say.
+    &:focus-within {
+        border-color: var(--iza-border-strong);
+        box-shadow:
+            var(--iza-shadow-xl),
+            0 26px 62px -22px var(--iza-primary-glow);
+    }
+
+    // Listed after focus so that hovering a card already being typed into
+    // reads as the hover state rather than fighting it.
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow:
+            var(--iza-shadow-xl),
+            0 32px 72px -22px var(--iza-primary-glow);
+    }
+}
+
+// -- The form Odoo renders ---------------------------------------------------
+
+.iza_auth {
+    // Odoo sizes its sign-in form `max-width: 300px; margin: 50px auto` - a
+    // standalone card centred on an empty page. Here the card is the card, so
+    // the form fills it and the card's padding is the only inset. Without this
+    // the form keeps its 300px and sits against the left edge, because the
+    // `margin: 0` that removes Odoo's 50px also removes the `auto` that was
+    // centring it.
+    .oe_login_form,
+    .oe_signup_form,
+    .oe_reset_password_form {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    .form-label,
+    label[for] {
+        margin-bottom: var(--iza-space-1);
+        color: var(--iza-text-secondary);
+        font-size: var(--iza-font-dense);
+        font-weight: var(--iza-weight-medium);
+    }
+
+    .form-control {
+        min-height: 42px;
+        padding: var(--iza-space-2) var(--iza-space-3);
+        border: 1px solid var(--iza-border);
+        border-radius: var(--iza-radius-md);
+        background-color: var(--iza-surface);
+        color: var(--iza-text);
+        font-size: var(--iza-font-base);
+
+        transition:
+            border-color var(--iza-duration-base) var(--iza-ease),
+            box-shadow var(--iza-duration-base) var(--iza-ease);
+
+        &::placeholder {
+            color: var(--iza-text-muted);
+        }
+
+        &:hover:not(:focus) {
+            border-color: var(--iza-border-strong);
+        }
+
+        &:focus {
+            border-color: var(--iza-focus);
+            box-shadow: 0 0 0 var(--iza-focus-ring-width) var(--iza-focus-ring);
+            outline: none;
+        }
+
+        // The database field is readonly by design - it names the database
+        // being signed into and is changed through the selector beside it.
+        &[readonly] {
+            background-color: var(--iza-surface-sunken);
+            color: var(--iza-text-secondary);
+        }
+    }
+
+    // Two input groups: the database row with its Select button, and the
+    // password with its show/hide toggle. Odoo dresses both buttons with
+    // nothing but a `border` utility, so on this panel they kept Bootstrap's
+    // bare defaults - dark text on no fill, and a `btn-sm` toggle squeezed
+    // into a sliver beside a 42px field. Each one is drawn as the end cap of
+    // its field instead: same height, same border, the field's sunken fill.
+    .input-group {
+        > .form-control:not(:last-child) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        > .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--iza-space-1);
+            min-width: 44px;
+            min-height: 42px;
+            padding: 0 var(--iza-space-3);
+            // `!important` because the colour comes from the `border`
+            // utility, which carries it. The left edge stays open so the
+            // field's own border is the seam.
+            border: 1px solid var(--iza-border) !important;
+            border-left: 0 !important;
+            border-radius: 0 var(--iza-radius-md) var(--iza-radius-md) 0;
+            background-color: var(--iza-surface-sunken);
+            color: var(--iza-text-secondary);
+            font-size: var(--iza-font-dense);
+            font-weight: var(--iza-weight-medium);
+
+            transition:
+                background-color var(--iza-duration-base) var(--iza-ease),
+                color var(--iza-duration-base) var(--iza-ease);
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--iza-surface);
+                color: var(--iza-text);
+            }
+        }
+
+        // The field and its cap read as one control, so focusing the field
+        // lights the cap's border too.
+        > .form-control:focus + .btn {
+            border-color: var(--iza-focus) !important;
+        }
+    }
+
+    // -- Log in --------------------------------------------------------------
+    //
+    // The one action on the page, and dressed like it. The fill is a gradient
+    // rather than a flat colour, and the shadow under it is the brand at low
+    // alpha rather than a neutral grey, so the button reads as lit rather than
+    // merely raised.
+    //
+    // Bootstrap paints a button with `background-color: var(--btn-bg)`, so each
+    // of those variables is cleared to transparent here and the gradient - a
+    // background *image* - is what shows through in every state. The states are
+    // then expressed by moving the fill rather than by swapping it.
+    .btn-primary {
+        --btn-bg: transparent;
+        --btn-border-color: transparent;
+        --btn-color: var(--iza-primary-contrast);
+        --btn-hover-bg: transparent;
+        --btn-hover-border-color: transparent;
+        --btn-hover-color: var(--iza-primary-contrast);
+        --btn-active-bg: transparent;
+        --btn-active-border-color: transparent;
+        --btn-active-color: var(--iza-primary-contrast);
+
+        min-height: 46px;
+        border: 0;
+        border-radius: var(--iza-radius-md);
+        font-size: var(--iza-font-base);
+        font-weight: var(--iza-weight-semibold);
+        letter-spacing: 0.01em;
+
+        // Painted larger than the button so the fill has somewhere to travel
+        // to; the position is what the hover state animates.
+        background-image: var(--iza-primary-gradient);
+        background-size: 190% 190%;
+        background-position: 0% 50%;
+
+        // The inset line is the lit top edge of a raised surface. White at low
+        // alpha rather than a token, because it is a highlight on the button's
+        // own colour and not a colour of its own.
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            0 6px 18px -8px var(--iza-primary-glow);
+
+        transition:
+            background-position 420ms var(--iza-ease),
+            box-shadow var(--iza-duration-base) var(--iza-ease),
+            transform var(--iza-duration-base) var(--iza-ease);
+
+        &:hover {
+            background-position: 100% 50%;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.24),
+                0 12px 28px -8px var(--iza-primary-glow);
+            transform: translateY(-2px);
+        }
+
+        // Pressed goes back to the resting plane: the button moves under the
+        // finger rather than away from it.
+        &:active {
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 4px 10px -8px var(--iza-primary-glow);
+            transform: translateY(0);
+        }
+
+        // Bootstrap's focus shadow would replace the lift and the glow with a
+        // flat ring, so the ring is added to them rather than in place of them.
+        &:focus-visible {
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                0 6px 18px -8px var(--iza-primary-glow),
+                0 0 0 var(--iza-focus-ring-width) var(--iza-focus-ring);
+            outline: none;
+        }
+    }
+
+    .btn-secondary {
+        --btn-bg: var(--iza-surface);
+        --btn-border-color: var(--iza-border);
+        --btn-color: var(--iza-text);
+        --btn-hover-bg: var(--iza-surface-sunken);
+        --btn-hover-border-color: var(--iza-border-strong);
+        --btn-hover-color: var(--iza-text);
+
+        transition:
+            background-color var(--iza-duration-base) var(--iza-ease),
+            border-color var(--iza-duration-base) var(--iza-ease);
+    }
+
+    // "Reset Password", "Don't have an account?", "Log in as superuser" - all
+    // secondary routes out of the form, and all rendered as `btn-link`.
+    .btn-link {
+        padding: 0;
+        color: var(--iza-primary-text);
+        font-size: var(--iza-font-dense);
+        font-weight: var(--iza-weight-medium);
+        text-decoration: none;
+        text-underline-offset: 3px;
+
+        transition: color var(--iza-duration-base) var(--iza-ease);
+
+        &:hover {
+            color: var(--iza-primary-hover);
+            text-decoration: underline;
+        }
+    }
+
+    .alert {
+        border-radius: var(--iza-radius-md);
+        border-width: 1px;
+        font-size: var(--iza-font-dense);
+    }
+
+    .alert-danger {
+        border-color: var(--iza-danger);
+        background-color: var(--iza-danger-soft);
+        color: var(--iza-danger-text);
+    }
+
+    .alert-success {
+        border-color: var(--iza-success);
+        background-color: var(--iza-success-soft);
+        color: var(--iza-success-text);
+    }
+
+    // -- The user switcher ---------------------------------------------------
+    //
+    // Odoo builds it from Bootstrap's `.list-group`, whose frontend default is
+    // a white card with grey rules. On the dark panel that reads as a patch of
+    // the light theme dropped into the page, so it is given the same surface
+    // and border as everything else here.
+
+    .o_user_switch,
+    .o_login_auth {
+        margin-top: var(--iza-space-3);
+    }
+
+    .o_user_switch > p {
+        margin-bottom: var(--iza-space-2);
+        color: var(--iza-text-secondary);
+        font-size: var(--iza-font-dense);
+        font-weight: var(--iza-weight-medium);
+    }
+
+    .o_user_switch .list-group,
+    .o_login_auth .list-group {
+        border-radius: var(--iza-radius-md);
+        overflow: hidden;
+    }
+
+    .o_user_switch .list-group-item,
+    .o_login_auth .list-group-item {
+        padding: var(--iza-space-2) var(--iza-space-3);
+        border-color: var(--iza-border);
+        background-color: var(--iza-surface);
+        color: var(--iza-text);
+        font-size: var(--iza-font-base);
+
+        transition:
+            background-color var(--iza-duration-base) var(--iza-ease),
+            color var(--iza-duration-base) var(--iza-ease);
+
+        &:hover,
+        &:focus {
+            background-color: var(--iza-surface-sunken);
+            color: var(--iza-text);
+        }
+
+        // The remove control only matters once the row is being considered.
+        .fa-times {
+            color: var(--iza-text-muted);
+            opacity: 0;
+            transition: opacity var(--iza-duration-base) var(--iza-ease),
+                        color var(--iza-duration-base) var(--iza-ease);
+        }
+
+        &:hover .fa-times,
+        &:focus-within .fa-times {
+            opacity: 1;
+        }
+
+        .fa-times:hover {
+            color: var(--iza-danger-text);
+        }
+    }
+
+    // Other ways to sign in - a passkey, an OAuth provider - sit under the
+    // form after a divider (`templates/login.xml` turns Odoo's typed "- or -"
+    // into the word alone, and the rule is drawn here).
+    .iza_auth_divider {
+        display: flex;
+        align-items: center;
+        gap: var(--iza-space-3);
+        margin-block: var(--iza-space-4);
+        color: var(--iza-text-muted);
+        font-size: var(--iza-font-dense);
+
+        &::before,
+        &::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid var(--iza-border);
+        }
+    }
+
+    .o_login_auth .list-group-item {
+        font-weight: var(--iza-weight-medium);
+
+        .fa {
+            color: var(--iza-text-secondary);
+        }
+    }
+
+    .o_user_switch .o_user_avatar {
+        width: 28px;
+        height: 28px;
+        object-fit: cover;
+    }
+}
+
+// -- Reduced motion ----------------------------------------------------------
+//
+// The page still arrives, it just does not travel. Hover feedback stays - it is
+// a state change, not an animation - but the lift under the pointer goes, since
+// that is movement the user did not ask for.
+
+@media (prefers-reduced-motion: reduce) {
+    .iza_auth_brand_body,
+    .iza_auth_form {
+        animation: none;
+    }
+
+    // The glow stays - it is a change of colour, not of position - but nothing
+    // travels: the card and the button both hold their place.
+    .iza_auth_card:hover,
+    .iza_auth_card:focus-within,
+    .iza_auth .btn-primary:hover {
+        transform: none;
+    }
+}
+
+// -- Page meta ---------------------------------------------------------------
+//
+// Manage Databases and Powered by Odoo. Kept, because removing them would take
+// away the only route to the database manager from a machine that has lost its
+// session - but quiet, at the foot of the panel.
+
+.iza_auth_meta {
+    display: flex;
+    gap: var(--iza-space-3);
+    justify-content: center;
+    // No rule above it any more: it sits below the card now, and the card's own
+    // edge is what separates the two.
+    margin-top: var(--iza-space-5);
+
+    font-size: var(--iza-font-caption);
+
+    a {
+        color: var(--iza-text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--iza-text-secondary);
+            text-decoration: underline;
+        }
+    }
+}
+
+// -- Responsive --------------------------------------------------------------
+//
+// Below lg the brand panel stops being a column and becomes a band above the
+// form: a phone should show the fields without scrolling past a photograph to
+// reach them.
+
+@include media-breakpoint-down(lg) {
+    .iza_auth_split {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .iza_auth_brand {
+        align-items: center;
+        min-height: 180px;
+    }
+
+    .iza_auth_brand_body {
+        padding: var(--iza-space-6);
+    }
+
+    .iza_auth_logo {
+        max-height: 40px;
+        margin-bottom: var(--iza-space-4);
+    }
+
+    .iza_auth_title {
+        font-size: var(--iza-font-heading);
+    }
+
+    .iza_auth_tagline {
+        font-size: var(--iza-font-base);
+    }
+
+    .iza_auth_panel {
+        padding: var(--iza-space-6) var(--iza-space-4);
+        align-items: flex-start;
+    }
+
+    // On a phone the card is most of the viewport, so the frame around it stops
+    // earning its keep: the inset comes down and the elevation with it.
+    .iza_auth_card {
+        padding: var(--iza-space-6) var(--iza-space-4);
+        box-shadow: var(--iza-shadow-lg);
+    }
+}

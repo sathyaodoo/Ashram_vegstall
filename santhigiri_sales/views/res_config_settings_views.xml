@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_santhigiri_sales" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.santhigiri.sales</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <setting id="quotation_validity_days" position="after">
+                <setting id="sales_discount_limit" string="Discount Approval"
+                         help="A line discount (Disc.%) above this needs a Sales Manager's approval before the order is confirmed.">
+                    <field name="sales_discount_limit" class="text-center" style="width: 4rem;"/>
+                    <span>% without approval</span>
+                </setting>
+            </setting>
+        </field>
+    </record>
+
+</odoo>

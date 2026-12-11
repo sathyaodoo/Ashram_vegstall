@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_kitchen_cooking_user,Cooking Entry Cook,model_kitchen_cooking,group_kitchen_user,1,1,1,0
+access_kitchen_cooking_manager,Cooking Entry Manager,model_kitchen_cooking,group_kitchen_manager,1,1,1,1
+access_kitchen_cooking_line_user,Cooking Entry Line Cook,model_kitchen_cooking_line,group_kitchen_user,1,1,1,1
+access_kitchen_cooking_stock,Cooking Entry Stock User,model_kitchen_cooking,stock.group_stock_user,1,0,0,0
+access_kitchen_cooking_line_stock,Cooking Entry Line Stock User,model_kitchen_cooking_line,stock.group_stock_user,1,0,0,0
+access_kitchen_ticket_user,Kitchen Ticket Cook,model_kitchen_ticket,group_kitchen_user,1,1,0,0
+access_kitchen_ticket_line_user,Kitchen Ticket Item Cook,model_kitchen_ticket_line,group_kitchen_user,1,0,0,0
+access_kitchen_ticket_pos,Kitchen Ticket POS User,model_kitchen_ticket,point_of_sale.group_pos_user,1,0,0,0
+access_kitchen_ticket_line_pos,Kitchen Ticket Item POS User,model_kitchen_ticket_line,point_of_sale.group_pos_user,1,0,0,0
+access_kitchen_day_close_user,Day Close Cook,model_kitchen_day_close,group_kitchen_user,1,1,1,0
+access_kitchen_day_close_manager,Day Close Manager,model_kitchen_day_close,group_kitchen_manager,1,1,1,1
+access_kitchen_day_close_line_user,Day Close Line Cook,model_kitchen_day_close_line,group_kitchen_user,1,1,1,1
+access_kitchen_day_close_stock,Day Close Stock User,model_kitchen_day_close,stock.group_stock_user,1,0,0,0
+access_kitchen_day_close_line_stock,Day Close Line Stock User,model_kitchen_day_close_line,stock.group_stock_user,1,0,0,0
+access_kitchen_recipe_import_manager,Recipe Import Manager,model_kitchen_recipe_import,group_kitchen_manager,1,1,1,1

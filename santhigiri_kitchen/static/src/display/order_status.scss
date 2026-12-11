@@ -1,0 +1,101 @@
+.o_order_status {
+    background-color: $o-webclient-background-color;
+    color: $o-main-text-color;
+
+    .o_order_status_bar {
+        background-color: $o-view-background-color;
+    }
+
+    .o_order_status_col {
+        flex: 1 1 50%;
+        min-width: 0;
+        padding: 1rem;
+        overflow-y: auto;
+    }
+
+    .o_order_status_title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        color: #fff;
+    }
+
+    .o_order_status_preparing .o_order_status_title {
+        background-color: #e67e22;
+    }
+
+    .o_order_status_ready {
+        border-left: 4px solid $border-color;
+
+        .o_order_status_title {
+            background-color: #27ae60;
+        }
+
+        .o_order_status_token {
+            background-color: #27ae60;
+            color: #fff;
+        }
+    }
+
+    .o_order_status_tokens {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 1rem;
+        align-content: start;
+    }
+
+    .o_order_status_token {
+        background-color: $o-view-background-color;
+        border-radius: 0.75rem;
+        padding: 0.75rem;
+        text-align: center;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .o_order_status_number {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .o_order_status_detail {
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+    }
+
+    .o_order_status_flash {
+        animation: o_order_status_blink 1s ease-in-out infinite;
+    }
+
+    &.o_order_status_tv {
+        .o_order_status_title {
+            font-size: 3rem;
+        }
+
+        .o_order_status_tokens {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+
+        .o_order_status_number {
+            font-size: 5rem;
+        }
+
+        .o_order_status_detail {
+            font-size: 1.3rem;
+        }
+    }
+}
+
+@keyframes o_order_status_blink {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.7);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 12px rgba(39, 174, 96, 0);
+    }
+}

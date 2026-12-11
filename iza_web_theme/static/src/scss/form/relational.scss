@@ -1,0 +1,242 @@
+// ---------------------------------------------------------------------------
+// Relational fields inside a form
+// ---------------------------------------------------------------------------
+// One2many and many2many fields rendered as an embedded list or kanban. This is
+// the part of a form most likely to be a custom model: order lines, tasks,
+// assets, machines, schedules, inspection points. So nothing below reads a
+// field name, a model or a widget - it all keys off `.o_field_x2many`, which
+// Odoo puts on every embedded relational field there is.
+//
+// The row styling itself is not repeated here. `lists.scss` already styles
+// `.o_list_renderer`, and an embedded list is one, so it inherits the header,
+// row, hover, selection and sorted-column treatment automatically. What is left
+// is the framing: how the block sits on the sheet, its controls, its footer and
+// what it looks like with nothing in it.
+// ---------------------------------------------------------------------------
+
+.o_form_view {
+
+    // -- The block on the sheet ----------------------------------------------
+    //
+    // An embedded relational field is a region of the document, not a document
+    // of its own, so it takes a hairline and the sheet's own surface rather
+    // than another card with another shadow.
+
+    .o_field_x2many {
+        min-width: 0;
+    }
+
+    // A relational field placed inside a group cell needs to break out of the
+    // label/value rhythm and use the full width it was given.
+    .o_wrap_input > .o_field_x2many,
+    .o_cell > .o_field_x2many {
+        width: 100%;
+    }
+
+    // -- Controls above the records ------------------------------------------
+    //
+    // The Add / Create / Configure row Odoo renders for x2many kanbans, and the
+    // optional-columns control for x2many lists.
+
+    .o_x2m_control_panel {
+        margin-bottom: var(--form-spacing-sm);
+
+        .o_cp_buttons {
+            gap: var(--form-spacing-xs);
+        }
+
+        .btn {
+            font-size: var(--form-font-dense);
+        }
+    }
+
+    .o_optional_columns_dropdown_toggle {
+        color: var(--form-text-muted);
+        border-radius: var(--form-radius-sm);
+
+        @include iza-transition(color, background-color);
+
+        &:hover {
+            color: var(--form-text);
+            background-color: var(--form-surface-hover);
+        }
+    }
+
+    // -- Embedded list -------------------------------------------------------
+
+    .o_field_x2many_list {
+
+        .o_list_table {
+            border: 1px solid var(--form-border);
+            border-radius: var(--form-radius-md);
+            // Rounded corners only hold if the cells stop painting over them.
+            overflow: hidden;
+            background-color: var(--form-surface);
+        }
+
+        // The header of an embedded list is a column key, not a page header, so
+        // it stays lighter than the one on a full list view.
+        > .o_list_renderer > .o_list_table > thead > tr > th {
+            border-bottom: 1px solid var(--form-border);
+        }
+    }
+
+    // The row that adds a record. It is a control, so it reads as one - Odoo's
+    // default is an anchor that looks like body text.
+    .o_field_x2many_list_row_add a {
+        display: inline-block;
+        padding: var(--form-spacing-xs) var(--form-spacing-sm);
+        margin-right: var(--form-spacing-xs);
+        border-radius: var(--form-radius-sm);
+        color: var(--form-primary-text);
+        font-size: var(--form-font-dense);
+        font-weight: var(--form-weight-medium);
+        text-decoration: none;
+
+        @include iza-transition(background-color, color);
+        @include iza-focus-ring(-2px, var(--form-radius-sm));
+
+        &:hover {
+            background-color: var(--form-primary-soft);
+        }
+    }
+
+    // -- Row affordances -----------------------------------------------------
+    //
+    // Drag handles and the delete control are secondary to the data, so they
+    // stay quiet until the row is under the pointer.
+
+    .o_row_handle,
+    .o_handle_cell .o_field_handle {
+        color: var(--form-text-muted);
+        cursor: grab;
+
+        @include iza-transition(color);
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    .o_data_row:hover .o_row_handle,
+    .o_data_row:hover .o_field_handle {
+        color: var(--form-text-secondary);
+    }
+
+    .o_list_record_remove {
+        color: var(--form-text-muted);
+
+        @include iza-transition(color, background-color);
+        @include iza-focus-ring(-2px, var(--form-radius-sm));
+
+        .btn,
+        button {
+            color: inherit;
+        }
+
+        &:hover {
+            color: var(--form-danger-text);
+        }
+    }
+
+    // -- Totals --------------------------------------------------------------
+    //
+    // Whatever a form puts under its lines: Odoo's subtotal block, a tax
+    // summary widget, or a plain group of computed fields.
+
+    .o_list_footer,
+    .oe_subtotal_footer {
+        font-variant-numeric: tabular-nums;
+
+        .o_list_number,
+        .o_list_footer .o_data_cell {
+            font-weight: var(--form-weight-semibold);
+        }
+    }
+
+    .oe_subtotal_footer {
+        margin-top: var(--form-spacing-md);
+
+        // The last line of a totals block is the one people look for.
+        .oe_subtotal_footer_separator,
+        tr:last-child {
+            font-size: var(--form-font-section);
+            font-weight: var(--form-weight-semibold);
+            color: var(--form-text);
+        }
+    }
+
+    // -- Empty states --------------------------------------------------------
+    //
+    // Odoo's own copy and its own action are kept exactly as the form declared
+    // them - "Add a line", "Create", "Configure" - because that text is
+    // translated and often model-specific. What changes is the frame: an empty
+    // relational field becomes a small, quiet, clearly bounded region instead of
+    // a large blank gap in the middle of the sheet.
+
+    .o_field_x2many .o_view_nocontent {
+        position: static;
+        padding: var(--form-spacing-lg);
+        border: 1px dashed var(--form-border);
+        border-radius: var(--form-radius-md);
+        background-color: transparent;
+
+        .o_view_nocontent_smiling_face,
+        .o_view_nocontent_empty_folder,
+        .o_nocontent_help img {
+            // The illustration is sized for a full page; inside a field it is
+            // larger than the region it is explaining.
+            display: none;
+        }
+
+        .o_nocontent_help {
+            padding: 0;
+            max-width: none;
+            color: var(--form-text-muted);
+            font-size: var(--form-font-dense);
+
+            p {
+                margin-bottom: var(--form-spacing-xs);
+            }
+        }
+    }
+
+    // An embedded kanban with no records draws a row of ghost placeholders to
+    // keep the grid aligned. They are structure, not content, so they stay
+    // invisible rather than becoming a row of empty boxes.
+    .o_field_x2many_kanban .o_kanban_ghost {
+        border: none;
+        background: none;
+        box-shadow: none;
+    }
+}
+
+// -- Embedded kanban ---------------------------------------------------------
+//
+// The record surface for an embedded kanban is set in `kanban.scss`, next to
+// the rule that keeps the page background off a board rendered inside a form.
+// Only the framing belongs here.
+
+.o_form_view .o_field_x2many_kanban {
+    .o_kanban_renderer {
+        padding: 0;
+    }
+
+    .o_kanban_record {
+        margin-bottom: var(--form-spacing-sm);
+    }
+}
+
+// -- Responsive --------------------------------------------------------------
+//
+// An ERP list is wide by nature. Squeezing columns until they are unreadable
+// helps nobody, so below lg the table scrolls inside its own region and the
+// sheet around it stays put.
+
+@include media-breakpoint-down(lg) {
+    .o_form_view .o_field_x2many_list {
+        overflow-x: auto;
+
+        @include iza-scrollbar(6px);
+    }
+}

@@ -1,0 +1,20 @@
+// ---------------------------------------------------------------------------
+// Shell runtime tokens
+// ---------------------------------------------------------------------------
+// Published on top of the foundation tokens from iza_web_colors. The rail
+// tokens are not here: iza_web_appsbar owns the rail and publishes them, so
+// the rail keeps working when the full theme is not installed.
+// ---------------------------------------------------------------------------
+
+:root {
+    --iza-navbar-bg: #{$iza-navbar-bg};
+    --iza-navbar-border: #{$iza-navbar-border};
+    --iza-navbar-text: #{$iza-navbar-text};
+    --iza-navbar-text-strong: #{$iza-navbar-text-strong};
+    --iza-navbar-hover-bg: #{$iza-navbar-hover-bg};
+
+    --iza-launcher-bg: #{$iza-launcher-bg};
+    --iza-launcher-scrim: #{$iza-launcher-scrim};
+    --iza-launcher-text: #{$iza-launcher-text};
+    --iza-launcher-tile-bg: #{$iza-launcher-tile-bg};
+}

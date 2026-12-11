@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="res_groups_privilege_bakery" model="res.groups.privilege">
+            <field name="name">Bakery</field>
+            <field name="category_id" ref="base.module_category_supply_chain"/>
+        </record>
+
+        <!-- Bakes, asks the Main Store for ingredients, sends to the Supermarket. -->
+        <record id="group_bakery_user" model="res.groups">
+            <field name="name">Baker</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_privilege_bakery"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('santhigiri_stores.group_stores_department_user')), (4, ref('mrp.group_mrp_user'))]"/>
+            <field name="comment">Records baking, requests ingredients from the Main Store, sends baked items to the Supermarket.</field>
+        </record>
+
+        <!-- Also keeps the recipes and approves them. -->
+        <record id="group_bakery_manager" model="res.groups">
+            <field name="name">Bakery Manager</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="res_groups_privilege_bakery"/>
+            <field name="implied_ids" eval="[(4, ref('group_bakery_user')), (4, ref('santhigiri_stores.group_stores_keeper'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Also maintains and approves the bakery recipes.</field>
+        </record>
+
+        <!-- Bakers see the Bakery's baking and requests only; the Kitchen
+             keeps seeing everything it saw before. -->
+        <record id="rule_cooking_bakery" model="ir.rule">
+            <field name="name">Cooking Entry: Bakery</field>
+            <field name="model_id" ref="santhigiri_kitchen.model_kitchen_cooking"/>
+            <field name="domain_force">[('department_id.dept_code', '=', 'BAK')]</field>
+            <field name="groups" eval="[(4, ref('group_bakery_user'))]"/>
+        </record>
+        <record id="rule_cooking_kitchen_all" model="ir.rule">
+            <field name="name">Cooking Entry: Kitchen users see all</field>
+            <field name="model_id" ref="santhigiri_kitchen.model_kitchen_cooking"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('santhigiri_kitchen.group_kitchen_user')), (4, ref('stock.group_stock_user'))]"/>
+        </record>
+        <record id="rule_requisition_bakery" model="ir.rule">
+            <field name="name">Requisition: Bakery</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_requisition"/>
+            <field name="domain_force">[('department_id.dept_code', '=', 'BAK')]</field>
+            <field name="groups" eval="[(4, ref('group_bakery_user'))]"/>
+        </record>
+        <record id="rule_requisition_line_bakery" model="ir.rule">
+            <field name="name">Requisition line: Bakery</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_requisition_line"/>
+            <field name="domain_force">[('department_id.dept_code', '=', 'BAK')]</field>
+            <field name="groups" eval="[(4, ref('group_bakery_user'))]"/>
+        </record>
+
+    </data>
+</odoo>

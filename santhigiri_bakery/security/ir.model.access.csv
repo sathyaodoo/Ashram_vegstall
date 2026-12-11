@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cooking_baker,Baking Entry Baker,santhigiri_kitchen.model_kitchen_cooking,group_bakery_user,1,1,1,0
+access_cooking_line_baker,Baking Entry Line Baker,santhigiri_kitchen.model_kitchen_cooking_line,group_bakery_user,1,1,1,1
+access_bom_baker,Recipe Baker,mrp.model_mrp_bom,group_bakery_user,1,0,0,0
+access_bom_line_baker,Recipe Line Baker,mrp.model_mrp_bom_line,group_bakery_user,1,0,0,0
+access_bom_manager,Recipe Bakery Manager,mrp.model_mrp_bom,group_bakery_manager,1,1,1,0
+access_bom_line_manager,Recipe Line Bakery Manager,mrp.model_mrp_bom_line,group_bakery_manager,1,1,1,1
+access_send_supermarket_baker,Send to Supermarket Baker,model_bakery_send_supermarket,group_bakery_user,1,1,1,1
+access_send_supermarket_line_baker,Send to Supermarket Line Baker,model_bakery_send_supermarket_line,group_bakery_user,1,1,1,1

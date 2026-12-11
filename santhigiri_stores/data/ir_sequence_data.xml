@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Prefixes are empty on purpose: models/fy_sequence.py builds
+         TAG/26-27/0001 around the running number and owns the April-March
+         date ranges the count restarts on. -->
+    <data noupdate="1">
+
+        <record id="seq_stores_indent" model="ir.sequence">
+            <field name="name">Stores Indent</field>
+            <field name="code">stores.indent</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_stores_damage" model="ir.sequence">
+            <field name="name">Stores Damage Report</field>
+            <field name="code">stores.damage</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_stores_stock_count" model="ir.sequence">
+            <field name="name">Stores Stock Count</field>
+            <field name="code">stores.stock.count</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_stores_requisition" model="ir.sequence">
+            <field name="name">Stores Requisition</field>
+            <field name="code">stores.requisition</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- BRS 5.2: PO-YYYYMMDD-XXXX for every order, from its creation. -->
+        <record id="seq_stores_purchase_po" model="ir.sequence">
+            <field name="name">Stores Purchase Order</field>
+            <field name="code">stores.purchase.po</field>
+            <field name="prefix">PO-%(year)s%(month)s%(day)s-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_stores_stock_receipt" model="ir.sequence">
+            <field name="name">Stores Receipt</field>
+            <field name="code">stores.stock.receipt</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

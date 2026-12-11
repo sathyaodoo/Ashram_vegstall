@@ -1,0 +1,127 @@
+// ---------------------------------------------------------------------------
+// Form design tokens
+// ---------------------------------------------------------------------------
+// The single vocabulary every form rule in the theme reads. Each token is an
+// alias onto the suite's `--iza-*` foundation rather than a value of its own,
+// so a brand or scheme change still has exactly one source of truth and the
+// form layer never hard-codes a colour.
+//
+// Declared on `body`, not `:root`, and that is deliberate: the density
+// preference is a body class (`iza_density_compact`), and custom properties are
+// resolved where they are *declared*. A `--form-field-gap: var(--iza-field-gap)`
+// written at `:root` would freeze the comfortable value and density would stop
+// reaching forms. Declaring here means each token reads the density actually in
+// force, and no rule below has to know density exists.
+// ---------------------------------------------------------------------------
+
+body {
+
+    // -- Surfaces -----------------------------------------------------------
+
+    --form-background: var(--iza-bg);
+    --form-surface: var(--iza-surface);
+    --form-surface-raised: var(--iza-surface-raised);
+    --form-surface-hover: var(--iza-surface-hover);
+    --form-surface-sunken: var(--iza-surface-sunken);
+    --form-surface-selected: var(--iza-surface-selected);
+
+    // -- Text ---------------------------------------------------------------
+
+    --form-text: var(--iza-text);
+    --form-text-secondary: var(--iza-text-secondary);
+    --form-text-muted: var(--iza-text-muted);
+
+    // -- Borders ------------------------------------------------------------
+
+    --form-border: var(--iza-border);
+    --form-border-strong: var(--iza-border-strong);
+
+    // -- Brand --------------------------------------------------------------
+
+    --form-primary: var(--iza-primary);
+    --form-primary-hover: var(--iza-primary-hover);
+    --form-primary-active: var(--iza-primary-active);
+    --form-primary-soft: var(--iza-primary-soft);
+    --form-primary-text: var(--iza-primary-text);
+    --form-primary-contrast: var(--iza-primary-contrast);
+
+    // -- Semantic -----------------------------------------------------------
+
+    --form-success: var(--iza-success);
+    --form-success-soft: var(--iza-success-soft);
+    --form-success-text: var(--iza-success-text);
+    --form-warning: var(--iza-warning);
+    --form-warning-soft: var(--iza-warning-soft);
+    --form-warning-text: var(--iza-warning-text);
+    --form-danger: var(--iza-danger);
+    --form-danger-soft: var(--iza-danger-soft);
+    --form-danger-text: var(--iza-danger-text);
+    --form-info: var(--iza-info);
+    --form-info-soft: var(--iza-info-soft);
+    --form-info-text: var(--iza-info-text);
+
+    // -- Focus --------------------------------------------------------------
+
+    --form-focus: var(--iza-focus);
+    --form-focus-ring: var(--iza-focus-ring);
+    --form-focus-ring-width: var(--iza-focus-ring-width);
+
+    // -- Shape --------------------------------------------------------------
+
+    --form-radius-sm: var(--iza-radius-sm);
+    --form-radius-md: var(--iza-radius-md);
+    --form-radius-lg: var(--iza-radius-lg);
+
+    // -- Spacing ------------------------------------------------------------
+    //
+    // Named by size rather than by step number so a rule reads as a decision
+    // ("md between fields") instead of an index into a scale.
+
+    --form-spacing-xs: var(--iza-space-1);   //  4px
+    --form-spacing-sm: var(--iza-space-2);   //  8px
+    --form-spacing-md: var(--iza-space-3);   // 12px
+    --form-spacing-lg: var(--iza-space-4);   // 16px
+    --form-spacing-xl: var(--iza-space-6);   // 24px
+
+    // -- Elevation ----------------------------------------------------------
+
+    --form-shadow-sm: var(--iza-shadow-xs);
+    --form-shadow-md: var(--iza-shadow-sm);
+    // The lift the record's two cards - its header and its sheet - sit at
+    // above the page. One step above anything inside them, so the cards read
+    // as the surfaces and everything in them as content.
+    --form-shadow-float: var(--iza-shadow-md);
+
+    // -- Typography ---------------------------------------------------------
+    //
+    // 12 / 13 / 14 / 16 / 20 / 24. Widgets that need their own size (a wysiwyg
+    // body, a monospaced code field) are left to set it themselves.
+
+    --form-font-meta: var(--iza-font-caption);      // 12px
+    --form-font-dense: var(--iza-font-dense);       // 13px
+    --form-font-base: var(--iza-font-base);         // 14px
+    --form-font-section: var(--iza-font-emphasis);  // 16px
+    --form-font-title: var(--iza-font-heading);     // 20px
+    --form-font-display: var(--iza-font-display);   // 24px
+
+    --form-weight-medium: var(--iza-weight-medium);
+    --form-weight-semibold: var(--iza-weight-semibold);
+
+    // -- Rhythm -------------------------------------------------------------
+    //
+    // Density-driven. These four are what make comfortable and compact one
+    // implementation instead of two.
+
+    --form-control-height: var(--iza-control-height);
+    --form-row-height: var(--iza-row-height);
+    --form-field-gap: var(--iza-field-gap);
+    --form-sheet-padding: var(--iza-sheet-padding);
+
+    // -- Layout -------------------------------------------------------------
+    //
+    // The sheet's reading width. Wide enough for a four-column group, narrow
+    // enough that a single-column form does not stretch a label and its value
+    // to opposite edges of a 1920px screen. Focus mode raises it.
+
+    --form-sheet-max-width: 1140px;
+}

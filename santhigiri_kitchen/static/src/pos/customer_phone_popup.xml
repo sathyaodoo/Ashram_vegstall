@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="santhigiri_kitchen.CustomerPhonePopup">
+        <Dialog size="'md'" title="props.title">
+            <div class="o_kitchen_customer_popup d-flex flex-column gap-3">
+                <div>
+                    <label class="form-label fw-bold" for="o_kitchen_customer_phone">Phone number</label>
+                    <input id="o_kitchen_customer_phone" type="tel" inputmode="tel"
+                           class="form-control form-control-lg o_kitchen_customer_phone"
+                           placeholder="e.g. 9847012345" t-ref="phone"
+                           t-model="state.phone" t-on-input="onPhoneInput" t-on-keydown="onKeydown"/>
+                </div>
+                <div t-if="state.found" class="alert alert-success mb-0 o_kitchen_customer_found">
+                    <i class="fa fa-user me-2"/>
+                    <b t-esc="state.found.name"/>
+                    <span class="ms-2">· <t t-esc="state.found.points"/> points</span>
+                </div>
+                <div t-elif="digits.length >= 10 and !state.searching" class="text-muted o_kitchen_customer_new">
+                    New customer: enter the name to register them.
+                </div>
+                <div>
+                    <label class="form-label fw-bold" for="o_kitchen_customer_name">Name</label>
+                    <input id="o_kitchen_customer_name" type="text"
+                           class="form-control form-control-lg o_kitchen_customer_name"
+                           placeholder="e.g. Ravi" t-model="state.name" t-on-keydown="onKeydown"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg lh-lg" t-att-disabled="!canApply" t-on-click="confirm">Apply</button>
+                <button class="btn btn-secondary btn-lg lh-lg" t-on-click="props.close">Discard</button>
+                <button t-if="props.showList" class="btn btn-link btn-lg ms-auto o_kitchen_customer_list"
+                        t-on-click="openList">Customer List</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

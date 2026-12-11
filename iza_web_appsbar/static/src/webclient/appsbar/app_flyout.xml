@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <!--
+        The root of the cascade. It is only a holder for the first panel: every
+        level, including this one, is the same recursive component.
+    -->
+    <t t-name="iza_web_appsbar.AppFlyout">
+        <FlyoutPanel
+            items="items"
+            anchor="props.anchor"
+            title="title"
+            depth="0"
+            onSelect.bind="props.onSelect"
+            onEnter.bind="props.onEnter"
+            onLeave.bind="props.onLeave"
+        />
+    </t>
+
+    <!--
+        One level of the cascade, and the submenu it has open, if any.
+
+        The submenu is a sibling of this panel rather than a descendant of the
+        entry it belongs to: each panel positions itself in viewport
+        coordinates, so nesting them would only add containing blocks that the
+        positioning would then have to undo.
+    -->
+    <t t-name="iza_web_appsbar.FlyoutPanel">
+        <div
+            class="iza_flyout_panel"
+            t-ref="root"
+            t-att-style="panelStyle"
+            t-att-data-depth="depth"
+            role="menu"
+            t-on-pointerenter="onPanelEnter"
+            t-on-pointerleave="onPanelLeave"
+        >
+            <!--
+                The application's name, where the icon's tooltip used to put it.
+                A label rather than an entry: it names what is on screen and is
+                not something to click.
+            -->
+            <div t-if="props.title" class="iza_flyout_title" t-out="props.title"/>
+
+            <t t-foreach="props.items" t-as="item" t-key="item.id">
+                <a
+                    class="iza_flyout_item"
+                    t-att-class="{ open: item.id === state.openId }"
+                    t-att-href="item.href"
+                    t-att-data-menu-id="item.id"
+                    t-att-aria-haspopup="hasChildren(item) ? 'menu' : false"
+                    t-att-aria-expanded="hasChildren(item) ? (item.id === state.openId ? 'true' : 'false') : false"
+                    role="menuitem"
+                    t-on-pointerenter="(ev) => this.onItemEnter(item, ev)"
+                    t-on-pointerleave="onItemLeave"
+                    t-on-click="(ev) => this.onItemClick(item, ev)"
+                >
+                    <span class="iza_flyout_label" t-out="item.name"/>
+                    <i
+                        t-if="hasChildren(item)"
+                        class="iza_flyout_caret oi oi-chevron-right"
+                        role="presentation"
+                    />
+                </a>
+            </t>
+        </div>
+
+        <FlyoutPanel
+            t-if="openItem and state.anchor"
+            items="openItem.childrenTree"
+            anchor="state.anchor"
+            depth="depth + 1"
+            onSelect.bind="props.onSelect"
+            onEnter.bind="onPanelEnter"
+            onLeave.bind="props.onLeave"
+        />
+    </t>
+
+</templates>

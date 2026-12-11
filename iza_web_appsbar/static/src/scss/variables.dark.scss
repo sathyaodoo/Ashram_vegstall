@@ -1,0 +1,25 @@
+// ---------------------------------------------------------------------------
+// Navigation rail variables - dark overrides
+// ---------------------------------------------------------------------------
+// Plain assignments, not `!default`: the light file has already given these a
+// value, so a default here would never apply.
+//
+// iza_web_theme loads later in the dark bundle and overrides all of this with
+// the administrator's configured accent; what follows is what the rail looks
+// like when this module is installed on its own.
+// ---------------------------------------------------------------------------
+
+$iza-appbar-color: $iza-text-secondary;
+$iza-appbar-active: $iza-primary;
+$iza-appbar-background: $iza-neutral-25;
+
+// Re-derived, because the light file resolved these from the light surfaces.
+
+$iza-rail-bg: $iza-appbar-background;
+$iza-rail-border: $iza-border;
+$iza-rail-text: $iza-appbar-color;
+$iza-rail-text-strong: $iza-text;
+$iza-rail-accent: $iza-appbar-active;
+$iza-rail-hover-bg: $iza-surface-hover;
+$iza-rail-active-bg: mix($iza-appbar-active, $iza-appbar-background, 18%);
+$iza-rail-active-text: mix($iza-appbar-active, #FFFFFF, 82%);

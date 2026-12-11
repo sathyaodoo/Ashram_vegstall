@@ -1,0 +1,240 @@
+// ---------------------------------------------------------------------------
+// Shell layout
+// ---------------------------------------------------------------------------
+// The grid itself lives in iza_web_appsbar (it owns the rail); this file only
+// dresses the regions and fixes the scroll/overflow behaviour that a calm
+// enterprise shell needs.
+// ---------------------------------------------------------------------------
+
+body.o_web_client {
+    background-color: var(--iza-bg);
+    color: var(--iza-text);
+}
+
+.o_action_manager {
+    background-color: var(--iza-bg);
+}
+
+// Scrollbars
+//
+// Applied to the shell containers only. A blanket `*` rule would repaint every
+// scrollable node in every view on every scheme change for no visual gain.
+.o_action_manager,
+.o_content,
+.o_list_renderer,
+.o_form_sheet_bg,
+.o_kanban_renderer,
+.o_notebook_content,
+.dropdown-menu,
+.o_command_palette_listbox,
+.iza_apps_sidebar_panel,
+.iza_apps_launcher_body,
+.o-mail-Chatter {
+    @include iza-scrollbar();
+}
+
+// Content surface
+
+.o_content {
+    background-color: var(--iza-surface);
+}
+
+.o_view_controller {
+    background-color: var(--iza-surface);
+}
+
+// Buttons
+//
+// Odoo leans on `.btn-secondary` for most toolbar actions; giving it a real
+// surface (rather than a gray fill) is what makes the shell read as calm.
+
+// Odoo builds Bootstrap with an empty variable prefix (`$variable-prefix: ''`
+// in bootstrap_overridden.scss), so the component custom properties are named
+// `--btn-bg`, not `--bs-btn-bg`. Writing the prefixed names here compiles
+// perfectly well and does absolutely nothing, which is how the secondary button
+// kept Odoo's grey fill while this file claimed to make it a surface.
+
+.o_web_client {
+    .btn {
+        --btn-font-size: var(--iza-font-dense);
+        --btn-font-weight: var(--iza-weight-medium);
+        --btn-border-radius: var(--iza-radius-md);
+        --btn-padding-y: 4px;
+        --btn-padding-x: 10px;
+
+        @include iza-transition(background-color, border-color, color, box-shadow);
+        @include iza-focus-ring(1px);
+    }
+
+    .btn-primary {
+        --btn-bg: var(--iza-primary);
+        --btn-border-color: var(--iza-primary);
+        --btn-color: var(--iza-primary-contrast);
+        --btn-hover-bg: var(--iza-primary-hover);
+        --btn-hover-border-color: var(--iza-primary-hover);
+        --btn-hover-color: var(--iza-primary-contrast);
+        --btn-active-bg: var(--iza-primary-active);
+        --btn-active-border-color: var(--iza-primary-active);
+        --btn-active-color: var(--iza-primary-contrast);
+        --btn-disabled-bg: var(--iza-primary);
+        --btn-disabled-border-color: var(--iza-primary);
+        --btn-disabled-color: var(--iza-primary-contrast);
+    }
+
+
+    // A secondary button has to read as a control on a plain surface, and
+    // giving it the same fill as the surface left only a hairline to say so.
+    // In light that hairline is #D0D5DD on #FFFFFF - about 1.5:1, well under
+    // the 3:1 a control boundary needs - which is why the workflow buttons on a
+    // light form were hard to find at all, while the same rule looked fine in
+    // dark where the border happens to land further from its background.
+    //
+    // The fill now steps one tone away from the surface instead, in whichever
+    // direction the scheme has room for: down in light, up in dark. The border
+    // and the hairline of shadow then confirm an edge the fill has already
+    // established, rather than being the only thing drawing it.
+    .btn-secondary {
+        --btn-bg: var(--iza-surface-hover);
+        --btn-border-color: var(--iza-border-strong);
+        --btn-color: var(--iza-text);
+        --btn-hover-bg: var(--iza-surface-active);
+        --btn-hover-border-color: var(--iza-text-muted);
+        --btn-hover-color: var(--iza-text);
+        --btn-active-bg: var(--iza-surface-active);
+        --btn-active-border-color: var(--iza-text-muted);
+        --btn-active-color: var(--iza-text);
+        --btn-disabled-bg: var(--iza-surface);
+        --btn-disabled-border-color: var(--iza-border);
+        --btn-disabled-color: var(--iza-text-muted);
+    }
+
+    // The lift that separates the control from the bar it sits on. Hover raises
+    // it, pressed sets it back down, and a disabled button never had it.
+    //
+    // The statusbar's workflow steps are `btn-secondary` too, and they are drawn
+    // by a clip-path that would swallow the shadow anyway - excluded so the
+    // intent is on the page rather than left to the clip to hide.
+    .btn-secondary:not(.o_arrow_button) {
+        box-shadow: var(--iza-shadow-xs);
+
+        &:hover {
+            box-shadow: var(--iza-shadow-sm);
+        }
+
+        &:active,
+        &.active,
+        &.show,
+        &:disabled,
+        &.disabled {
+            box-shadow: none;
+        }
+    }
+
+    .btn-light {
+        --btn-bg: transparent;
+        --btn-border-color: transparent;
+        --btn-color: var(--iza-text-secondary);
+        --btn-hover-bg: var(--iza-surface-hover);
+        --btn-hover-border-color: transparent;
+        --btn-hover-color: var(--iza-text);
+        --btn-active-bg: var(--iza-surface-active);
+        --btn-active-border-color: transparent;
+        --btn-active-color: var(--iza-text);
+    }
+
+    .btn-link {
+        --btn-color: var(--iza-primary-text);
+        --btn-hover-color: var(--iza-primary-active);
+        --btn-padding-x: 6px;
+    }
+
+    // Icon-only controls need a square target, not a wide pill.
+    .btn.o_mk_icon_button {
+        min-width: var(--iza-control-height);
+        padding-inline: 0;
+    }
+}
+
+// Toolbar controls line up on a single height; inline link buttons inside
+// rows and messages keep their natural size.
+.o_control_panel .btn:not(.btn-link),
+.modal-footer .btn,
+.o_form_statusbar .btn {
+    min-height: var(--iza-control-height);
+}
+
+// Badges
+
+.o_web_client .badge {
+    // Bootstrap paints a badge with `color: var(--badge-color)`, and Odoo sets
+    // that property to the keyword `inherit` so an unfilled badge takes the
+    // colour of whatever it is placed on. A CSS-wide keyword does not survive
+    // being carried through a custom property, though: the declaration is
+    // dropped at computed-value time and the badge falls back to the browser's
+    // own colour - black. On a light surface that passes for body text, which
+    // is why Odoo ships it; on a dark one the badge empties out. The time
+    // remaining badge on a project task card is where it shows first.
+    //
+    // Stating the keyword on `color` itself does what the custom property was
+    // meant to do. Badges that name a colour of their own keep it: the systray
+    // counter sets `color` at a higher weight, and Bootstrap's `text-bg-*`
+    // utilities carry `!important`.
+    color: inherit;
+
+    --badge-font-size: var(--iza-font-caption);
+    --badge-font-weight: var(--iza-weight-medium);
+    --badge-padding-x: 7px;
+    --badge-padding-y: 3px;
+    --badge-border-radius: var(--iza-radius-sm);
+    letter-spacing: 0.005em;
+}
+
+// Dropdowns
+
+.o_web_client .dropdown-menu {
+    --dropdown-font-size: var(--iza-font-dense);
+    // Interpolated: libsass would otherwise evaluate min() as a Sass
+    // function and reject mixed px/vh units.
+    max-height: #{"min(70vh, 620px)"};
+    overflow-y: auto;
+
+    .dropdown-item {
+        border-radius: var(--iza-radius-sm);
+
+        @include iza-transition(background-color, color);
+        @include iza-focus-ring(-2px);
+    }
+
+    .dropdown-header {
+        font-size: var(--iza-font-caption);
+        font-weight: var(--iza-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+}
+
+// Tooltips - used heavily by the collapsed rail and icon-only controls.
+
+.tooltip .tooltip-inner {
+    max-width: 280px;
+    font-weight: var(--iza-weight-medium);
+    text-align: left;
+    box-shadow: var(--iza-shadow-md);
+}
+
+// Global focus fallback
+//
+// Anything focusable that the theme has not styled explicitly still gets a
+// visible ring instead of the browser default, which disappears on our
+// surfaces.
+.o_web_client :focus-visible {
+    outline: 2px solid var(--iza-focus);
+    outline-offset: 1px;
+}
+
+// The message composer (Discuss, chat windows) already shows focus on its
+// outer bubble. A text box always matches :focus-visible, so the ring above
+// would draw a second, darker border inside that bubble.
+.o_web_client .o-mail-Composer :is(textarea, [contenteditable="true"]):focus-visible {
+    outline: none;
+}

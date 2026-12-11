@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_order_form_santhigiri_sales" model="ir.ui.view">
+        <field name="name">sale.order.form.santhigiri.sales</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_request_discount_approval" type="object" string="Request Discount Approval"
+                        class="btn-primary"
+                        invisible="not sales_discount_needs_approval or state not in ('draft', 'sent') or discount_approval_state == 'to_approve'"/>
+                <button name="action_approve_discount" type="object" string="Approve Discount" class="btn-primary"
+                        invisible="not sales_discount_needs_approval or state not in ('draft', 'sent')"
+                        groups="sales_team.group_sale_manager"/>
+            </header>
+            <xpath expr="//div[field[@name='partner_credit_warning']]" position="after">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not sales_discount_needs_approval">
+                    <strong>Discounts above the limit need a Sales Manager's approval:</strong>
+                    <field name="sales_discount_exceptions" class="d-block"/>
+                </div>
+            </xpath>
+            <field name="payment_term_id" position="before">
+                <field name="price_basis" widget="radio" options="{'horizontal': true}"
+                       readonly="state in ['cancel', 'sale']"/>
+            </field>
+            <field name="payment_term_id" position="after">
+                <label for="discount_approval_state" invisible="not discount_approval_state"/>
+                <div invisible="not discount_approval_state">
+                    <field name="discount_approval_state" class="oe_inline"/>
+                    <span invisible="discount_approval_state != 'approved'">
+                        by <field name="discount_approved_by_id" class="oe_inline" options="{'no_open': True}"/>
+                    </span>
+                </div>
+            </field>
+        </field>
+    </record>
+
+</odoo>

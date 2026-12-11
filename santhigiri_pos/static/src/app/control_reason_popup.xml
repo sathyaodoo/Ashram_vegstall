@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="santhigiri_pos.ControlReasonPopup">
+        <Dialog size="'lg'" title="props.title">
+            <ul t-if="props.items.length" class="control-reason-items list-unstyled mb-3">
+                <li t-foreach="props.items" t-as="item" t-key="item_index" class="py-1 border-bottom">
+                    <t t-esc="item"/>
+                </li>
+            </ul>
+            <div class="control-reason-buttons d-flex flex-wrap gap-2 mb-3">
+                <button t-foreach="props.reasons" t-as="reason" t-key="reason.id" type="button"
+                        class="btn btn-lg"
+                        t-att-class="state.reasonId === reason.id ? 'btn-primary' : 'btn-secondary'"
+                        t-on-click="() => this.selectReason(reason)">
+                    <t t-esc="reason.name"/>
+                </button>
+            </div>
+            <input type="text" class="form-control form-control-lg control-reason-note"
+                   t-model="state.note"
+                   t-att-placeholder="selectedReason?.note_required ? 'Note (required)' : 'Note (optional)'"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg lh-lg" t-att-disabled="!canApply" t-on-click="confirm">Apply</button>
+                <button class="btn btn-secondary btn-lg lh-lg" t-on-click="props.close">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

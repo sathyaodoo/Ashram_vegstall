@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="santhigiri_kitchen.ProductCard" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//article" position="attributes">
+            <attribute name="t-attf-class" add="{{ kitchenLeft === 0 ? 'o_kitchen_sold_out' : '' }}" separator=" "/>
+        </xpath>
+        <xpath expr="//t[@t-slot='quantityButtons']" position="before">
+            <span t-if="kitchenLeft === 0"
+                  class="o_kitchen_left badge text-bg-danger position-absolute top-0 start-0 m-1">Sold out</span>
+            <span t-elif="kitchenLeft !== null"
+                  class="o_kitchen_left badge position-absolute top-0 start-0 m-1"
+                  t-att-class="kitchenLeft &lt;= 5 ? 'text-bg-warning' : 'text-bg-success'"><t t-esc="kitchenLeft"/> left</span>
+        </xpath>
+    </t>
+
+</templates>

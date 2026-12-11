@@ -1,0 +1,51 @@
+// ---------------------------------------------------------------------------
+// Web client shell grid
+// ---------------------------------------------------------------------------
+// The rail is a real grid column rather than a fixed overlay, so the action
+// manager never sits underneath it and no view has to reserve space for it.
+// ---------------------------------------------------------------------------
+
+.o_web_client {
+    display: grid !important;
+    grid-template-areas:
+        "banner banner"
+        "navbar navbar"
+        "sidebar content"
+        "components components";
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr);
+
+    > div:has(#oe_neutralize_banner) {
+        grid-area: banner;
+    }
+
+    > .o_navbar {
+        grid-area: navbar;
+    }
+
+    > .iza_apps_sidebar_panel {
+        grid-area: sidebar;
+        min-height: 0;
+    }
+
+    > .o_action_manager {
+        grid-area: content;
+        min-width: 0;
+
+        // A stacking context of its own, so the z-index values views use
+        // among themselves stay among themselves. Odoo 19 makes the form's
+        // statusbar sticky at `$zindex-sticky` (1020), which otherwise drew
+        // it over the revealed rail; anything a view floats above the shell
+        // - dropdowns, popovers, dialogs - is rendered outside this element.
+        isolation: isolate;
+    }
+
+    > .o-main-components-container {
+        grid-area: components;
+    }
+
+    > iframe {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}

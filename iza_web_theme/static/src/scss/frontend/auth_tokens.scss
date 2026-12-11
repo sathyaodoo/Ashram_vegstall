@@ -1,0 +1,105 @@
+// ---------------------------------------------------------------------------
+// Sign-in tokens, light
+// ---------------------------------------------------------------------------
+// The design system reaches the frontend for the first time here.
+//
+// Scoped to `.iza_auth` rather than `:root` on purpose. This bundle is served
+// to every visitor of the public website, and only the sign-in pages need these
+// values - a token layer on `:root` would be weight on every page for the
+// benefit of one.
+//
+// The SCSS seeds are already available: `web._assets_primary_variables` is
+// included in `web.assets_frontend`, so this reads exactly the same palette the
+// backend compiles from, with no second source of truth.
+//
+// Only what the sign-in pages actually use is published. It is a deliberate
+// subset, not an incomplete copy.
+// ---------------------------------------------------------------------------
+
+// The two ends of the sign-in button's gradient, derived from the brand rather
+// than picked. The hue is nudged in opposite directions so the fill reads as a
+// gradient at a glance instead of as a flat colour with a shadow, and the
+// lightness is moved with it so the travel is visible on dark and light alike.
+// Whatever primary a company configures, the button stays in its family.
+@function iza-auth-gradient($color) {
+    @return linear-gradient(
+        135deg,
+        adjust-hue(lighten($color, 7%), -14deg) 0%,
+        $color 52%,
+        adjust-hue($color, 14deg) 100%
+    );
+}
+
+.iza_auth {
+    // -- Scheme-dependent ----------------------------------------------------
+
+    --iza-bg: #{$iza-app-background};
+    --iza-surface: #{$iza-surface};
+    --iza-surface-sunken: #{$iza-surface-sunken};
+    --iza-surface-raised: #{$iza-surface-raised};
+
+    --iza-text: #{$iza-text};
+    --iza-text-secondary: #{$iza-text-secondary};
+    --iza-text-muted: #{$iza-text-muted};
+
+    --iza-border: #{$iza-border};
+    --iza-border-strong: #{$iza-border-strong};
+
+    --iza-brand: #{$iza-brand};
+    --iza-primary: #{$iza-primary};
+    --iza-primary-hover: #{$iza-primary-hover};
+    --iza-primary-active: #{$iza-primary-active};
+    --iza-primary-text: #{$iza-primary-text};
+    --iza-primary-contrast: #{$iza-primary-contrast};
+
+    --iza-danger: #{$iza-danger};
+    --iza-danger-soft: #{$iza-danger-soft};
+    --iza-danger-text: #{$iza-danger-text};
+    --iza-success: #{$iza-success};
+    --iza-success-soft: #{$iza-success-soft};
+    --iza-success-text: #{$iza-success-text};
+
+    --iza-focus: #{$iza-focus};
+    --iza-focus-ring: #{$iza-focus-ring};
+    --iza-focus-ring-width: #{$iza-focus-ring-width};
+
+    --iza-shadow-sm: #{$iza-shadow-sm};
+    --iza-shadow-lg: #{$iza-shadow-lg};
+    --iza-shadow-xl: #{$iza-shadow-xl};
+
+    // The button's own fill and the coloured light it casts. The glow is the
+    // brand at low alpha rather than a neutral shadow, so the button looks lit
+    // from within instead of merely raised.
+    --iza-primary-gradient: #{iza-auth-gradient($iza-primary)};
+    --iza-primary-glow: #{rgba($iza-primary, 0.45)};
+
+    // -- Scheme-independent --------------------------------------------------
+    //
+    // Shape, rhythm and type are the same in both schemes, so they are emitted
+    // once here and the dark block below does not repeat them.
+
+    --iza-radius-sm: #{$iza-radius-sm};
+    --iza-radius-md: #{$iza-radius-md};
+    --iza-radius-lg: #{$iza-radius-lg};
+    --iza-radius-xl: #{$iza-radius-xl};
+
+    --iza-space-1: #{$iza-space-1};
+    --iza-space-2: #{$iza-space-2};
+    --iza-space-3: #{$iza-space-3};
+    --iza-space-4: #{$iza-space-4};
+    --iza-space-5: #{$iza-space-5};
+    --iza-space-6: #{$iza-space-6};
+    --iza-space-8: #{$iza-space-8};
+
+    --iza-font-caption: #{$iza-font-caption};
+    --iza-font-dense: #{$iza-font-dense};
+    --iza-font-base: #{$iza-font-base};
+    --iza-font-emphasis: #{$iza-font-emphasis};
+    --iza-font-heading: #{$iza-font-heading};
+    --iza-font-display: #{$iza-font-display};
+    --iza-weight-medium: #{$iza-weight-medium};
+    --iza-weight-semibold: #{$iza-weight-semibold};
+
+    --iza-duration-base: #{$iza-duration-base};
+    --iza-ease: #{$iza-ease};
+}

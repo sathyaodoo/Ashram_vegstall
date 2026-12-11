@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <!--
+        The loader mark, shared by both places the product waits: the navigation
+        loader and the blocking overlay. One definition, so a wait looks the same
+        whichever path the application took to it.
+
+        A tricube: three rhombic faces of an isometric cube that unfold, step
+        round, and fold back. The whole cycle turns 120 degrees, which is the
+        rotation that maps an isometric cube onto itself - so the last frame is
+        the first frame and the loop has no seam.
+
+        The faces are SVG polygons whose `points` are animated, not divs that are
+        transformed. That is what lets the panels genuinely reshape as they open
+        rather than just slide outward, and it keeps the whole thing a clean
+        vector at any size.
+    -->
+    <t t-name="iza_web_theme.Loader">
+        <span class="iza_loader" aria-hidden="true">
+        <svg class="iza_cube" viewBox="-8 -8 136 136" aria-hidden="true" focusable="false">
+            <g>
+                <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    values="0 60 60;0 60 60;0 60 60;60 60 60;60 60 60;60 60 60;60 60 60;120 60 60;120 60 60"
+                    keyTimes="0;0.1;0.28;0.4;0.5;0.6;0.78;0.9;1"
+                    calcMode="spline"
+                    keySplines="0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1"
+                    dur="1.6s"
+                    repeatCount="indefinite"/>
+
+                <polygon class="iza_cube_face iza_cube_top" points="60.00,14.00 99.84,37.00 60.00,60.00 20.16,37.00">
+                    <animate
+                        attributeName="points"
+                        values="60.00,14.00 99.84,37.00 60.00,60.00 20.16,37.00;60.00,14.00 99.84,37.00 60.00,60.00 20.16,37.00;60.00,-1.64 99.84,14.92 60.00,31.48 20.16,14.92;60.00,-1.64 99.84,14.92 60.00,31.48 20.16,14.92;60.00,14.00 99.84,37.00 60.00,60.00 20.16,37.00;60.00,14.00 99.84,37.00 60.00,60.00 20.16,37.00;60.00,-1.64 99.84,14.92 60.00,31.48 20.16,14.92;60.00,-1.64 99.84,14.92 60.00,31.48 20.16,14.92;60.00,14.00 99.84,37.00 60.00,60.00 20.16,37.00"
+                        keyTimes="0;0.1;0.28;0.4;0.5;0.6;0.78;0.9;1"
+                        calcMode="spline"
+                        keySplines="0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1"
+                        dur="1.6s"
+                        repeatCount="indefinite"/>
+                </polygon>
+
+                <polygon class="iza_cube_face iza_cube_left" points="20.16,37.00 60.00,60.00 60.00,106.00 20.16,83.00">
+                    <animate
+                        attributeName="points"
+                        values="20.16,37.00 60.00,60.00 60.00,106.00 20.16,83.00;20.16,37.00 60.00,60.00 60.00,106.00 20.16,83.00;1.04,48.04 35.30,74.26 40.88,117.04 6.62,90.82;1.04,48.04 35.30,74.26 40.88,117.04 6.62,90.82;20.16,37.00 60.00,60.00 60.00,106.00 20.16,83.00;20.16,37.00 60.00,60.00 60.00,106.00 20.16,83.00;1.04,48.04 35.30,74.26 40.88,117.04 6.62,90.82;1.04,48.04 35.30,74.26 40.88,117.04 6.62,90.82;20.16,37.00 60.00,60.00 60.00,106.00 20.16,83.00"
+                        keyTimes="0;0.1;0.28;0.4;0.5;0.6;0.78;0.9;1"
+                        calcMode="spline"
+                        keySplines="0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1"
+                        dur="1.6s"
+                        repeatCount="indefinite"/>
+                </polygon>
+
+                <polygon class="iza_cube_face iza_cube_right" points="99.84,37.00 99.84,83.00 60.00,106.00 60.00,60.00">
+                    <animate
+                        attributeName="points"
+                        values="99.84,37.00 99.84,83.00 60.00,106.00 60.00,60.00;99.84,37.00 99.84,83.00 60.00,106.00 60.00,60.00;118.96,48.04 113.38,90.82 79.12,117.04 84.70,74.26;118.96,48.04 113.38,90.82 79.12,117.04 84.70,74.26;99.84,37.00 99.84,83.00 60.00,106.00 60.00,60.00;99.84,37.00 99.84,83.00 60.00,106.00 60.00,60.00;118.96,48.04 113.38,90.82 79.12,117.04 84.70,74.26;118.96,48.04 113.38,90.82 79.12,117.04 84.70,74.26;99.84,37.00 99.84,83.00 60.00,106.00 60.00,60.00"
+                        keyTimes="0;0.1;0.28;0.4;0.5;0.6;0.78;0.9;1"
+                        calcMode="spline"
+                        keySplines="0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1;0.65 0 0.35 1"
+                        dur="1.6s"
+                        repeatCount="indefinite"/>
+                </polygon>
+            </g>
+        </svg>
+        </span>
+    </t>
+
+</templates>

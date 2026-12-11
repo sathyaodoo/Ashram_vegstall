@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- The warehouse stock location becomes the central Main Store. -->
+        <record id="stock.stock_location_stock" model="stock.location">
+            <field name="is_stores_location" eval="True"/>
+            <field name="is_main_store" eval="True"/>
+            <field name="dept_code">STR</field>
+            <field name="stores_note">Central stock-holding location</field>
+        </record>
+
+        <!-- Consuming departments live under the warehouse view location, so
+             they count as warehouse stock in valuation and reports. -->
+        <record id="location_departments" model="stock.location">
+            <field name="name">Departments</field>
+            <field name="usage">view</field>
+            <field name="location_id" model="stock.location"
+                   eval="obj().env.ref('stock.stock_location_stock').location_id.id"/>
+        </record>
+
+        <record id="location_kitchen" model="stock.location">
+            <field name="name">Kitchen</field>
+            <field name="usage">internal</field>
+            <field name="location_id" ref="location_departments"/>
+            <field name="is_stores_location" eval="True"/>
+            <field name="dept_code">KIT</field>
+            <field name="stores_note">Main kitchen</field>
+        </record>
+
+        <record id="location_juice" model="stock.location">
+            <field name="name">Juice</field>
+            <field name="usage">internal</field>
+            <field name="location_id" ref="location_departments"/>
+            <field name="is_stores_location" eval="True"/>
+            <field name="dept_code">JUI</field>
+            <field name="stores_note">Juice section</field>
+        </record>
+
+        <record id="location_bakery" model="stock.location">
+            <field name="name">Bakery</field>
+            <field name="usage">internal</field>
+            <field name="location_id" ref="location_departments"/>
+            <field name="is_stores_location" eval="True"/>
+            <field name="dept_code">BAK</field>
+            <field name="stores_note">Bakery section</field>
+        </record>
+
+        <record id="location_dining" model="stock.location">
+            <field name="name">Dining</field>
+            <field name="usage">internal</field>
+            <field name="location_id" ref="location_departments"/>
+            <field name="is_stores_location" eval="True"/>
+            <field name="dept_code">DIN</field>
+            <field name="stores_note">Dining hall - service consumables</field>
+        </record>
+
+        <!-- Operation types for issues to and returns from departments. -->
+        <record id="picking_type_store_issue" model="stock.picking.type">
+            <field name="name">Store Issues</field>
+            <field name="code">internal</field>
+            <field name="sequence_code">ISS</field>
+            <field name="sequence">20</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="default_location_src_id" ref="stock.stock_location_stock"/>
+            <field name="default_location_dest_id" ref="location_kitchen"/>
+            <field name="stores_kind">issue</field>
+        </record>
+
+        <record id="picking_type_store_return" model="stock.picking.type">
+            <field name="name">Department Returns</field>
+            <field name="code">internal</field>
+            <field name="sequence_code">RET</field>
+            <field name="sequence">21</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="default_location_src_id" ref="location_kitchen"/>
+            <field name="default_location_dest_id" ref="stock.stock_location_stock"/>
+            <field name="stores_kind">return</field>
+        </record>
+
+        <!-- Default approval: every Indent needs a Purchase Officer. Add
+             higher levels by amount, department or category as agreed. -->
+        <record id="approval_rule_purchase_officer" model="stores.approval.rule">
+            <field name="name">Purchase Officer</field>
+            <field name="sequence">10</field>
+            <field name="min_amount">0</field>
+            <field name="group_id" ref="group_stores_purchase_officer"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Wastage reasons, so food-cost variance can be explained. -->
+        <record id="scrap_reason_spoilage" model="stock.scrap.reason.tag">
+            <field name="name">Spoilage</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="scrap_reason_expired" model="stock.scrap.reason.tag">
+            <field name="name">Expired</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="scrap_reason_after_preparation" model="stock.scrap.reason.tag">
+            <field name="name">Cancelled after preparation</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="scrap_reason_staff_meal" model="stock.scrap.reason.tag">
+            <field name="name">Staff meal</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="scrap_reason_damaged" model="stock.scrap.reason.tag">
+            <field name="name">Damaged</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="param_bill_date_tolerance" model="ir.config_parameter">
+            <field name="key">santhigiri_stores.bill_date_tolerance_days</field>
+            <field name="value">1</field>
+        </record>
+
+        <record id="ir_cron_stores_auto_indent" model="ir.cron">
+            <field name="name">Stores: raise Indents from reordering rules</field>
+            <field name="model_id" ref="stock.model_stock_warehouse_orderpoint"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_stores_create_indents()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

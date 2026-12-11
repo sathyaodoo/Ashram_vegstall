@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Seeded once so the behaviour is explicit in the database rather than
+        implied by code defaults. `noupdate` keeps a later module upgrade from
+        resetting whatever the administrator has chosen.
+    -->
+    <data noupdate="1">
+        <record id="param_toast_enabled" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_enabled</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_toast_position" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_position</field>
+            <field name="value">top-right</field>
+        </record>
+        <record id="param_toast_duration" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_duration</field>
+            <field name="value">3000</field>
+        </record>
+        <record id="param_toast_status_duration" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_status_duration</field>
+            <field name="value">6000</field>
+        </record>
+        <record id="param_toast_on_create" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_on_create</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_toast_on_save" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_on_save</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_toast_on_status" model="ir.config_parameter">
+            <field name="key">iza_web_theme.toast_on_status</field>
+            <field name="value">True</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_department_return_form" model="ir.ui.view">
+        <field name="name">stores.department.return.form</field>
+        <field name="model">stores.department.return</field>
+        <field name="arch" type="xml">
+            <form string="Department Return">
+                <group>
+                    <group>
+                        <field name="department_id" options="{'no_create': True}"/>
+                        <field name="location_dest_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="reason" placeholder="e.g. Surplus after event"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                </group>
+                <field name="line_ids">
+                    <list editable="bottom">
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="allowed_uom_ids" column_invisible="True"/>
+                        <field name="available_qty"/>
+                        <field name="product_qty"/>
+                        <field name="product_uom_id" options="{'no_create': True}" groups="uom.group_uom"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_return" type="object" string="Return to Store" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stores_department_return" model="ir.actions.act_window">
+        <field name="name">Return to Store</field>
+        <field name="res_model">stores.department.return</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

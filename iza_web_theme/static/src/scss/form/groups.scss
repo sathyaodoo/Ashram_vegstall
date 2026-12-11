@@ -1,0 +1,151 @@
+// ---------------------------------------------------------------------------
+// Groups, labels and sections
+// ---------------------------------------------------------------------------
+// Odoo 18 renders a group as nested CSS grids:
+//
+//   .o_group.row
+//     .o_inner_group.grid.col-lg-6
+//       .o_wrap_field  (d-sm-contents, so its children become grid items)
+//         .o_cell.o_wrap_label > label.o_form_label
+//         .o_cell.o_wrap_input > .o_field_widget
+//
+// The column count is decided by the XML (`col`, `colspan`) and by Bootstrap
+// classes Odoo puts on `.o_inner_group`. Nothing here overrides those, so a
+// form declaring one column, four columns or an irregular colspan keeps exactly
+// the layout its author asked for - only the rhythm inside it changes.
+//
+// Hierarchy is built from spacing, weight and hairlines. Groups are not boxed:
+// a card inside the sheet card would be a second frame around content that is
+// already framed, and on a dense ERP form that reads as clutter, not structure.
+// ---------------------------------------------------------------------------
+
+.o_form_view {
+
+    // -- Group rhythm --------------------------------------------------------
+
+    .o_group {
+        margin-bottom: var(--form-spacing-lg);
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    // The vertical gap between fields lives here, on the grid that actually
+    // owns the rows. Driven by the density token, so comfortable and compact
+    // are one implementation.
+    .o_inner_group {
+        row-gap: var(--form-field-gap);
+        column-gap: var(--form-spacing-md);
+        align-content: start;
+    }
+
+    // -- Labels --------------------------------------------------------------
+    //
+    // Quieter than the value they introduce: a form is read for its data, and a
+    // column of bold labels competes with it.
+
+    .o_form_label {
+        color: var(--form-text-secondary);
+        font-size: var(--form-font-dense);
+        font-weight: var(--form-weight-medium);
+        line-height: 1.4;
+
+        // Odoo also fades these to 66%; with the muted colour below that
+        // reads as disabled. The colour alone marks them.
+        &.o_form_label_readonly,
+        &.o_form_label_empty,
+        &.o_form_label_false {
+            opacity: 1;
+        }
+    }
+
+    // Odoo already handles where the label cell sits in the grid row; the only
+    // thing missing is breathing room before the value. Deliberately no
+    // vertical alignment override here - a form can put anything in the value
+    // cell, from a one-line input to an embedded list, and Odoo's top
+    // alignment is the only rule that stays right for all of them.
+    .o_wrap_label {
+        padding-right: var(--form-spacing-md);
+    }
+
+    .o_form_label_readonly {
+        color: var(--form-text-muted);
+    }
+
+    // Odoo's own "quiet label" convention, used for hints under settings and
+    // inline explanations.
+    .o_light_label {
+        color: var(--form-text-muted);
+        font-size: var(--form-font-meta);
+        font-weight: 400;
+    }
+
+    // -- Section titles ------------------------------------------------------
+    //
+    // What `<separator string="..."/>` and a `<group string="...">` both render.
+    // A rule under the title, not a filled bar: it divides without adding a
+    // second background to the sheet.
+
+    .o_horizontal_separator {
+        margin-top: var(--form-spacing-xl);
+        margin-bottom: var(--form-spacing-md);
+        padding-bottom: var(--form-spacing-sm);
+        border-bottom: 1px solid var(--form-border);
+        color: var(--form-text);
+        font-size: var(--form-font-section);
+        font-weight: var(--form-weight-semibold);
+        line-height: 1.3;
+        text-transform: none;
+        letter-spacing: -0.005em;
+
+        // The first section in a sheet already has the sheet's padding above
+        // it; a second gap on top of that just pushes the form down.
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    // A separator with no string is a pure divider.
+    .o_horizontal_separator:empty {
+        margin-block: var(--form-spacing-lg);
+        padding-bottom: 0;
+    }
+
+    // -- Inline content ------------------------------------------------------
+    //
+    // `oe_inline` is left to Odoo (width: auto). Forcing inline-block here
+    // broke `o_row oe_inline` flex rows and `<group class="oe_inline">`.
+
+    // Odoo's read-only address block and similar composed layouts: they lay
+    // themselves out, and only need the form's typography.
+    .o_address_format {
+        line-height: 1.55;
+    }
+}
+
+// -- Responsive --------------------------------------------------------------
+//
+// Odoo already collapses `.o_inner_group` to a single column below sm, and
+// `.o_wrap_field` switches from `d-sm-contents` to a stacked flex column at the
+// same point. So the work here is rhythm, not layout: the label moves above its
+// field, and the gap that used to be horizontal becomes vertical.
+//
+// Nothing forces a column count, which is what keeps custom XML intact.
+
+@include media-breakpoint-down(sm) {
+    .o_form_view {
+        .o_wrap_label {
+            padding-right: 0;
+            padding-bottom: 2px;
+        }
+
+        .o_group {
+            margin-bottom: var(--form-spacing-md);
+        }
+
+        .o_horizontal_separator {
+            margin-top: var(--form-spacing-lg);
+        }
+    }
+}

@@ -1,0 +1,155 @@
+// ---------------------------------------------------------------------------
+// Command palette
+// ---------------------------------------------------------------------------
+// Odoo already ships the palette, its providers and the Ctrl/Cmd+K binding;
+// the theme adds the shortcut to the navbar, registers a few extra providers
+// (see webclient/commands/) and dresses the surface.
+// ---------------------------------------------------------------------------
+
+.o_command_palette {
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-xl);
+    background-color: var(--iza-surface-raised);
+    box-shadow: var(--iza-shadow-xl);
+    overflow: hidden;
+
+    // Search row
+
+    .o_command_palette_search {
+        margin-bottom: 0;
+        padding: var(--iza-space-3) var(--iza-space-4);
+        border-bottom: 1px solid var(--iza-border);
+        background-color: var(--iza-surface-raised);
+
+        .form-control {
+            background-color: transparent;
+            color: var(--iza-text);
+            font-size: var(--iza-font-emphasis);
+            box-shadow: none;
+
+            // The palette opens with this field focused; the dialog already
+            // says where focus is, so the global ring would only add a box
+            // around a borderless input.
+            &:focus,
+            &:focus-visible {
+                outline: none;
+            }
+
+            &::placeholder {
+                color: var(--iza-text-muted);
+            }
+        }
+
+        // Odoo 19 tags the namespace with `fs-4 text-muted opacity-75`, all
+        // `!important` utilities, so the theme has to answer in kind.
+        .o_namespace {
+            color: var(--iza-primary-text) !important;
+            font-size: var(--iza-font-emphasis) !important;
+            font-weight: var(--iza-weight-semibold);
+            opacity: 1 !important;
+        }
+
+        .input-group-text {
+            color: var(--iza-text-muted);
+        }
+    }
+
+    // Results
+
+    .o_command_palette_listbox {
+        max-height: #{"min(56vh, 460px)"};
+        padding: var(--iza-space-2);
+
+        @include iza-scrollbar();
+    }
+
+    .o_command_category {
+        padding-block: var(--iza-space-1);
+
+        // `text-muted opacity-50` in Odoo 19 - both `!important`, and the
+        // opacity would fade the theme's muted tone a second time.
+        > span {
+            display: block;
+            padding: var(--iza-space-2) var(--iza-space-2) var(--iza-space-1);
+            color: var(--iza-text-muted) !important;
+            opacity: 1 !important;
+            font-size: var(--iza-font-caption);
+            font-weight: var(--iza-weight-semibold);
+            letter-spacing: 0.06em;
+        }
+    }
+
+    // Odoo draws a separator between categories; the labels already do that
+    // job, and the rule adds visual debris to a list read at speed.
+    .o_command_palette_listbox > hr {
+        display: none;
+    }
+
+    .o_command {
+        border-radius: var(--iza-radius-md);
+
+        @include iza-transition(background-color);
+
+        > a {
+            display: flex;
+            align-items: center;
+            gap: var(--iza-space-2);
+            padding: var(--iza-space-2) var(--iza-space-3);
+            min-height: 36px;
+            color: var(--iza-text);
+            font-size: var(--iza-font-dense);
+            text-decoration: none;
+        }
+
+        &.focused {
+            background-color: var(--iza-primary-soft);
+
+            > a {
+                color: var(--iza-primary-text);
+            }
+        }
+
+        // Matched substrings, highlighted by the palette itself. Odoo 19
+        // wraps them in a `fw-bolder text-primary` span (`!important`
+        // utilities) instead of a `<b>`.
+        .o_command_name .text-primary {
+            color: var(--iza-primary-text) !important;
+            font-weight: var(--iza-weight-semibold) !important;
+        }
+
+        .o_command_focus kbd {
+            font-size: var(--iza-font-caption);
+        }
+    }
+
+    // Empty and loading states
+
+    .o_command_palette_listbox_empty {
+        padding: var(--iza-space-6) var(--iza-space-4);
+        color: var(--iza-text-secondary);
+        font-style: normal;
+        text-align: center;
+    }
+
+    // Footer
+
+    .o_command_palette_footer {
+        margin-top: 0;
+        padding: var(--iza-space-2) var(--iza-space-4);
+        border-top: 1px solid var(--iza-border);
+        background-color: var(--iza-surface-sunken);
+        color: var(--iza-text-secondary);
+        font-size: var(--iza-font-caption);
+    }
+}
+
+// Responsive
+//
+// Shorter result list on phones, so the on-screen keyboard cannot push the
+// selected command out of view.
+
+@include media-breakpoint-down(sm) {
+    .o_command_palette .o_command_palette_listbox {
+        max-height: 48vh;
+    }
+}

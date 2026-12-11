@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <t t-name="iza_web_theme.AppearanceMenu">
+        <div class="iza_appearance_menu">
+            <DropdownGroup group="'web-navbar-group'">
+                <Dropdown menuClass="'iza_appearance_dropdown'">
+                    <button
+                        class="iza_appearance_toggle"
+                        t-att-title="currentLabel"
+                        t-att-aria-label="currentLabel"
+                    >
+                        <i class="fa fa-lg" t-att-class="currentIcon" role="img"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <div class="dropdown-header" role="presentation">Appearance</div>
+                        <t t-foreach="appearances" t-as="entry" t-key="entry.id">
+                            <DropdownItem
+                                class="'iza_appearance_option'"
+                                closingMode="'none'"
+                                attrs="{
+                                    role: 'menuitemradio',
+                                    'aria-checked': state.appearance === entry.id ? 'true' : 'false',
+                                }"
+                                onSelected="() => this.onSelectAppearance(entry.id)"
+                            >
+                                <i class="fa fa-fw me-2" t-att-class="entry.icon" role="presentation"/>
+                                <span class="flex-grow-1" t-out="entry.label"/>
+                                <i
+                                    t-if="state.appearance === entry.id"
+                                    class="fa fa-check iza_appearance_check"
+                                    role="presentation"
+                                />
+                            </DropdownItem>
+                        </t>
+                        <div role="separator" class="dropdown-divider"/>
+                        <div class="dropdown-header" role="presentation">Density</div>
+                        <t t-foreach="densities" t-as="entry" t-key="entry.id">
+                            <DropdownItem
+                                class="'iza_appearance_option'"
+                                closingMode="'none'"
+                                attrs="{
+                                    role: 'menuitemradio',
+                                    'aria-checked': state.density === entry.id ? 'true' : 'false',
+                                }"
+                                onSelected="() => this.onSelectDensity(entry.id)"
+                            >
+                                <span class="flex-grow-1" t-out="entry.label"/>
+                                <i
+                                    t-if="state.density === entry.id"
+                                    class="fa fa-check iza_appearance_check"
+                                    role="presentation"
+                                />
+                            </DropdownItem>
+                        </t>
+                    </t>
+                </Dropdown>
+            </DropdownGroup>
+        </div>
+    </t>
+
+</templates>

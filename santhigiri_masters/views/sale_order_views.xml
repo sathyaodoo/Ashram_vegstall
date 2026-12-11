@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_order_form_masters" model="ir.ui.view">
+        <field name="name">sale.order.form.masters</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_request_credit_approval" type="object" string="Request Credit Approval"
+                        class="btn-primary"
+                        invisible="not partner_credit_warning or state not in ('draft', 'sent') or credit_approval_state"/>
+                <button name="action_approve_credit" type="object" string="Approve Credit" class="btn-primary"
+                        invisible="credit_approval_state != 'to_approve' or state not in ('draft', 'sent')"
+                        groups="sales_team.group_sale_manager"/>
+            </header>
+            <field name="partner_credit_warning" position="after">
+                <div invisible="not credit_approval_state">
+                    <field name="credit_approval_state" readonly="1" class="fw-bold"/>
+                    <span invisible="credit_approval_state != 'approved'">
+                        for <field name="credit_approved_amount" class="oe_inline"/>
+                        by <field name="credit_approved_by_id" class="oe_inline" options="{'no_open': True}"/>
+                    </span>
+                </div>
+            </field>
+        </field>
+    </record>
+
+</odoo>

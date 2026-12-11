@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_requisition_issue_form" model="ir.ui.view">
+        <field name="name">stores.requisition.issue.form</field>
+        <field name="model">stores.requisition.issue</field>
+        <field name="arch" type="xml">
+            <form string="Issue Material">
+                <group>
+                    <group>
+                        <field name="requisition_id" readonly="1"/>
+                        <field name="department_id"/>
+                    </group>
+                    <group>
+                        <field name="location_src_id"/>
+                    </group>
+                </group>
+                <field name="line_ids">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="requisition_line_id" column_invisible="True"/>
+                        <field name="product_id"/>
+                        <field name="requested_qty"/>
+                        <field name="pending_qty"/>
+                        <field name="available_qty" decoration-danger="available_qty &lt; pending_qty"/>
+                        <field name="issue_qty"/>
+                        <field name="product_uom_id" groups="uom.group_uom"/>
+                    </list>
+                </field>
+                <div class="text-muted">
+                    Quantities default to what is pending, capped by what the
+                    store holds. Issue less to leave the balance pending.
+                </div>
+                <footer>
+                    <button name="action_issue" type="object" string="Issue" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

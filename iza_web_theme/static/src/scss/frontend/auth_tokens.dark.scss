@@ -1,0 +1,78 @@
+// ---------------------------------------------------------------------------
+// Sign-in tokens, dark
+// ---------------------------------------------------------------------------
+// There is no user at the sign-in page and therefore no stored appearance
+// preference: the scheme last used in this browser decides (`iza_auth_light`
+// / `iza_auth_dark`, from the `color_scheme` cookie), else the operating system.
+//
+// `colors_dark.scss` is loaded immediately before this file in the bundle (see
+// the manifest), which reassigns every `$iza-*` seed to its dark value. The
+// derived tones are not reassigned with them - `palette.scss` computed those
+// once, from the light seeds - so the handful this page needs are recomputed
+// below with the same helpers the backend uses. `$iza-is-dark` is what those
+// helpers branch on, so it is set first.
+//
+// Nothing after this file reads `$iza-*`: the layout in `auth.scss` works
+// entirely through the custom properties above.
+// ---------------------------------------------------------------------------
+
+$iza-is-dark: true;
+
+@mixin iza-auth-dark-tokens {
+    --iza-bg: #{$iza-app-background};
+    --iza-surface: #{$iza-surface};
+    --iza-surface-sunken: #{$iza-surface-sunken};
+    --iza-surface-raised: #{$iza-surface-raised};
+
+    --iza-text: #{$iza-text};
+    --iza-text-secondary: #{$iza-text-secondary};
+    --iza-text-muted: #{$iza-text-muted};
+
+    --iza-border: #{$iza-border};
+    --iza-border-strong: #{$iza-border-strong};
+
+    --iza-brand: #{$iza-color-brand};
+    --iza-primary: #{$iza-color-primary};
+    --iza-primary-hover: #{iza-raise($iza-color-primary, 7%)};
+    --iza-primary-active: #{iza-raise($iza-color-primary, 13%)};
+    --iza-primary-text: #{iza-text-tone($iza-color-primary)};
+    --iza-primary-contrast: #{iza-on($iza-color-primary)};
+
+    --iza-danger: #{$iza-color-danger};
+    --iza-danger-soft: #{iza-soft($iza-color-danger)};
+    --iza-danger-text: #{iza-text-tone($iza-color-danger)};
+    --iza-success: #{$iza-color-success};
+    --iza-success-soft: #{iza-soft($iza-color-success)};
+    --iza-success-text: #{iza-text-tone($iza-color-success)};
+
+    --iza-focus: #{$iza-neutral-800};
+    --iza-focus-ring: #{rgba($iza-neutral-800, 0.36)};
+
+    // Same derivation as the light block, from the dark scheme's own
+    // primary - `iza-auth-gradient` branches on nothing, so the two stay in
+    // step by construction.
+    --iza-primary-gradient: #{iza-auth-gradient($iza-color-primary)};
+    --iza-primary-glow: #{rgba($iza-color-primary, 0.5)};
+
+    // The dark scheme darkens its shadows rather than lightening them, and
+    // carries them further - the same multiplier `palette.scss` applies.
+    --iza-shadow-sm:
+        0 1px 2px #{rgba($iza-shadow-color, 0.096)},
+        0 1px 3px #{rgba($iza-shadow-color, 0.168)};
+    --iza-shadow-lg:
+        0 2px 6px #{rgba($iza-shadow-color, 0.12)},
+        0 12px 32px #{rgba($iza-shadow-color, 0.288)};
+    --iza-shadow-xl:
+        0 4px 10px #{rgba($iza-shadow-color, 0.144)},
+        0 24px 64px #{rgba($iza-shadow-color, 0.432)};
+}
+
+.iza_auth.iza_auth_dark {
+    @include iza-auth-dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+    .iza_auth:not(.iza_auth_light) {
+        @include iza-auth-dark-tokens;
+    }
+}

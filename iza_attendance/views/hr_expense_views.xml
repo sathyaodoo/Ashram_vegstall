@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Shown only on expenses raised from a visit, as the way back to it. -->
+    <record id="hr_expense_view_form_client_visit" model="ir.ui.view">
+        <field name="name">hr.expense.form.client.visit</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <field name="payment_mode" position="after">
+                <field name="iza_client_visit_id" invisible="not iza_client_visit_id"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

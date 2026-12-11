@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.claude/
+*.dump
+*.log
+.idea/
+.vscode/
+# Eclipse / PyDev
+.project
+.pydevproject
+.settings/

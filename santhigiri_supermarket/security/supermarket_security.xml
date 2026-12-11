@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="res_groups_privilege_supermarket" model="res.groups.privilege">
+            <field name="name">Supermarket</field>
+            <field name="category_id" ref="base.module_category_sales"/>
+        </record>
+
+        <!-- Counter staff: bills, asks the Main Store for stock, sees the
+             Supermarket's stock and reports. -->
+        <record id="group_supermarket_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_privilege_supermarket"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('point_of_sale.group_pos_user')),
+                                            (4, ref('santhigiri_stores.group_stores_department_user'))]"/>
+            <field name="comment">Bills at the Supermarket counter, raises requests to the Main Store, sees the Supermarket's stock and reports.</field>
+        </record>
+
+        <!-- Runs the Supermarket: receives goods, orders from vendors,
+             writes off, sets the counter up. -->
+        <record id="group_supermarket_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="res_groups_privilege_supermarket"/>
+            <field name="implied_ids" eval="[(4, ref('group_supermarket_user')), (4, ref('point_of_sale.group_pos_manager')),
+                                            (4, ref('santhigiri_stores.group_stores_keeper')),
+                                            (4, ref('santhigiri_stores.group_stores_purchase_officer'))]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Also validates receipts, raises Purchase Orders, records wastage and configures the counter.</field>
+        </record>
+
+        <!-- The Supermarket's requests, without listing the user as a
+             department user of it. -->
+        <record id="rule_requisition_supermarket" model="ir.rule">
+            <field name="name">Requisition: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_requisition"/>
+            <field name="domain_force">[('department_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+        <record id="rule_requisition_line_supermarket" model="ir.rule">
+            <field name="name">Requisition line: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_requisition_line"/>
+            <field name="domain_force">[('department_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+        <record id="rule_indent_supermarket" model="ir.rule">
+            <field name="name">Indent: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_indent"/>
+            <field name="domain_force">[('department_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+        <record id="rule_indent_line_supermarket" model="ir.rule">
+            <field name="name">Indent line: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_indent_line"/>
+            <field name="domain_force">[('department_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+
+        <record id="rule_damage_supermarket" model="ir.rule">
+            <field name="name">Damage Report: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_damage"/>
+            <field name="domain_force">[('location_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+        <record id="rule_damage_line_supermarket" model="ir.rule">
+            <field name="name">Damage line: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_damage_line"/>
+            <field name="domain_force">[('location_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+
+        <record id="rule_stock_count_supermarket" model="ir.rule">
+            <field name="name">Stock Count: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_stock_count"/>
+            <field name="domain_force">[('location_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+        <record id="rule_stock_count_line_supermarket" model="ir.rule">
+            <field name="name">Stock Count line: Supermarket</field>
+            <field name="model_id" ref="santhigiri_stores.model_stores_stock_count_line"/>
+            <field name="domain_force">[('count_location_id.is_supermarket', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_supermarket_user'))]"/>
+        </record>
+
+        <record id="rule_profitability_company" model="ir.rule">
+            <field name="name">Profitability: multi-company</field>
+            <field name="model_id" ref="model_supermarket_profitability"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

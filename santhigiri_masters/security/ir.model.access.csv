@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_masters_vendor_block_manager,Vendor Block Wizard,model_masters_vendor_block,purchase.group_purchase_manager,1,1,1,1
+access_masters_vendor_performance_user,Vendor Performance,model_masters_vendor_performance,purchase.group_purchase_user,1,1,1,1
+access_masters_vendor_performance_line_user,Vendor Performance Line,model_masters_vendor_performance_line,purchase.group_purchase_user,1,1,1,1

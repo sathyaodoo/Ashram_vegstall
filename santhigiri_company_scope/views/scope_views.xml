@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Each view below leaves out, while a company with "Hide hospital /
+         college fields" is active, what the Hospital / College modules add
+         to a shared form. Their own visibility rules are kept. -->
+
+    <record id="view_company_form_scope_setting" model="ir.ui.view">
+        <field name="name">res.company.form.scope.setting</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="hide_institution_fields"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_company_form_scope_openeducat" model="ir.ui.view">
+        <field name="name">res.company.form.scope.openeducat</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="openeducat_core.view_company_form_openeducat_core"/>
+        <field name="arch" type="xml">
+            <field name="signature" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <page name="institute_detail" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </page>
+        </field>
+    </record>
+
+    <!-- Item -->
+    <record id="product_template_form_scope_hospital" model="ir.ui.view">
+        <field name="name">product.template.form.scope.hospital</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="santhigiri_hms.view_product_template_santhigiri"/>
+        <field name="arch" type="xml">
+            <field name="vaccine_ok" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </field>
+            <field name="vaccine_ok" position="attributes">
+                <attribute name="invisible">hide_institution_fields or medicine_ok == True</attribute>
+            </field>
+            <field name="medicine_ok" position="attributes">
+                <attribute name="invisible">hide_institution_fields or vaccine_ok == True</attribute>
+            </field>
+            <field name="medicine_brand_id" position="attributes">
+                <attribute name="invisible">hide_institution_fields or ((vaccine_ok == False) and (medicine_ok == False))</attribute>
+            </field>
+            <field name="pharmacy_id" position="attributes">
+                <attribute name="invisible">hide_institution_fields or ((vaccine_ok == False) and (medicine_ok == False))</attribute>
+            </field>
+            <field name="is_procedure" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Contact -->
+    <record id="view_partner_form_scope_openeducat" model="ir.ui.view">
+        <field name="name">res.partner.form.scope.openeducat</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="openeducat_core.student_portal_view"/>
+        <field name="arch" type="xml">
+            <field name="is_parent" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </field>
+            <field name="is_parent" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <xpath expr="//label[@for='is_parent']" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </xpath>
+            <field name="is_student" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <xpath expr="//label[@for='is_student']" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_form_scope_exam" model="ir.ui.view">
+        <field name="name">res.partner.form.scope.exam</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="openeducat_exam.exam_view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="is_venue" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Employee -->
+    <record id="view_employee_form_scope_hospital" model="ir.ui.view">
+        <field name="name">hr.employee.form.scope.hospital</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="santhigiri_hms.view_employee_form_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_rmo']/preceding-sibling::separator[1]" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='is_rmo']/preceding-sibling::separator[1]" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </xpath>
+            <xpath expr="//field[@name='is_rmo']/preceding-sibling::field[@name='doctor'][1]" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </xpath>
+            <field name="is_rmo" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <field name="is_therapist" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <field name="is_dietitian" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <field name="is_intern" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- User -->
+    <record id="view_users_form_scope_openeducat" model="ir.ui.view">
+        <field name="name">res.users.form.scope.openeducat</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="openeducat_core.view_inherit_user_form_openeducat_core"/>
+        <field name="arch" type="xml">
+            <field name="child_ids" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </field>
+            <field name="child_ids" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <xpath expr="//group[@name='Department']" position="attributes">
+                <attribute name="invisible">hide_institution_fields or 'department_count' &lt;= 1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Purchase Order -->
+    <record id="purchase_order_form_scope_hospital" model="ir.ui.view">
+        <field name="name">purchase.order.form.scope.hospital</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="santhigiri_hms.view_purchase_order_santhigiri"/>
+        <field name="arch" type="xml">
+            <field name="dept_id" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </field>
+            <xpath expr="//button[@name='action_approve']" position="attributes">
+                <attribute name="invisible">hide_institution_fields or approval_state not in ['pending_level1','pending_level2','pending_level3']</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_reject']" position="attributes">
+                <attribute name="invisible">hide_institution_fields or approval_state not in ['pending_level1','pending_level2','pending_level3']</attribute>
+            </xpath>
+            <field name="dept_id" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <field name="approval_state" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <field name="required_approval_level_id" position="attributes">
+                <attribute name="invisible">hide_institution_fields or not required_approval_level_id</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Transfer -->
+    <record id="stock_picking_form_scope_hospital" model="ir.ui.view">
+        <field name="name">stock.picking.form.scope.hospital</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="santhigiri_hms.view_stock_picking_qc_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_qc_approve']" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_qc_approve']" position="attributes">
+                <attribute name="invisible">hide_institution_fields or qc_state != 'pending' or picking_type_code != 'incoming'</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_qc_reject']" position="attributes">
+                <attribute name="invisible">hide_institution_fields or qc_state != 'pending' or picking_type_code != 'incoming'</attribute>
+            </xpath>
+            <page name="qc_tab" position="attributes">
+                <attribute name="invisible">hide_institution_fields or picking_type_code != 'incoming'</attribute>
+            </page>
+        </field>
+    </record>
+
+    <record id="stock_picking_form_scope_academic" model="ir.ui.view">
+        <field name="name">stock.picking.form.scope.academic</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="academic_asset_management.view_picking_form_inherit_academic"/>
+        <field name="arch" type="xml">
+            <field name="is_academic_consumable" position="before">
+                <field name="hide_institution_fields" invisible="1"/>
+            </field>
+            <field name="is_academic_consumable" position="attributes">
+                <attribute name="invisible">hide_institution_fields</attribute>
+            </field>
+            <field name="issuing_department_id" position="attributes">
+                <attribute name="invisible">hide_institution_fields or not is_academic_consumable</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

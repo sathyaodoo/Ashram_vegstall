@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Two kanbans, because there are two models: HR officers read
+        `hr.employee`, everyone else reads `hr.employee.public`. The cards are
+        the same card to the person looking at them, so they carry the same
+        marker, and the fields behind it live on the base both models inherit.
+    -->
+
+    <record id="hr_kanban_view_employees_client_visit" model="ir.ui.view">
+        <field name="name">hr.employee.kanban.client.visit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.hr_kanban_view_employees"/>
+        <field name="arch" type="xml">
+
+            <!--
+                Declared on the kanban rather than inside the card: a field a
+                template reads through `record.` has to be in the view's field
+                list, and these two are read but never rendered as fields.
+            -->
+            <xpath expr="//templates" position="before">
+                <field name="iza_on_client_visit"/>
+                <field name="iza_client_visit_label"/>
+            </xpath>
+
+            <!--
+                Beside the presence dot, not instead of it. The dot answers
+                "are they working"; the pin answers "are they here" - two
+                different questions, and an employee out at a client is very
+                much present.
+            -->
+            <xpath expr="//field[@name='hr_icon_display']" position="before">
+                <i
+                    t-if="record.iza_on_client_visit.raw_value"
+                    class="fa fa-map-marker text-warning me-1 o_iza_client_visit_pin"
+                    role="img"
+                    aria-label="Out at a client"
+                    t-att-title="record.iza_client_visit_label.value"
+                />
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="hr_employee_public_view_kanban_client_visit" model="ir.ui.view">
+        <field name="name">hr.employee.public.kanban.client.visit</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_kanban"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//templates" position="before">
+                <field name="iza_on_client_visit"/>
+                <field name="iza_client_visit_label"/>
+            </xpath>
+
+            <xpath expr="//field[@name='hr_icon_display']" position="before">
+                <i
+                    t-if="record.iza_on_client_visit.raw_value"
+                    class="fa fa-map-marker text-warning me-1 o_iza_client_visit_pin"
+                    role="img"
+                    aria-label="Out at a client"
+                    t-att-title="record.iza_client_visit_label.value"
+                />
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

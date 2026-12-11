@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Shared bits: the ruled heading and the signature block every Stores
+         document prints. -->
+    <template id="stores_document_heading">
+        <div class="text-center" style="border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px;">
+            <h4 style="margin: 0; font-weight: bold; letter-spacing: 2px;">
+                <t t-out="doc_title"/>
+            </h4>
+        </div>
+    </template>
+
+    <template id="stores_signature_block">
+        <div class="row" style="margin-top: 42px;">
+            <div class="col-4 text-center">
+                <div style="border-top: 1px solid #000; padding-top: 4px;"><t t-out="left_label"/></div>
+            </div>
+            <div class="col-4 text-center">
+                <div style="border-top: 1px solid #000; padding-top: 4px;"><t t-out="mid_label"/></div>
+            </div>
+            <div class="col-4 text-center">
+                <div style="border-top: 1px solid #000; padding-top: 4px;"><t t-out="right_label"/></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_indent_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="santhigiri_stores.stores_document_heading">
+                            <t t-set="doc_title">INDENT</t>
+                        </t>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Indent No:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Department:</strong> <span t-field="doc.department_id"/><br/>
+                                <strong>Prepared By:</strong> <span t-field="doc.prepared_by_id"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Date:</strong> <span t-field="doc.date"/><br/>
+                                <strong>Status:</strong> <span t-field="doc.state"/><br/>
+                                <t t-if="doc.approved_by_id">
+                                    <strong>Approved By:</strong> <span t-field="doc.approved_by_id"/>
+                                </t>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Code</th>
+                                    <th>Item</th>
+                                    <th>HSN</th>
+                                    <th>Unit</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Est. Value</th>
+                                    <th>Due Date</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><t t-out="line_index + 1"/></td>
+                                    <td><span t-field="line.product_id.default_code"/></td>
+                                    <td><span t-field="line.product_id.name"/></td>
+                                    <td><span t-field="line.product_id.l10n_in_hsn_code"/></td>
+                                    <td><span t-field="line.product_uom_id"/></td>
+                                    <td class="text-end"><span t-field="line.product_qty"/></td>
+                                    <td class="text-end"><span t-field="line.estimated_cost"/></td>
+                                    <td><span t-field="line.date_required"/></td>
+                                    <td><span t-field="line.remarks"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="6" class="text-end"><strong>Estimated Total</strong></td>
+                                    <td class="text-end"><strong t-field="doc.amount_estimated"/></td>
+                                    <td colspan="2"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div t-if="doc.notes" class="mt-3">
+                            <strong>Notes:</strong>
+                            <div style="white-space: pre-wrap;" t-field="doc.notes"/>
+                        </div>
+                        <t t-call="santhigiri_stores.stores_signature_block">
+                            <t t-set="left_label">Prepared By</t>
+                            <t t-set="mid_label">Department Head</t>
+                            <t t-set="right_label">Approved By</t>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_requisition_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="santhigiri_stores.stores_document_heading">
+                            <t t-set="doc_title">MATERIAL REQUISITION</t>
+                        </t>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Requisition No:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Department:</strong> <span t-field="doc.department_id"/><br/>
+                                <strong>Issued From:</strong> <span t-field="doc.location_src_id"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Date:</strong> <span t-field="doc.date"/><br/>
+                                <strong>Status:</strong> <span t-field="doc.state"/><br/>
+                                <strong>Prepared By:</strong> <span t-field="doc.prepared_by_id"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Code</th>
+                                    <th>Item</th>
+                                    <th>Unit</th>
+                                    <th class="text-end">Requested</th>
+                                    <th class="text-end">Issued</th>
+                                    <th class="text-end">Pending</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><t t-out="line_index + 1"/></td>
+                                    <td><span t-field="line.product_id.default_code"/></td>
+                                    <td><span t-field="line.product_id.name"/></td>
+                                    <td><span t-field="line.product_uom_id"/></td>
+                                    <td class="text-end"><span t-field="line.requested_qty"/></td>
+                                    <td class="text-end"><span t-field="line.issued_qty"/></td>
+                                    <td class="text-end"><span t-field="line.pending_qty"/></td>
+                                    <td><span t-field="line.remarks"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-if="doc.notes" class="mt-3">
+                            <strong>Notes:</strong>
+                            <div style="white-space: pre-wrap;" t-field="doc.notes"/>
+                        </div>
+                        <t t-call="santhigiri_stores.stores_signature_block">
+                            <t t-set="left_label">Requested By</t>
+                            <t t-set="mid_label">Issued By</t>
+                            <t t-set="right_label">Received By</t>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

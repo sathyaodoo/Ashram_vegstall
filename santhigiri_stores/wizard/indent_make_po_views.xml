@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stores_indent_make_po_form" model="ir.ui.view">
+        <field name="name">stores.indent.make.po.form</field>
+        <field name="model">stores.indent.make.po</field>
+        <field name="arch" type="xml">
+            <form string="Create Purchase Order">
+                <field name="order_id" invisible="1"/>
+                <!-- force_save: when adding to an RFQ these come from it and
+                     are readonly, which the client would not send. -->
+                <group>
+                    <group>
+                        <field name="indent_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="partner_id" readonly="order_id" force_save="1"
+                               context="{'res_partner_search_mode': 'supplier'}"
+                               options="{'no_create': True}"/>
+                        <field name="alternative_partner_ids" widget="many2many_tags" invisible="order_id"
+                               context="{'res_partner_search_mode': 'supplier'}"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="purchase_type" readonly="order_id" force_save="1"/>
+                        <field name="date_order" readonly="order_id" force_save="1"/>
+                        <field name="bill_date" invisible="purchase_type != 'local'"
+                               required="purchase_type == 'local'" readonly="order_id" force_save="1"/>
+                    </group>
+                </group>
+                <div class="text-muted mb-2">
+                    Tick the lines to place with this vendor. The same item from
+                    several Indents goes on one order line. Lines left unticked
+                    stay pending on their Indent.
+                    <span invisible="not selected_count">
+                        <field name="selected_count" class="oe_inline fw-bold"/> on this order,
+                        <field name="unselected_count" class="oe_inline"/> left out.
+                    </span>
+                </div>
+                <field name="line_ids">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="indent_line_id" column_invisible="True"/>
+                        <field name="selected" widget="boolean_toggle"/>
+                        <field name="indent_id"/>
+                        <field name="department_id"/>
+                        <field name="product_id"/>
+                        <field name="pending_qty"/>
+                        <!-- force_save: the client drops readonly values on save, and
+                             an unticked line still needs its quantity. -->
+                        <field name="product_qty" readonly="not selected" force_save="1"/>
+                        <field name="product_uom_id" groups="uom.group_uom"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_create_purchase_order" type="object" class="btn-primary"
+                            string="Create Purchase Order" invisible="order_id"/>
+                    <button name="action_create_purchase_order" type="object" class="btn-primary"
+                            string="Add to Purchase Order" invisible="not order_id"/>
+                    <button name="action_select_all" type="object" string="Tick All"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

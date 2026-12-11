@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="santhigiri_kitchen.OrderStatusBoard">
+        <div t-attf-class="o_order_status d-flex flex-column h-100 {{ tv ? 'o_order_status_tv' : '' }}">
+            <div t-if="!tv" class="o_order_status_bar d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+                <h2 class="m-0 me-auto">Order Status</h2>
+                <button t-if="state.undo" class="btn btn-lg btn-outline-secondary o_order_status_undo"
+                        t-on-click="() => this.undoPickedUp()">
+                    Undo Picked Up #<t t-esc="state.undo.token"/>
+                </button>
+            </div>
+            <div class="o_order_status_columns flex-grow-1 d-flex overflow-hidden">
+                <section class="o_order_status_col o_order_status_preparing d-flex flex-column">
+                    <h1 class="o_order_status_title">Preparing</h1>
+                    <div class="o_order_status_tokens">
+                        <div t-foreach="preparing" t-as="order" t-key="order.id" class="o_order_status_token">
+                            <div class="o_order_status_number" t-esc="order.token"/>
+                            <div class="o_order_status_detail">
+                                <t t-esc="order.order_type"/><t t-if="order.detail and !tv"> · <t t-esc="order.detail"/></t>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="o_order_status_col o_order_status_ready d-flex flex-column">
+                    <h1 class="o_order_status_title">Ready to Collect</h1>
+                    <div class="o_order_status_tokens">
+                        <div t-foreach="ready" t-as="order" t-key="order.id"
+                             t-attf-class="o_order_status_token {{ state.flash[order.id] ? 'o_order_status_flash' : '' }}">
+                            <div class="o_order_status_number" t-esc="order.token"/>
+                            <div class="o_order_status_detail">
+                                <t t-esc="order.order_type"/><t t-if="order.detail"> · <t t-esc="order.detail"/></t>
+                            </div>
+                            <button t-if="!tv" class="btn btn-light btn-lg w-100 mt-2 o_order_status_pickup"
+                                    t-att-disabled="state.busy[order.id]"
+                                    t-on-click="() => this.pickedUp(order)">Picked Up</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,33 @@
+// ---------------------------------------------------------------------------
+// Form status indicator
+// ---------------------------------------------------------------------------
+// Back / Save / Discard, grouped next to New in the control panel.
+// ---------------------------------------------------------------------------
+
+.iza_form_status_indicator {
+    align-self: center;
+
+    .o_form_status_indicator_buttons {
+        // Odoo hides this group with Bootstrap's `.invisible`, which keeps the
+        // element's full width reserved. Beside the New button that reserved
+        // width reads as a hole in the toolbar, so it is collapsed instead.
+        //
+        // `!important` is needed to beat the utility class, which carries it.
+        &.invisible {
+            display: none !important;
+        }
+    }
+
+    .o_form_button_save,
+    .o_form_button_cancel,
+    .iza_form_button_back {
+        min-height: var(--iza-control-height);
+        font-size: var(--iza-font-dense);
+    }
+
+    // The unsaved-changes warning is a status, so it keeps its own colour but
+    // picks up the theme's danger tone rather than Bootstrap's.
+    .text-danger {
+        color: var(--iza-danger-text) !important;
+    }
+}

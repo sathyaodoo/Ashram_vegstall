@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Receipt: order type, Swiggy / Zomato number, token to collect with -->
+    <t t-name="santhigiri_kitchen.ReceiptHeader" t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('pos-receipt-contact')]" position="before">
+            <div t-if="order.preset_id?.kitchen_status_board or order.preset_id?.kitchen_online"
+                 class="o_kitchen_receipt_type text-center pt-2">
+                <div class="fw-bolder fs-3" t-esc="order.preset_id.name"/>
+                <div t-if="order.online_order_ref" class="fw-bold">Order No. <t t-esc="order.online_order_ref"/></div>
+                <div t-if="order.tracking_number and !(order.config._self_order_pos and order.config.displayBigTrackingNumber)">
+                    Token <span class="fw-bolder" style="font-size: 48px" t-esc="order.tracking_number"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Restaurant: the Customer button asks the phone number first -->
+    <t t-name="santhigiri_kitchen.SelectPartnerButton" t-inherit="point_of_sale.SelectPartnerButton" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('set-partner')]" position="attributes">
+            <attribute name="t-on-click">() => this.pos.kitchenSelectCustomer()</attribute>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,35 @@
+// ---------------------------------------------------------------------------
+// Odoo shell variable mapping
+// ---------------------------------------------------------------------------
+// Runs after tokens.scss and, in the dark bundle, after tokens.dark.scss - so
+// it always reads the shell surfaces of the scheme actually being compiled.
+//
+// Preferring Odoo's own variables over CSS overrides keeps the cascade shallow
+// and lets core components restyle themselves instead of being fought.
+// ---------------------------------------------------------------------------
+
+$o-navbar-height: $iza-navbar-height;
+$o-navbar-background: $iza-navbar-bg;
+$o-navbar-border-bottom: 1px solid $iza-navbar-border;
+$o-navbar-entry-margin-h: 2px;
+$o-navbar-entry-padding-h: 10px;
+$o-navbar-entry-border-radius: $iza-radius-md;
+$o-navbar-entry-color: $iza-navbar-text;
+$o-navbar-entry-color--hover: $iza-navbar-text-strong;
+$o-navbar-entry-bg--hover: $iza-navbar-hover-bg;
+$o-navbar-entry-color--active: $iza-navbar-text-strong;
+$o-navbar-entry-bg--active: $iza-surface-active;
+$o-navbar-entry-font-size: $iza-font-dense;
+$o-navbar-brand-font-size: $iza-font-base;
+$o-navbar-brand-color: $iza-navbar-text-strong;
+$o-navbar-badge-bg: $iza-danger;
+$o-navbar-badge-color: iza-on($iza-danger);
+$o-navbar-badge-text-shadow: none;
+
+$o-control-panel-background-color: $iza-surface;
+$o-control-panel-border-bottom: 1px solid $iza-border;
+
+$o-kanban-background: $iza-app-background;
+$o-kanban-record-margin: $iza-space-2;
+
+$o-sheet-vpadding: $iza-space-6;

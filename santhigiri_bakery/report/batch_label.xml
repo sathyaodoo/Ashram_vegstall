@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_bakery_labels" model="report.paperformat">
+        <field name="name">Bakery Labels (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- One label per item baked: name, MRP, barcode, baked / use-by date,
+         batch. Three across, as a table (wkhtmltopdf has no flexbox). -->
+    <record id="action_report_bakery_labels" model="ir.actions.report">
+        <field name="name">Batch Labels</field>
+        <field name="model">kitchen.cooking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_bakery.report_bakery_labels</field>
+        <field name="report_file">santhigiri_bakery.report_bakery_labels</field>
+        <field name="print_report_name">'Labels - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_bakery_labels"/>
+        <field name="binding_model_id" ref="santhigiri_kitchen.model_kitchen_cooking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_bakery_labels">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="cooking">
+                <t t-set="product" t-value="cooking.product_id"/>
+                <t t-set="count" t-value="int(cooking.actual_qty)"/>
+                <t t-set="rows" t-value="[list(range(i, min(i + 3, count))) for i in range(0, count, 3)]"/>
+                <div class="page">
+                    <table style="width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed;">
+                        <tr t-foreach="rows" t-as="row" style="page-break-inside: avoid;">
+                            <td t-foreach="row" t-as="n"
+                                style="border: 1px solid #999; border-radius: 6px; padding: 6px 8px; height: 118px; vertical-align: top; font-family: sans-serif;">
+                                <div style="font-size: 9px; color: #555;" t-esc="cooking.company_id.name"/>
+                                <div style="font-size: 13px; font-weight: bold; line-height: 1.2;" t-esc="product.name"/>
+                                <div style="font-size: 14px; font-weight: bold;">
+                                    MRP <span t-esc="product.list_price"
+                                              t-options="{'widget': 'monetary', 'display_currency': cooking.company_id.currency_id}"/>
+                                    <span style="font-size: 8px; font-weight: normal;">(incl. of all taxes)</span>
+                                </div>
+                                <div t-if="product.barcode" style="text-align: center; margin: 2px 0;">
+                                    <img t-att-src="'/report/barcode/?barcode_type=EAN13&amp;value=%s&amp;width=360&amp;height=70&amp;humanreadable=1' % product.barcode"
+                                         style="width: 100%; height: 34px;"/>
+                                </div>
+                                <div style="font-size: 9px;">
+                                    Baked: <span t-esc="cooking.date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/>
+                                    <t t-if="cooking.lot_id.expiration_date">
+                                        &#160; <b>Use by: <span t-esc="cooking.lot_id.expiration_date"
+                                                             t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></b>
+                                    </t>
+                                </div>
+                                <div style="font-size: 8px; color: #555;">Batch <span t-esc="cooking.lot_id.name or cooking.name"/></div>
+                            </td>
+                            <td t-foreach="range(3 - len(row))" t-as="blank" style="border: none;"/>
+                        </tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Print from the finished baking entry. -->
+    <record id="kitchen_cooking_view_form_bakery" model="ir.ui.view">
+        <field name="name">kitchen.cooking.form.bakery</field>
+        <field name="model">kitchen.cooking</field>
+        <field name="inherit_id" ref="santhigiri_kitchen.kitchen_cooking_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="kitchen_item_type" invisible="1"/>
+                <button name="%(action_report_bakery_labels)d" type="action" string="Print Labels" icon="fa-tags"
+                        invisible="state != 'done' or kitchen_item_type != 'bakery'"/>
+            </xpath>
+            <field name="output_location_id" position="after">
+                <field name="lot_id" invisible="not lot_id"/>
+                <field name="expiration_date" invisible="not lot_id" widget="date" options="{'numeric': true}"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

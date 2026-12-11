@@ -1,0 +1,65 @@
+// ---------------------------------------------------------------------------
+// Brand seeds - DARK
+// ---------------------------------------------------------------------------
+// Loaded only in the `web.assets_web_dark` bundle, right after
+// `colors_light.scss`, so every value here simply wins over its light
+// counterpart. Same authoring rules as the light file: one `$iza_color_<field>`
+// declaration per line, never repeated.
+// ---------------------------------------------------------------------------
+
+$iza-color-scheme: 'dark';
+
+// Colors
+
+$iza_color_brand: #E7EDF5;
+$iza_color_primary: #5B9BFF;
+
+$iza_color_success: #34D399;
+$iza_color_info: #5FB6E8;
+$iza_color_warning: #F5B14C;
+$iza_color_danger: #F87171;
+
+// Neutral ramp
+//
+// Dark mode is built from layered surfaces, not from one flat dark color:
+// each step up the ramp reads as one layer closer to the viewer.
+
+$iza-neutral-0: #0B0F14;
+$iza-neutral-25: #0F141B;
+$iza-neutral-50: #121821;
+$iza-neutral-100: #161D27;
+$iza-neutral-200: #1B2430;
+$iza-neutral-300: #273241;
+$iza-neutral-400: #334154;
+$iza-neutral-500: #768394;
+$iza-neutral-600: #A9B4C0;
+$iza-neutral-700: #C6CFDA;
+$iza-neutral-800: #DEE5ED;
+$iza-neutral-900: #F2F4F7;
+$iza-neutral-1000: #FFFFFF;
+
+// Surfaces
+
+$iza-app-background: $iza-neutral-0;
+$iza-surface: $iza-neutral-100;
+$iza-surface-raised: $iza-neutral-200;
+$iza-surface-sunken: $iza-neutral-25;
+
+// Text
+
+$iza-text: $iza-neutral-900;
+$iza-text-secondary: $iza-neutral-600;
+$iza-text-muted: $iza-neutral-500;
+$iza-text-inverse: #0B0F14;
+
+// Borders
+
+$iza-border: $iza-neutral-300;
+$iza-border-strong: $iza-neutral-400;
+
+// Overlay / elevation
+
+$iza-overlay-color: #03060A;
+$iza-overlay-opacity: 0.62;
+$iza-overlay: rgba($iza-overlay-color, $iza-overlay-opacity);
+$iza-shadow-color: #03060A;

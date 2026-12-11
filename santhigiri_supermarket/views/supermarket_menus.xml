@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Every menu opens the Supermarket's own records only. Actions that
+         need the company's Supermarket (its warehouse, counter, sections)
+         are server actions. -->
+
+    <record id="action_supermarket_counter" model="ir.actions.act_window">
+        <field name="name">Counter</field>
+        <field name="res_model">pos.config</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_supermarket_pos', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_supermarket_sales" model="ir.actions.act_window">
+        <field name="name">Sales</field>
+        <field name="res_model">pos.order</field>
+        <field name="view_mode">list,form,kanban,pivot</field>
+        <field name="domain">[('config_id.is_supermarket_pos', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_supermarket_sales_analysis" model="ir.actions.act_window">
+        <field name="name">Sales Analysis</field>
+        <field name="res_model">report.pos.order</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('config_id.is_supermarket_pos', '=', True)]</field>
+        <field name="context">{'search_default_month': 1}</field>
+    </record>
+
+    <record id="action_supermarket_stock" model="ir.actions.act_window">
+        <field name="name">Stock on Hand</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="stock.view_stock_quant_tree"/>
+        <field name="domain">[('location_id.is_supermarket', '=', True), ('quantity', '!=', 0)]</field>
+        <field name="context">{'create': False, 'search_default_productgroup': 1}</field>
+    </record>
+
+    <record id="action_supermarket_receipts" model="ir.actions.act_window">
+        <field name="name">Receipts</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'incoming'), ('location_dest_id.is_supermarket', '=', True)]</field>
+        <field name="context">{'create': False, 'contact_display': 'partner_address'}</field>
+    </record>
+
+    <record id="action_supermarket_transfers_in" model="ir.actions.act_window">
+        <field name="name">Transfers In</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'internal'), ('location_dest_id.is_supermarket', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_supermarket_expiry" model="ir.actions.act_window">
+        <field name="name">Expiry Dates</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="santhigiri_stores.view_stores_expiry_quant_list"/>
+        <field name="search_view_id" ref="santhigiri_stores.view_stores_expiry_quant_search"/>
+        <field name="domain">[('location_id.is_supermarket', '=', True), ('expiration_date', '!=', False), ('quantity', '&gt;', 0)]</field>
+        <field name="context">{'search_default_filter_15_days': 1, 'create': False}</field>
+    </record>
+
+    <!-- Server actions: they find the company's Supermarket. -->
+    <record id="action_server_supermarket_purchase" model="ir.actions.server">
+        <field name="name">Purchase Orders</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_purchase_orders()</field>
+    </record>
+    <record id="action_server_supermarket_requisitions" model="ir.actions.server">
+        <field name="name">Requests from Main Store</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_requisitions()</field>
+    </record>
+    <record id="action_server_supermarket_wastage" model="ir.actions.server">
+        <field name="name">Wastage</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_wastage()</field>
+    </record>
+    <record id="action_server_supermarket_items" model="ir.actions.server">
+        <field name="name">Items</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_items()</field>
+    </record>
+    <record id="action_server_supermarket_sections" model="ir.actions.server">
+        <field name="name">Sections</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_sections()</field>
+    </record>
+    <record id="action_server_supermarket_counter_settings" model="ir.actions.server">
+        <field name="name">Counter Settings</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_counter_settings()</field>
+    </record>
+    <record id="action_server_supermarket_slow_moving" model="ir.actions.server">
+        <field name="name">Slow / Non-Moving Stock</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_slow_moving()</field>
+    </record>
+    <record id="action_server_supermarket_batch_audit" model="ir.actions.server">
+        <field name="name">Batch Audit</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_batch_audit()</field>
+    </record>
+
+    <record id="action_server_supermarket_damage" model="ir.actions.server">
+        <field name="name">Damage Reports</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_damage()</field>
+    </record>
+    <record id="action_server_supermarket_damage_analysis" model="ir.actions.server">
+        <field name="name">Damage Analysis</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_damage_analysis()</field>
+    </record>
+
+    <record id="action_server_supermarket_stock_counts" model="ir.actions.server">
+        <field name="name">Stock Counts</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_stock_counts()</field>
+    </record>
+    <record id="action_server_supermarket_count_variance" model="ir.actions.server">
+        <field name="name">Count Variance</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_count_variance()</field>
+    </record>
+
+    <record id="action_server_supermarket_promotions" model="ir.actions.server">
+        <field name="name">Promotions</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_promotions()</field>
+    </record>
+
+    <record id="action_server_supermarket_rates" model="ir.actions.server">
+        <field name="name">Today's Rates</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_rates()</field>
+    </record>
+    <record id="action_server_supermarket_rate_history" model="ir.actions.server">
+        <field name="name">Rate History</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_rate_history()</field>
+    </record>
+    <record id="action_server_supermarket_batch_margin" model="ir.actions.server">
+        <field name="name">Batch Margin</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = env.company.action_supermarket_batch_margin()</field>
+    </record>
+
+    <menuitem id="menu_supermarket_root" name="Supermarket" sequence="57"
+              web_icon="santhigiri_supermarket,static/description/icon.png"
+              action="action_supermarket_counter"
+              groups="santhigiri_supermarket.group_supermarket_user"/>
+
+    <menuitem id="menu_supermarket_counter_top" name="Counter" parent="menu_supermarket_root" sequence="10"/>
+    <menuitem id="menu_supermarket_counter" name="Open Counter" parent="menu_supermarket_counter_top"
+              action="action_supermarket_counter" sequence="10"/>
+    <menuitem id="menu_supermarket_sales" name="Sales" parent="menu_supermarket_counter_top"
+              action="action_supermarket_sales" sequence="20"/>
+
+    <menuitem id="menu_supermarket_purchase" name="Purchase Orders" parent="menu_supermarket_root" sequence="20"
+              action="action_server_supermarket_purchase"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+
+    <menuitem id="menu_supermarket_stock_top" name="Stock" parent="menu_supermarket_root" sequence="30"/>
+    <menuitem id="menu_supermarket_stock" name="Stock on Hand" parent="menu_supermarket_stock_top"
+              action="action_supermarket_stock" sequence="10"/>
+    <menuitem id="menu_supermarket_requisitions" name="Request from Main Store" parent="menu_supermarket_stock_top"
+              action="action_server_supermarket_requisitions" sequence="20"/>
+    <menuitem id="menu_supermarket_transfers_in" name="Transfers In" parent="menu_supermarket_stock_top"
+              action="action_supermarket_transfers_in" sequence="30"/>
+    <menuitem id="menu_supermarket_receipts" name="Receipts" parent="menu_supermarket_stock_top"
+              action="action_supermarket_receipts" sequence="40"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+    <menuitem id="menu_supermarket_damage" name="Damage Reports" parent="menu_supermarket_stock_top"
+              action="action_server_supermarket_damage" sequence="45"/>
+    <menuitem id="menu_supermarket_stock_counts" name="Stock Counts" parent="menu_supermarket_stock_top"
+              action="action_server_supermarket_stock_counts" sequence="48"/>
+    <menuitem id="menu_supermarket_wastage" name="Wastage" parent="menu_supermarket_stock_top"
+              action="action_server_supermarket_wastage" sequence="50"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+
+    <menuitem id="menu_supermarket_items_top" name="Items" parent="menu_supermarket_root" sequence="40"/>
+    <menuitem id="menu_supermarket_items" name="Items" parent="menu_supermarket_items_top"
+              action="action_server_supermarket_items" sequence="10"/>
+    <menuitem id="menu_supermarket_rates" name="Today's Rates" parent="menu_supermarket_items_top"
+              action="action_server_supermarket_rates" sequence="20"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+    <menuitem id="menu_supermarket_promotions" name="Promotions" parent="menu_supermarket_items_top"
+              action="action_server_supermarket_promotions" sequence="40"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+    <menuitem id="menu_supermarket_rate_history" name="Rate History" parent="menu_supermarket_items_top"
+              action="action_server_supermarket_rate_history" sequence="30"/>
+
+    <menuitem id="menu_supermarket_reports" name="Reports" parent="menu_supermarket_root" sequence="80"/>
+    <menuitem id="menu_supermarket_report_expiry" name="Expiry Dates" parent="menu_supermarket_reports"
+              action="action_supermarket_expiry" sequence="10"/>
+    <menuitem id="menu_supermarket_report_slow" name="Slow / Non-Moving Stock" parent="menu_supermarket_reports"
+              action="action_server_supermarket_slow_moving" sequence="20"/>
+    <menuitem id="menu_supermarket_report_batch" name="Batch Audit" parent="menu_supermarket_reports"
+              action="action_server_supermarket_batch_audit" sequence="30"/>
+    <menuitem id="menu_supermarket_report_damage" name="Damage Analysis" parent="menu_supermarket_reports"
+              action="action_server_supermarket_damage_analysis" sequence="35"/>
+    <menuitem id="menu_supermarket_report_margin" name="Batch Margin" parent="menu_supermarket_reports"
+              action="action_server_supermarket_batch_margin" sequence="38"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+    <menuitem id="menu_supermarket_report_count_variance" name="Count Variance" parent="menu_supermarket_reports"
+              action="action_server_supermarket_count_variance" sequence="36"/>
+    <menuitem id="menu_supermarket_report_profitability" name="Profitability" parent="menu_supermarket_reports"
+              action="action_supermarket_profitability" sequence="5"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+    <menuitem id="menu_supermarket_report_sales" name="Sales Analysis" parent="menu_supermarket_reports"
+              action="action_supermarket_sales_analysis" sequence="40"/>
+
+    <menuitem id="menu_supermarket_config" name="Configuration" parent="menu_supermarket_root" sequence="90"
+              groups="santhigiri_supermarket.group_supermarket_manager"/>
+    <menuitem id="menu_supermarket_config_counter" name="Counter Settings" parent="menu_supermarket_config"
+              action="action_server_supermarket_counter_settings" sequence="10"/>
+    <menuitem id="menu_supermarket_config_sections" name="Sections" parent="menu_supermarket_config"
+              action="action_server_supermarket_sections" sequence="20"/>
+    <menuitem id="menu_supermarket_config_alerts" name="Expiry Alerts" parent="menu_supermarket_config"
+              action="santhigiri_stores.action_stores_settings" sequence="30"/>
+    <menuitem id="menu_supermarket_config_setup" name="Set Up Supermarket" parent="menu_supermarket_config"
+              action="action_server_supermarket_setup" sequence="90"/>
+
+</odoo>

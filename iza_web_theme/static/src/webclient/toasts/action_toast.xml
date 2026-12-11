@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="iza_web_theme.ActionToastContainer">
+        <div class="iza_toasts" t-att-class="positionClass">
+            <t t-foreach="orderedToasts" t-as="toast" t-key="toast.id">
+                <Transition visible="toast.visible"
+                            immediate="true"
+                            name="'iza_toast'"
+                            leaveDuration="leaveDuration"
+                            onLeave="() => this.props.remove(toast.id)"
+                            t-slot-scope="transition">
+                    <ActionToast toast="toast"
+                                 className="transition.className"
+                                 onClose="() => this.props.close(toast.id)"
+                                 onPause="() => this.props.pause(toast.id)"
+                                 onResume="() => this.props.resume(toast.id)"/>
+                </Transition>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="iza_web_theme.ActionToast">
+        <div class="iza_toast"
+             t-att-class="props.className + ' iza_toast_' + props.toast.type + (props.toast.paused ? ' iza_toast_paused' : '')"
+             role="status"
+             aria-live="polite"
+             t-on-mouseenter="props.onPause"
+             t-on-mouseleave="props.onResume">
+            <div class="iza_toast_icon">
+                <i class="fa" t-att-class="props.toast.icon" role="img" aria-hidden="true"/>
+            </div>
+            <div class="iza_toast_body">
+                <div t-if="props.toast.title" class="iza_toast_title" t-out="props.toast.title"/>
+                <div class="iza_toast_message" t-out="props.toast.message"/>
+            </div>
+            <button class="iza_toast_close btn-close"
+                    type="button"
+                    aria-label="Close"
+                    t-on-click="props.onClose"/>
+            <div t-if="hasProgress"
+                 class="iza_toast_progress"
+                 t-att-style="progressStyle"/>
+        </div>
+    </t>
+
+</templates>
