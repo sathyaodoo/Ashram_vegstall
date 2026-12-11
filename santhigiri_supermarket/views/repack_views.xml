@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_supermarket_repack" model="ir.sequence">
+            <field name="name">Supermarket Repacking</field>
+            <field name="code">supermarket.repack</field>
+            <field name="prefix">RP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+
+    <!-- The pack item: which bulk item it is filled from, and how much. -->
+    <record id="product_template_form_supermarket_repack" model="ir.ui.view">
+        <field name="name">product.template.form.supermarket.repack</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_lots_and_weight']" position="after">
+                <group string="Repacked Item" name="supermarket_repack">
+                    <field name="supermarket_repack_from_id" placeholder="Bulk item, e.g. Honey (kg)"/>
+                    <label for="supermarket_repack_size" invisible="not supermarket_repack_from_id"/>
+                    <div class="o_row" invisible="not supermarket_repack_from_id">
+                        <field name="supermarket_repack_size" required="supermarket_repack_from_id"/>
+                        <field name="supermarket_repack_uom_id" class="oe_inline"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="supermarket_repack_view_list" model="ir.ui.view">
+        <field name="name">supermarket.repack.list</field>
+        <field name="model">supermarket.repack</field>
+        <field name="arch" type="xml">
+            <list string="Repacking" decoration-muted="state == 'cancel'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="bulk_product_id"/>
+                <field name="bulk_qty"/>
+                <field name="bulk_uom_id" string="Unit"/>
+                <field name="loss_qty" optional="show"/>
+                <field name="loss_pct" optional="show"/>
+                <field name="total_cost" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="supermarket_repack_view_form" model="ir.ui.view">
+        <field name="name">supermarket.repack.form</field>
+        <field name="model">supermarket.repack</field>
+        <field name="arch" type="xml">
+            <form string="Repacking">
+                <header>
+                    <button name="action_done" type="object" string="Post" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Take the bulk off the stock and put the packs in?"/>
+                    <button name="action_print_labels" type="object" string="Print Labels" icon="fa-print"
+                            invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Set to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Bulk">
+                            <field name="bulk_product_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"
+                                   domain="[('is_storable', '=', True), ('purchase_ok', '=', True)]"/>
+                            <label for="bulk_qty"/>
+                            <div class="o_row">
+                                <field name="bulk_qty" readonly="state != 'draft'"/>
+                                <field name="bulk_uom_id" class="oe_inline"/>
+                            </div>
+                            <field name="bulk_available_qty" invisible="state != 'draft' or not bulk_product_id"/>
+                            <field name="bulk_cost" readonly="state != 'draft'"/>
+                            <field name="lot_ids" widget="many2many_tags" invisible="not lot_ids"/>
+                        </group>
+                        <group string="Entry">
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   groups="stock.group_stock_multi_locations"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="packed_qty"/>
+                            <field name="loss_qty"/>
+                            <field name="loss_pct"/>
+                            <field name="material_cost"/>
+                            <field name="total_cost"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Packs Made" name="packs">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"
+                                           domain="[('supermarket_repack_from_id', '=', parent.bulk_product_id)]"/>
+                                    <field name="size"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id" string="Unit"/>
+                                    <field name="bulk_qty" sum="Total"/>
+                                    <field name="unit_cost" column_invisible="parent.state != 'done'"/>
+                                    <field name="lot_id" column_invisible="parent.state != 'done'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Packing Material" name="material">
+                            <field name="material_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id" string="Unit"/>
+                                    <field name="cost"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="e.g. 2 packs given as samples"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="supermarket_repack_view_search" model="ir.ui.view">
+        <field name="name">supermarket.repack.search</field>
+        <field name="model">supermarket.repack</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="bulk_product_id"/>
+                <field name="line_ids" string="Pack Item" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Posted" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="this_month" string="This Month" date="date"/>
+                <group>
+                    <filter name="by_bulk" string="Bulk Item" context="{'group_by': 'bulk_product_id'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_supermarket_repack" model="ir.actions.act_window">
+        <field name="name">Repacking</field>
+        <field name="res_model">supermarket.repack</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Pack bulk stock into smaller packs</p>
+            <p>Choose the bulk item (e.g. Honey, kg): its packs come up. Enter the bulk used and the packs
+                made, then Post: the bulk leaves the stock, the packs come in with the bulk's expiry and
+                their cost. Set up a pack on its item form: Inventory tab, Repacked From.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_supermarket_repack" name="Repacking" parent="menu_supermarket_stock_top"
+              action="action_supermarket_repack" sequence="35"/>
+
+    <!-- Pack stickers: one per pack, three across an A4 sheet. -->
+    <record id="action_report_repack_labels" model="ir.actions.report">
+        <field name="name">Pack Labels</field>
+        <field name="model">supermarket.repack</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_supermarket.report_repack_labels</field>
+        <field name="report_file">santhigiri_supermarket.report_repack_labels</field>
+        <field name="print_report_name">'Labels %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_supermarket_repack"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_repack_labels">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="entry">
+                <div class="page">
+                    <t t-foreach="entry._label_rows()" t-as="row">
+                        <div style="display: inline-block; width: 32%; height: 38mm; margin: 0 0.5% 2mm 0;
+                                    border: 1px dashed #bbb; padding: 2mm; overflow: hidden; vertical-align: top;
+                                    font-size: 10px; page-break-inside: avoid;">
+                            <div style="font-weight: bold; font-size: 12px; white-space: nowrap; overflow: hidden;"
+                                 t-out="row['name']"/>
+                            <div>
+                                <b>Rs <t t-out="'%.2f' % row['rate']"/></b>
+                                <t t-if="row['mrp']"> &#160; MRP Rs <t t-out="'%.2f' % row['mrp']"/>
+                                    (incl. of all taxes)</t>
+                            </div>
+                            <div>Packed: <t t-out="row['packed'].strftime('%d-%m-%Y')"/>
+                                <t t-if="row['expiry']"> &#160; Best before:
+                                    <t t-out="row['expiry'].strftime('%d-%m-%Y')"/></t>
+                            </div>
+                            <div t-if="row['batch']">Batch: <t t-out="row['batch']"/></div>
+                            <div t-if="row['barcode']" style="text-align: center; margin-top: 1mm;">
+                                <img style="width: 100%; height: 11mm;"
+                                     t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=600&amp;height=120&amp;humanreadable=1' % row['barcode']"/>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

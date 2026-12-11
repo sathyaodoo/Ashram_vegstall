@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Yes Weigh label-printing scale (Supermarket / Vegetable Stall).
+         Its Code 128 label is: 7-digit item code (PLU) # weight in grams,
+         e.g. 0000084#02170 = item 84, 2.170 kg. Odoo finds the item by the
+         label with the weight set to zero (0000084#00000, the item's
+         barcode) and bills the weight at the item's rate in Odoo.
+         The pattern keeps one character per label character: the weight
+         must start at the 9th character. -->
+    <record id="barcode_rule_scale_label" model="barcode.rule">
+        <field name="name">Weighing Scale Labels (Yes Weigh)</field>
+        <field name="barcode_nomenclature_id" ref="barcodes.default_barcode_nomenclature"/>
+        <field name="sequence">10</field>
+        <field name="type">weight</field>
+        <field name="encoding">any</field>
+        <field name="pattern">.......#{NNDDD}</field>
+    </record>
+
+</odoo>

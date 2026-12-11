@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- How the scale writes the PLU into its label: 'hex' (TOMATO, PLU 54,
+         printed 0000084) or 'decimal'. After a change, run
+         env['product.template']._supermarket_refresh_scale_barcodes(). -->
+    <record id="param_scale_label_code" model="ir.config_parameter">
+        <field name="key">santhigiri_supermarket.scale_label_code</field>
+        <field name="value">hex</field>
+    </record>
+</odoo>
