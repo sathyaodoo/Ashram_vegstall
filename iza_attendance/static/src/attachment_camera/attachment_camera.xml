@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="iza_attendance.Many2ManyBinaryCameraField" t-inherit="web.Many2ManyBinaryField" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('oe_add')]" position="inside">
+            <t t-if="canCapture">
+                <button type="button" class="btn btn-primary ms-2 o_iza_take_photo"
+                        t-att-disabled="cameraState.uploading" t-on-click="onTakePhoto">
+                    <i t-if="cameraState.uploading" class="fa fa-circle-o-notch fa-spin me-1"/>
+                    <i t-else="" class="fa fa-camera me-1"/>
+                    Take Photo
+                </button>
+                <input type="file" class="d-none" accept="image/*" capture="environment"
+                       t-ref="camera-input" t-on-change="onPhotoTaken"/>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

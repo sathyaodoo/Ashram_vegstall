@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="iza_client_visit_expense_view_form" model="ir.ui.view">
+        <field name="name">iza.client.visit.expense.form</field>
+        <field name="model">iza.client.visit.expense</field>
+        <field name="arch" type="xml">
+            <form string="Create Expense">
+                <field name="visit_id" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="employee_id" readonly="1"/>
+                        <field name="project_id" readonly="1"/>
+                        <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="name" placeholder="e.g. Lunch with the client"/>
+                    </group>
+                    <group>
+                        <field name="date"/>
+                        <field name="total_amount"/>
+                        <field name="payment_mode" widget="radio"/>
+                    </group>
+                </group>
+                <!--
+                    The camera button only shows on a phone or tablet, where it
+                    opens the back camera straight away; anywhere else the
+                    receipt is a file to attach.
+                -->
+                <separator string="Receipts"/>
+                <field name="attachment_ids" nolabel="1" widget="iza_many2many_binary_camera"/>
+                <footer>
+                    <button name="action_create_expense" type="object" string="Create Expense" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

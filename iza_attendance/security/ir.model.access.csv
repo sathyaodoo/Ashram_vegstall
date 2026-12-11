@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_iza_client_visit_user,iza.client.visit.user,model_iza_client_visit,base.group_user,1,1,1,0
+access_iza_client_visit_officer,iza.client.visit.officer,model_iza_client_visit,hr_attendance.group_hr_attendance_officer,1,1,1,0
+access_iza_client_visit_manager,iza.client.visit.manager,model_iza_client_visit,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_iza_client_visit_expense_user,iza.client.visit.expense.user,model_iza_client_visit_expense,base.group_user,1,1,1,1

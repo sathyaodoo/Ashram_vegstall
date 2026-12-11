@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="iza_attendance.AttendanceMenu">
+        <button t-if="state.isDisplayed" class="o_nav_entry o_iza_att_systray" t-on-click="openGreeting" title="Attendance">
+            <i class="fa fa-circle" t-attf-class="text-{{ state.checkedIn ? 'success' : 'danger' }}" role="img" aria-label="Attendance"/>
+        </button>
+    </t>
+
+    <t t-name="iza_attendance.AttendanceGreetingDialog">
+        <Dialog size="'md'" header="false" bodyClass="'p-0'" contentClass="'o_iza_att_greeting'">
+            <div class="o_iza_att_hero" t-attf-class="o_iza_att_hero--{{ greeting.tone }}">
+                <button type="button" class="btn-close btn-close-white o_iza_att_close" aria-label="Close" t-on-click="props.close"/>
+                <i class="fa o_iza_att_hero_icon" t-att-class="greeting.icon"/>
+                <img class="o_iza_att_avatar" t-att-src="avatarUrl" alt=""/>
+                <h2 class="o_iza_att_title"><t t-esc="greeting.text"/>, <t t-esc="userName"/>!</h2>
+                <div class="o_iza_att_clock" t-esc="time"/>
+                <div class="o_iza_att_date" t-esc="date"/>
+            </div>
+
+            <div class="o_iza_att_tabs" role="tablist">
+                <button class="o_iza_att_tab" t-att-class="{ 'o_iza_att_tab--active': state.tab === 'attendance' }"
+                        role="tab" t-att-aria-selected="state.tab === 'attendance'" t-on-click="() => this.setTab('attendance')">
+                    <i class="fa fa-clock-o me-1"/>Attendance
+                </button>
+                <button class="o_iza_att_tab" t-att-class="{ 'o_iza_att_tab--active': state.tab === 'visit' }"
+                        role="tab" t-att-aria-selected="state.tab === 'visit'" t-on-click="() => this.setTab('visit')">
+                    <i class="fa fa-map-marker me-1"/>Client Visit
+                </button>
+            </div>
+
+            <div class="o_iza_att_body">
+
+                <!--
+                    The refusals live above the tabs' own content: the Check out
+                    button they answer is in the footer, which both tabs share,
+                    so an answer that only showed on one of them could be given
+                    where it cannot be read.
+                -->
+
+                <!-- Only ever shown in answer to a refused check out. -->
+                <div t-if="blockingTasks" t-key="'tasks-' + state.refusals" class="o_iza_att_reminder o_iza_att_reminder--confirm" role="alert">
+                    <i class="fa fa-exclamation-triangle o_iza_att_reminder_icon"/>
+                    <div class="o_iza_att_reminder_main">
+                        <div class="o_iza_att_reminder_title">
+                            <t t-if="blockingTasks.count == 1">One task is still In Progress</t>
+                            <t t-else=""><t t-esc="blockingTasks.count"/> tasks are still In Progress</t>
+                        </div>
+                        <div class="o_iza_att_reminder_text">
+                            Move them on in the task's status bar before you check out.
+                        </div>
+                        <ul class="o_iza_att_task_list">
+                            <li t-foreach="blockingTasks.tasks" t-as="task" t-key="task.id">
+                                <span class="o_iza_att_task_name" t-esc="task.name"/>
+                                <small t-if="task.project" class="o_iza_att_task_project" t-esc="task.project"/>
+                                <button class="btn btn-sm btn-outline-secondary o_iza_att_task_open"
+                                        title="Open task" t-on-click="() => this.openTask(task)">
+                                    <i class="fa fa-external-link me-1"/>Open
+                                </button>
+                            </li>
+                        </ul>
+                        <div t-if="untoldTaskCount" class="o_iza_att_reminder_text">
+                            and <t t-esc="untoldTaskCount"/> more.
+                        </div>
+                    </div>
+                </div>
+
+                <div t-if="blockingVisit" t-key="'visit-' + state.refusals" class="o_iza_att_reminder o_iza_att_reminder--confirm" role="alert">
+                    <i class="fa fa-map-marker o_iza_att_reminder_icon"/>
+                    <div class="o_iza_att_reminder_main">
+                        <div class="o_iza_att_reminder_title">A client visit is still open</div>
+                        <div class="o_iza_att_reminder_text">
+                            <t t-esc="blockingVisit.project"/>, since <t t-esc="formatTime(blockingVisit.check_in)"/>.
+                            Stamp out of it before you check out.
+                        </div>
+                    </div>
+                </div>
+
+                <t t-if="state.tab === 'attendance'">
+                    <p class="o_iza_att_message">
+                        <t t-if="props.attendance.checkedIn">
+                            You are checked in since <strong t-esc="props.attendance.lastCheckIn"/>. Keep up the great work!
+                        </t>
+                        <t t-else="">
+                            Welcome! Ready to start your day? Check in below to get going.
+                        </t>
+                    </p>
+
+                    <!--
+                        Employees Administrators only, and only when there is someone to wish: the
+                        server sends an empty list otherwise, and the banner
+                        is not drawn at all.
+                    -->
+                    <div t-if="state.birthdays.length" class="o_iza_att_reminder o_iza_att_reminder--birthday">
+                        <i class="fa fa-birthday-cake o_iza_att_reminder_icon"/>
+                        <div class="o_iza_att_reminder_main">
+                            <div class="o_iza_att_reminder_title">
+                                <t t-if="hasBirthdayToday">Birthday today! Don't forget to wish them</t>
+                                <t t-else="">Birthdays coming up this week</t>
+                            </div>
+                            <ul class="o_iza_att_task_list">
+                                <li t-foreach="state.birthdays" t-as="birthday" t-key="birthday.id"
+                                    t-att-class="{ 'o_iza_att_birthday--today': birthday.days === 0 }">
+                                    <span class="o_iza_att_task_name" t-esc="birthday.name"/>
+                                    <small class="o_iza_att_task_project">
+                                        <t t-esc="birthdayWhen(birthday)"/> · turning <t t-esc="birthday.age"/>
+                                    </small>
+                                </li>
+                            </ul>
+                            <a href="#" class="o_iza_att_banner_link" t-on-click.prevent="openBirthdays">
+                                All upcoming birthdays <i class="fa fa-arrow-right ms-1"/>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Same audience as the birthdays, and likewise only drawn when someone is away. -->
+                    <div t-if="state.leaves.length" class="o_iza_att_reminder o_iza_att_reminder--leave">
+                        <i class="fa fa-plane o_iza_att_reminder_icon"/>
+                        <div class="o_iza_att_reminder_main">
+                            <div class="o_iza_att_reminder_title">
+                                <t t-if="state.leaves.length == 1">One person is on leave today</t>
+                                <t t-else=""><t t-esc="state.leaves.length"/> people are on leave today</t>
+                            </div>
+                            <ul class="o_iza_att_task_list">
+                                <li t-foreach="state.leaves" t-as="leave" t-key="leave.id">
+                                    <span class="o_iza_att_task_name" t-esc="leave.employee"/>
+                                    <small class="o_iza_att_task_project">
+                                        <t t-esc="leave.type"/> · <t t-esc="leaveWhen(leave)"/>
+                                    </small>
+                                </li>
+                            </ul>
+                            <a t-if="state.canOpenLeaves" href="#" class="o_iza_att_banner_link" t-on-click.prevent="openLeaves">
+                                Open Time Off <i class="fa fa-arrow-right ms-1"/>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Checked out: nothing to hold back, only the nudge to start the timer. -->
+                    <div t-if="!props.attendance.checkedIn" class="o_iza_att_reminder">
+                        <i class="fa fa-bell o_iza_att_reminder_icon"/>
+                        <div class="o_iza_att_reminder_main">
+                            <div class="o_iza_att_reminder_title">Make sure to turn on your task</div>
+                            <div class="o_iza_att_reminder_text">
+                                Start the timer on the task you are working on, so every minute of your work is tracked.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div t-if="props.attendance.checkedIn or !props.attendance.isFirstAttendance" class="o_iza_att_stats">
+                        <div t-if="props.attendance.checkedIn" class="o_iza_att_stat">
+                            <small>Since <t t-esc="props.attendance.lastCheckIn"/></small>
+                            <span t-esc="props.attendance.lastAttendanceWorkedHours"/>
+                        </div>
+                        <div t-if="!props.attendance.isFirstAttendance" class="o_iza_att_stat">
+                            <small>Total today</small>
+                            <span t-esc="props.attendance.hoursToday"/>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-else="">
+
+                    <!--
+                        A visit is recorded inside an attendance, so there is
+                        nothing to offer until there is one to record it in.
+                    -->
+                    <div t-if="!isCheckedIn" class="o_iza_att_reminder">
+                        <i class="fa fa-sign-in o_iza_att_reminder_icon"/>
+                        <div class="o_iza_att_reminder_main">
+                            <div class="o_iza_att_reminder_title">Check in first</div>
+                            <div class="o_iza_att_reminder_text">
+                                A client visit is recorded inside your attendance. Check in on the
+                                Attendance tab, then come back to stamp your visit.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div t-elif="openVisit" class="o_iza_att_visit_open">
+                        <div class="o_iza_att_visit_open_label">Out at a client since</div>
+                        <div class="o_iza_att_visit_open_time" t-esc="formatTime(openVisit.check_in)"/>
+                        <div class="o_iza_att_visit_open_project" t-esc="openVisit.project"/>
+                        <!--
+                            Filled while the write-up is missing, quiet once it
+                            is there. Until the visit is written up this is the
+                            only thing on the tab that can be acted on - Visit
+                            out is held - so it should be the one thing that
+                            looks like it.
+                        -->
+                        <button class="btn btn-sm o_iza_att_visit_open_link"
+                                t-attf-class="btn-{{ openVisit.has_report ? 'outline-secondary' : 'primary' }}"
+                                t-on-click="openVisitRecord">
+                            <i class="fa me-1" t-attf-class="fa-{{ openVisit.has_report ? 'external-link' : 'pencil-square-o' }}"/>
+                            <t t-if="openVisit.has_report">Open visit record</t>
+                            <t t-else="">Write up this visit</t>
+                        </button>
+                    </div>
+
+                    <t t-else="">
+                        <p class="o_iza_att_message">Heading out to a client? Pick the project you are going for.</p>
+                        <!--
+                            The same autocomplete a many2one gets on a form, so
+                            the project is searched by name rather than hunted
+                            for in a list - and the list no longer has to be
+                            shipped to the browser to open the tab.
+                        -->
+                        <div class="o_iza_att_visit_project">
+                            <RecordSelector
+                                resModel="'project.project'"
+                                resId="state.projectId"
+                                update.bind="onProjectSelected"
+                                fieldString="'Project'"
+                                placeholder="'Search a project...'"
+                            />
+                        </div>
+                    </t>
+
+                    <div t-if="state.visitError" class="o_iza_att_reminder o_iza_att_reminder--confirm" role="alert">
+                        <i class="fa fa-exclamation-triangle o_iza_att_reminder_icon"/>
+                        <div class="o_iza_att_reminder_main">
+                            <div class="o_iza_att_reminder_text" t-esc="state.visitError"/>
+                        </div>
+                    </div>
+
+                    <!--
+                        Held until the visit is written up, with the reason
+                        beside it: a button that refuses on click teaches
+                        nothing, a button that explains why it is waiting does.
+                    -->
+                    <div t-if="openVisit and !openVisit.has_report" class="o_iza_att_reminder">
+                        <i class="fa fa-pencil-square-o o_iza_att_reminder_icon"/>
+                        <div class="o_iza_att_reminder_main">
+                            <div class="o_iza_att_reminder_title">Write up the visit first</div>
+                            <div class="o_iza_att_reminder_text">
+                                Open the visit record and fill in the report, or attach a file to
+                                it. Either one is enough to stamp out.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button t-if="isCheckedIn and openVisit"
+                            class="btn btn-warning o_iza_att_visit_btn"
+                            t-att-disabled="!canVisitOut"
+                            t-on-click="onVisitOut">
+                        <i t-if="state.visitBusy" class="fa fa-circle-o-notch fa-spin me-2"/>
+                        Visit out
+                    </button>
+                    <button t-elif="isCheckedIn"
+                            class="btn btn-primary o_iza_att_visit_btn"
+                            t-att-disabled="!canVisitIn"
+                            t-on-click="onVisitIn">
+                        <i t-if="state.visitBusy" class="fa fa-circle-o-notch fa-spin me-2"/>
+                        Visit in
+                    </button>
+
+                    <div t-if="visitsToday.length" class="o_iza_att_visit_today">
+                        <div class="o_iza_att_visit_today_title">Today's visits</div>
+                        <ul class="o_iza_att_task_list">
+                            <li t-foreach="visitsToday" t-as="visit" t-key="visit.id">
+                                <span class="o_iza_att_task_name" t-esc="visit.project"/>
+                                <small class="o_iza_att_task_project">
+                                    <t t-esc="formatTime(visit.check_in)"/> - <t t-esc="formatTime(visit.check_out)"/>
+                                    (<t t-esc="formatDuration(visit.duration)"/>)
+                                </small>
+                            </li>
+                        </ul>
+                    </div>
+                </t>
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="btn btn-lg o_iza_att_toggle"
+                        t-attf-class="btn-{{ props.attendance.checkedIn ? 'warning' : 'success' }}"
+                        t-att-disabled="state.busy or state.checking"
+                        t-on-click="onToggle">
+                    <i t-if="state.busy or state.checking" class="fa fa-circle-o-notch fa-spin me-2"/>
+                    <t t-if="props.attendance.checkedIn">Check out</t>
+                    <t t-else="">Check in</t>
+                    <i t-if="!state.busy and !state.checking" t-attf-class="fa fa-sign-{{ props.attendance.checkedIn ? 'out' : 'in' }} ms-2"/>
+                </button>
+                <button class="btn btn-lg btn-secondary" t-on-click="props.close">Later</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

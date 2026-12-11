@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        A visit is a record of where someone was. Everyone stamps their own and
+        reads their own back; seeing the rest is an attendance officer's job,
+        the same line hr_attendance already draws around attendance records.
+    -->
+
+    <record id="iza_client_visit_rule_own" model="ir.rule">
+        <field name="name">Client Visit: own visits</field>
+        <field name="model_id" ref="model_iza_client_visit"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+
+    <record id="iza_client_visit_rule_officer" model="ir.rule">
+        <field name="name">Client Visit: all visits</field>
+        <field name="model_id" ref="model_iza_client_visit"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field
+            name="groups"
+            eval="[Command.link(ref('hr_attendance.group_hr_attendance_officer'))]"
+        />
+    </record>
+
+    <!--
+        Global, so it narrows both of the rules above rather than widening
+        either: a visit belongs to the company whose project it was made for.
+    -->
+    <record id="iza_client_visit_rule_company" model="ir.rule">
+        <field name="name">Client Visit: multi-company</field>
+        <field name="model_id" ref="model_iza_client_visit"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>
