@@ -40,6 +40,7 @@
                 'iza_web_chatter/static/src/views/form/form_compiler.js'
             ),
             'iza_web_chatter/static/src/views/form/form_renderer.js',
+            'iza_web_chatter/static/src/chatter/chatter_popout.js',
         ],
     },
     'images': [
