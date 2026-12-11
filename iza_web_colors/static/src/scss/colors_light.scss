@@ -1,0 +1,67 @@
+// ---------------------------------------------------------------------------
+// Brand seeds - LIGHT
+// ---------------------------------------------------------------------------
+// The `$iza_color_*` declarations below are rewritten in place by
+// `res.config.settings` (see models/iza_web_assets.py). Keep them on a
+// single line, in the `$iza_color_<field>: <value>;` form, and never repeat a
+// name anywhere else in this file.
+// ---------------------------------------------------------------------------
+
+$iza-color-scheme: 'light';
+
+// Colors
+
+$iza_color_brand: #1D2939;
+$iza_color_primary: #2C6ECB;
+
+$iza_color_success: #17926A;
+$iza_color_info: #1E7EA8;
+$iza_color_warning: #D08700;
+$iza_color_danger: #D13C3C;
+
+// Neutral ramp
+//
+// A single neutral hue keeps every surface, border and text tone in the same
+// family instead of drifting between blue-grays and pure grays.
+
+$iza-neutral-0: #FFFFFF;
+$iza-neutral-25: #FCFCFD;
+$iza-neutral-50: #F8FAFC;
+$iza-neutral-100: #F5F7FA;
+$iza-neutral-200: #EEF1F6;
+$iza-neutral-300: #E5E7EB;
+$iza-neutral-400: #D0D5DD;
+$iza-neutral-500: #98A2B3;
+$iza-neutral-600: #667085;
+$iza-neutral-700: #475467;
+$iza-neutral-800: #2C3849;
+$iza-neutral-900: #172033;
+$iza-neutral-1000: #0B0F14;
+
+// Surfaces
+
+$iza-app-background: $iza-neutral-100;
+$iza-surface: $iza-neutral-0;
+$iza-surface-raised: $iza-neutral-0;
+$iza-surface-sunken: $iza-neutral-200;
+
+// Text
+
+$iza-text: $iza-neutral-900;
+// One step darker than the scale suggests: neutral-500 on white is only
+// about 2.5:1, too pale for labels, dropdown paths and status steps.
+$iza-text-secondary: $iza-neutral-700;
+$iza-text-muted: $iza-neutral-600;
+$iza-text-inverse: $iza-neutral-0;
+
+// Borders
+
+$iza-border: $iza-neutral-300;
+$iza-border-strong: $iza-neutral-400;
+
+// Overlay / elevation
+
+$iza-overlay-color: #101828;
+$iza-overlay-opacity: 0.44;
+$iza-overlay: rgba($iza-overlay-color, $iza-overlay-opacity);
+$iza-shadow-color: #101828;

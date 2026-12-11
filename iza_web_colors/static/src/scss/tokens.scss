@@ -1,0 +1,62 @@
+// ---------------------------------------------------------------------------
+// Foundation tokens
+// ---------------------------------------------------------------------------
+// Shape, rhythm, typography and motion - the scheme-independent half of the
+// design system. Colors live in palette.scss; this file never paints anything,
+// it only names values that root.scss then publishes as CSS custom properties.
+// ---------------------------------------------------------------------------
+
+// Shape
+
+$iza-radius-xs: 3px;
+$iza-radius-sm: 4px;
+$iza-radius-md: 6px;
+$iza-radius-lg: 8px;
+$iza-radius-xl: 12px;
+$iza-radius-pill: 999px;
+
+// Rhythm
+//
+// A 4px base keeps dense ERP tables and roomy settings pages on one grid.
+
+$iza-space-1: 4px;
+$iza-space-2: 8px;
+$iza-space-3: 12px;
+$iza-space-4: 16px;
+$iza-space-5: 20px;
+$iza-space-6: 24px;
+$iza-space-8: 32px;
+
+// Typography
+
+$iza-font-caption: 12px;
+$iza-font-dense: 13px;
+$iza-font-base: 14px;
+$iza-font-emphasis: 16px;
+$iza-font-heading: 20px;
+$iza-font-display: 24px;
+
+$iza-weight-regular: 400;
+$iza-weight-medium: 500;
+$iza-weight-semibold: 600;
+
+// Motion
+
+// Magnification
+//
+// Dock-style hover growth. Small icons can take a lot of scale before they look
+// silly; a 40px tile icon or a navbar glyph cannot, hence the softer step.
+
+$iza-magnify: 1.35;
+$iza-magnify-neighbour: 1.15;
+$iza-magnify-soft: 1.15;
+
+// Motion
+
+$iza-duration-fast: 120ms;
+$iza-duration-base: 160ms;
+$iza-duration-slow: 220ms;
+$iza-ease: cubic-bezier(0.2, 0, 0.2, 1);
+// Overshoots slightly at the end, which is what makes magnification feel like
+// something springing forward rather than merely resizing.
+$iza-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);

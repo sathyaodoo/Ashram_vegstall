@@ -1,0 +1,204 @@
+// ---------------------------------------------------------------------------
+// Derived palette
+// ---------------------------------------------------------------------------
+// Runs after the brand seeds (light, then dark when the dark bundle is built)
+// and before `web/static/src/scss/primary_variables.scss`, so every plain
+// assignment here wins over Odoo's `!default` values.
+//
+// Nothing below is hand-tuned per color: interaction states are derived from
+// the seeds so that changing a brand color in the settings keeps the whole
+// system coherent.
+// ---------------------------------------------------------------------------
+
+$iza-is-dark: $iza-color-scheme == 'dark';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/// Readable foreground for a filled surface.
+///
+/// Uses Bootstrap's `contrast-ratio()` (available here because
+/// `bootstrap/scss/_functions.scss` is the first file of every backend bundle)
+/// rather than a perceived-brightness threshold: a mid-tone accent such as the
+/// dark-mode primary sits close enough to the middle that a threshold picks the
+/// wrong side and produces white text at 2.8:1.
+///
+/// Both arguments are always passed, so `contrast-ratio()` never falls back to
+/// its default, which references a variable Bootstrap has not defined yet at
+/// this point in the bundle.
+///
+/// `web.report_assets_common` pulls in the primary variables without
+/// Bootstrap's functions in front of them, so there the lightness threshold
+/// stands in - good enough for a printed page, and it keeps the report bundle
+/// compiling.
+@function iza-on($color) {
+    @if not function-exists(contrast-ratio) {
+        @return if(lightness($color) > 60%, #0B0F14, #FFFFFF);
+    }
+    @return if(
+        contrast-ratio($color, #FFFFFF) >= contrast-ratio($color, #0B0F14),
+        #FFFFFF,
+        #0B0F14
+    );
+}
+
+/// One step "closer to the viewer" - lighter in dark mode, darker in light.
+@function iza-raise($color, $amount: 6%) {
+    @return if($iza-is-dark, lighten($color, $amount), darken($color, $amount));
+}
+
+/// Tinted background for a semantic color, kept legible against the app
+/// surface it sits on.
+@function iza-soft($color) {
+    @return if($iza-is-dark, mix($color, $iza-surface, 20%), mix($color, #FFFFFF, 12%));
+}
+
+/// Border for a tinted surface: enough of the semantic hue to read as related,
+/// enough of the neutral border to stay quiet.
+@function iza-soft-border($color) {
+    @return mix($color, $iza-border, 34%);
+}
+
+/// Text tone for a semantic color, contrast-corrected per scheme.
+@function iza-text-tone($color) {
+    @return if($iza-is-dark, mix($color, #FFFFFF, 82%), darken($color, 8%));
+}
+
+// ---------------------------------------------------------------------------
+// Interaction states
+// ---------------------------------------------------------------------------
+
+$iza-primary: $iza-color-primary;
+$iza-primary-hover: iza-raise($iza-primary, 7%);
+$iza-primary-active: iza-raise($iza-primary, 13%);
+$iza-primary-soft: iza-soft($iza-primary);
+$iza-primary-soft-hover: if($iza-is-dark, lighten(iza-soft($iza-primary), 4%), darken(iza-soft($iza-primary), 4%));
+$iza-primary-text: iza-text-tone($iza-primary);
+$iza-primary-contrast: iza-on($iza-primary);
+
+$iza-brand: $iza-color-brand;
+$iza-brand-contrast: iza-on($iza-brand);
+
+$iza-success: $iza-color-success;
+$iza-success-soft: iza-soft($iza-success);
+$iza-success-text: iza-text-tone($iza-success);
+
+$iza-info: $iza-color-info;
+$iza-info-soft: iza-soft($iza-info);
+$iza-info-text: iza-text-tone($iza-info);
+
+$iza-warning: $iza-color-warning;
+$iza-warning-soft: iza-soft($iza-warning);
+$iza-warning-text: iza-text-tone($iza-warning);
+
+$iza-danger: $iza-color-danger;
+$iza-danger-soft: iza-soft($iza-danger);
+$iza-danger-text: iza-text-tone($iza-danger);
+
+// ---------------------------------------------------------------------------
+// Surfaces
+// ---------------------------------------------------------------------------
+
+$iza-surface-hover: if($iza-is-dark, $iza-neutral-200, $iza-neutral-100);
+$iza-surface-active: if($iza-is-dark, $iza-neutral-300, $iza-neutral-200);
+$iza-surface-selected: $iza-primary-soft;
+
+// ---------------------------------------------------------------------------
+// Focus
+// ---------------------------------------------------------------------------
+
+// Neutral rather than brand-coloured. A blue ring on a blue-accented product
+// reads as a second selected state, and it collides with the focus-within ring
+// that composite controls such as the search view already draw.
+//
+// `$iza-neutral-800` inverts with the scheme, so this is dark on light surfaces
+// and light on dark ones without a second definition - and it stays well above
+// the 3:1 that WCAG asks of a focus indicator, which a soft grey would not.
+$iza-focus: $iza-neutral-800;
+$iza-focus-ring: rgba($iza-focus, if($iza-is-dark, 0.36, 0.22));
+$iza-focus-ring-width: 3px;
+
+// ---------------------------------------------------------------------------
+// Elevation
+// ---------------------------------------------------------------------------
+
+$iza-shadow-alpha: if($iza-is-dark, 2.4, 1);
+
+$iza-shadow-xs: 0 1px 2px rgba($iza-shadow-color, 0.05 * $iza-shadow-alpha);
+$iza-shadow-sm:
+    0 1px 2px rgba($iza-shadow-color, 0.04 * $iza-shadow-alpha),
+    0 1px 3px rgba($iza-shadow-color, 0.07 * $iza-shadow-alpha);
+$iza-shadow-md:
+    0 1px 3px rgba($iza-shadow-color, 0.05 * $iza-shadow-alpha),
+    0 4px 12px rgba($iza-shadow-color, 0.09 * $iza-shadow-alpha);
+$iza-shadow-lg:
+    0 2px 6px rgba($iza-shadow-color, 0.05 * $iza-shadow-alpha),
+    0 12px 32px rgba($iza-shadow-color, 0.12 * $iza-shadow-alpha);
+$iza-shadow-xl:
+    0 4px 10px rgba($iza-shadow-color, 0.06 * $iza-shadow-alpha),
+    0 24px 64px rgba($iza-shadow-color, 0.18 * $iza-shadow-alpha);
+
+// ---------------------------------------------------------------------------
+// Odoo variable mapping
+// ---------------------------------------------------------------------------
+
+$o-webclient-color-scheme: if($iza-is-dark, dark, bright);
+
+$o-gray-100: $iza-neutral-100;
+$o-gray-200: $iza-neutral-200;
+$o-gray-300: $iza-neutral-300;
+$o-gray-400: $iza-neutral-400;
+$o-gray-500: $iza-neutral-500;
+$o-gray-600: $iza-neutral-600;
+$o-gray-700: $iza-neutral-700;
+$o-gray-800: $iza-neutral-800;
+$o-gray-900: $iza-neutral-900;
+
+$o-community-color: $iza-brand;
+$o-enterprise-color: $iza-brand;
+$o-enterprise-action-color: $iza-primary;
+
+$o-brand-odoo: $iza-brand;
+$o-brand-primary: $iza-primary;
+$o-brand-secondary: $iza-neutral-500;
+$o-brand-lightsecondary: $iza-neutral-100;
+
+$o-action: $iza-primary;
+$o-success: $iza-success;
+$o-info: $iza-info;
+$o-warning: $iza-warning;
+$o-danger: $iza-danger;
+
+$o-theme-text-colors: (
+    'primary': $iza-primary-text,
+    'success': $iza-success-text,
+    'info': $iza-info-text,
+    'warning': $iza-warning-text,
+    'danger': $iza-danger-text,
+);
+
+$o-main-text-color: $iza-text;
+$o-main-color-muted: $iza-text-muted;
+$o-main-headings-color: $iza-text;
+$o-main-link-color: $iza-primary-text;
+
+$o-view-background-color: $iza-surface;
+$o-webclient-background-color: $iza-app-background;
+$o-shadow-color: $iza-shadow-color;
+
+$o-component-active-color: $iza-primary-text;
+$o-component-active-bg: $iza-primary-soft;
+$o-component-active-border: $iza-primary;
+
+$o-input-border-required: $iza-primary;
+
+$o-form-lightsecondary: $iza-border-strong;
+$o-form-separator-color: $iza-border;
+$o-list-group-header-color: $iza-surface-sunken;
+$o-list-group-active-color: $iza-primary-text;
+$o-list-group-active-bg: $iza-primary-soft;
+
+$o-border-radius: o-to-rem(6px);
+$o-border-radius-sm: o-to-rem(4px);
+$o-border-radius-lg: o-to-rem(10px);

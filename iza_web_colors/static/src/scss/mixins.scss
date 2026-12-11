@@ -1,0 +1,91 @@
+// ---------------------------------------------------------------------------
+// Theme mixins
+// ---------------------------------------------------------------------------
+// Loaded in `web._assets_backend_helpers`, so every backend SCSS file in every
+// IZA module can use these without importing anything.
+// ---------------------------------------------------------------------------
+
+/// Visible, consistent keyboard focus. Uses :focus-visible so pointer users
+/// never see it, with a plain :focus fallback for elements that do not report
+/// visibility (older Safari, some custom widgets).
+@mixin iza-focus-ring($offset: 1px, $radius: null) {
+    outline: none;
+
+    &:focus-visible {
+        outline: 2px solid var(--iza-focus);
+        outline-offset: $offset;
+
+        @if $radius {
+            border-radius: $radius;
+        }
+    }
+}
+
+/// Focus treatment for inputs, which need the ring inside their own border.
+@mixin iza-focus-inset() {
+    border-color: var(--iza-focus);
+    box-shadow: 0 0 0 var(--iza-focus-ring-width) var(--iza-focus-ring);
+    outline: none;
+}
+
+@mixin iza-elevation($level: 1) {
+    @if $level == 0 {
+        box-shadow: none;
+    } @else if $level == 1 {
+        box-shadow: var(--iza-shadow-sm);
+    } @else if $level == 2 {
+        box-shadow: var(--iza-shadow-md);
+    } @else if $level == 3 {
+        box-shadow: var(--iza-shadow-lg);
+    } @else {
+        box-shadow: var(--iza-shadow-xl);
+    }
+}
+
+@mixin iza-truncate() {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/// Short, purposeful motion. Every use is disabled together by the
+/// prefers-reduced-motion block in root.scss, so callers never repeat it.
+@mixin iza-transition($properties...) {
+    transition-property: $properties;
+    transition-duration: var(--iza-duration-base);
+    transition-timing-function: var(--iza-ease);
+}
+
+/// Slim scrollbar that fades into the surrounding surface.
+@mixin iza-scrollbar($size: 8px) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--iza-border-strong) transparent;
+
+    &::-webkit-scrollbar {
+        width: $size;
+        height: $size;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: $size;
+        background-clip: content-box;
+        background-color: var(--iza-border-strong);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background-color: var(--iza-text-muted);
+    }
+}
+
+/// The theme's one card recipe: flat surface, hairline border, no drop shadow
+/// until the element is actually lifted off the page.
+@mixin iza-card($radius: var(--iza-radius-lg)) {
+    border: 1px solid var(--iza-border);
+    border-radius: $radius;
+    background-color: var(--iza-surface);
+}

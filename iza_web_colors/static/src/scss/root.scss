@@ -1,0 +1,140 @@
+// ---------------------------------------------------------------------------
+// Runtime tokens
+// ---------------------------------------------------------------------------
+// The SCSS tokens are compile-time; these CSS custom properties are what every
+// rule in the suite actually reads. Compiled once per bundle, so the dark
+// bundle emits the same property names with dark values and no rule anywhere
+// needs a `.dark` variant.
+// ---------------------------------------------------------------------------
+
+:root {
+    // Surfaces
+    --iza-bg: #{$iza-app-background};
+    --iza-surface: #{$iza-surface};
+    --iza-surface-hover: #{$iza-surface-hover};
+    --iza-surface-active: #{$iza-surface-active};
+    --iza-surface-raised: #{$iza-surface-raised};
+    --iza-surface-sunken: #{$iza-surface-sunken};
+    --iza-surface-selected: #{$iza-surface-selected};
+
+    // Text
+    --iza-text: #{$iza-text};
+    --iza-text-secondary: #{$iza-text-secondary};
+    --iza-text-muted: #{$iza-text-muted};
+    --iza-text-inverse: #{$iza-text-inverse};
+
+    // Borders
+    --iza-border: #{$iza-border};
+    --iza-border-strong: #{$iza-border-strong};
+
+    // Brand
+    --iza-brand: #{$iza-brand};
+    --iza-brand-contrast: #{$iza-brand-contrast};
+    --iza-primary: #{$iza-primary};
+    --iza-primary-hover: #{$iza-primary-hover};
+    --iza-primary-active: #{$iza-primary-active};
+    --iza-primary-soft: #{$iza-primary-soft};
+    --iza-primary-soft-hover: #{$iza-primary-soft-hover};
+    --iza-primary-text: #{$iza-primary-text};
+    --iza-primary-contrast: #{$iza-primary-contrast};
+
+    // Semantic
+    --iza-success: #{$iza-success};
+    --iza-success-soft: #{$iza-success-soft};
+    --iza-success-text: #{$iza-success-text};
+    --iza-warning: #{$iza-warning};
+    --iza-warning-soft: #{$iza-warning-soft};
+    --iza-warning-text: #{$iza-warning-text};
+    --iza-danger: #{$iza-danger};
+    --iza-danger-soft: #{$iza-danger-soft};
+    --iza-danger-text: #{$iza-danger-text};
+    --iza-info: #{$iza-info};
+    --iza-info-soft: #{$iza-info-soft};
+    --iza-info-text: #{$iza-info-text};
+
+    // Focus
+    --iza-focus: #{$iza-focus};
+    --iza-focus-ring: #{$iza-focus-ring};
+    --iza-focus-ring-width: #{$iza-focus-ring-width};
+
+    // Overlay and elevation
+    --iza-overlay: #{$iza-overlay};
+    --iza-shadow-xs: #{$iza-shadow-xs};
+    --iza-shadow-sm: #{$iza-shadow-sm};
+    --iza-shadow-md: #{$iza-shadow-md};
+    --iza-shadow-lg: #{$iza-shadow-lg};
+    --iza-shadow-xl: #{$iza-shadow-xl};
+
+    // Shape
+    --iza-radius-xs: #{$iza-radius-xs};
+    --iza-radius-sm: #{$iza-radius-sm};
+    --iza-radius-md: #{$iza-radius-md};
+    --iza-radius-lg: #{$iza-radius-lg};
+    --iza-radius-xl: #{$iza-radius-xl};
+    --iza-radius-pill: #{$iza-radius-pill};
+
+    // Rhythm
+    --iza-space-1: #{$iza-space-1};
+    --iza-space-2: #{$iza-space-2};
+    --iza-space-3: #{$iza-space-3};
+    --iza-space-4: #{$iza-space-4};
+    --iza-space-5: #{$iza-space-5};
+    --iza-space-6: #{$iza-space-6};
+    --iza-space-8: #{$iza-space-8};
+
+    // Typography
+    --iza-font-caption: #{$iza-font-caption};
+    --iza-font-dense: #{$iza-font-dense};
+    --iza-font-base: #{$iza-font-base};
+    --iza-font-emphasis: #{$iza-font-emphasis};
+    --iza-font-heading: #{$iza-font-heading};
+    --iza-font-display: #{$iza-font-display};
+    --iza-weight-medium: #{$iza-weight-medium};
+    --iza-weight-semibold: #{$iza-weight-semibold};
+
+    // Motion
+    --iza-duration-fast: #{$iza-duration-fast};
+    --iza-duration-base: #{$iza-duration-base};
+    --iza-duration-slow: #{$iza-duration-slow};
+    --iza-ease: #{$iza-ease};
+    --iza-ease-spring: #{$iza-ease-spring};
+
+    // Density
+    //
+    // Comfortable is the default; the compact scale is applied by the
+    // `iza_density_compact` body class written from the user preference.
+    --iza-row-height: 34px;
+    --iza-control-height: 30px;
+    --iza-cell-padding-y: #{$iza-space-2};
+    --iza-cell-padding-x: #{$iza-space-3};
+    --iza-field-gap: #{$iza-space-3};
+    --iza-sheet-padding: #{$iza-space-6};
+}
+
+.iza_density_compact {
+    --iza-row-height: 28px;
+    --iza-control-height: 26px;
+    --iza-cell-padding-y: #{$iza-space-1};
+    --iza-cell-padding-x: #{$iza-space-2};
+    --iza-field-gap: #{$iza-space-2};
+    --iza-sheet-padding: #{$iza-space-4};
+}
+
+// Honour the OS setting rather than animating anyway: every transition in the
+// theme goes through --iza-duration-*, so zeroing them here is enough.
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --iza-duration-fast: 0ms;
+        --iza-duration-base: 0ms;
+        --iza-duration-slow: 0ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}

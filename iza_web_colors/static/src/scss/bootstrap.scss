@@ -1,0 +1,236 @@
+// ---------------------------------------------------------------------------
+// Bootstrap variable mapping
+// ---------------------------------------------------------------------------
+// Loaded before `web/static/src/scss/bootstrap_overridden.scss`, so these plain
+// assignments win over both Odoo's and Bootstrap's `!default` values.
+//
+// This is what makes dark mode work at all on Community: Odoo ships the dark
+// bundle but no dark variable set, so without this every Bootstrap component
+// would keep painting itself white.
+// ---------------------------------------------------------------------------
+
+// Body
+
+$body-bg: $iza-app-background;
+$body-color: $iza-text;
+$body-secondary-color: $iza-text-secondary;
+$body-secondary-bg: $iza-surface-sunken;
+$body-tertiary-color: $iza-text-muted;
+$body-tertiary-bg: $iza-surface-hover;
+$body-emphasis-color: $iza-text;
+
+$border-color: $iza-border;
+$border-color-translucent: $iza-border;
+$text-muted: $iza-text-muted;
+
+$link-color: $iza-primary-text;
+$link-hover-color: $iza-primary-active;
+
+$hr-color: $iza-border;
+$hr-opacity: 1;
+
+$code-color: $iza-danger-text;
+$kbd-bg: $iza-surface-sunken;
+$kbd-color: $iza-text-secondary;
+
+// Focus
+
+$focus-ring-width: $iza-focus-ring-width;
+$focus-ring-color: $iza-focus-ring;
+$focus-ring-opacity: 1;
+
+// Inputs
+
+$input-bg: $iza-surface;
+$input-disabled-bg: $iza-surface-sunken;
+$input-disabled-color: $iza-text-muted;
+$input-color: $iza-text;
+$input-border-color: $iza-border-strong;
+$input-focus-bg: $iza-surface;
+$input-focus-border-color: $iza-focus;
+$input-focus-color: $iza-text;
+$input-focus-box-shadow: 0 0 0 $iza-focus-ring-width $iza-focus-ring;
+$input-placeholder-color: $iza-text-muted;
+$input-group-addon-bg: $iza-surface-sunken;
+$input-group-addon-color: $iza-text-secondary;
+$input-group-addon-border-color: $iza-border-strong;
+
+$form-select-bg: $iza-surface;
+$form-select-color: $iza-text;
+$form-select-border-color: $iza-border-strong;
+$form-select-indicator-color: $iza-text-secondary;
+$form-select-disabled-bg: $iza-surface-sunken;
+$form-select-focus-box-shadow: 0 0 0 $iza-focus-ring-width $iza-focus-ring;
+
+$form-check-input-bg: $iza-surface;
+$form-check-input-border: 1px solid $iza-border-strong;
+$form-check-input-checked-bg-color: $iza-primary;
+$form-check-input-checked-border-color: $iza-primary;
+$form-check-input-focus-border: $iza-focus;
+$form-check-input-focus-box-shadow: 0 0 0 $iza-focus-ring-width $iza-focus-ring;
+
+$form-range-track-bg: $iza-surface-active;
+$form-range-thumb-bg: $iza-primary;
+
+$btn-focus-box-shadow: 0 0 0 $iza-focus-ring-width $iza-focus-ring;
+$btn-active-box-shadow: none;
+$btn-box-shadow: none;
+
+// Surfaces
+
+$card-bg: $iza-surface;
+$card-color: $iza-text;
+$card-border-color: $iza-border;
+$card-cap-bg: $iza-surface;
+$card-cap-color: $iza-text;
+
+$list-group-bg: $iza-surface;
+$list-group-color: $iza-text;
+$list-group-border-color: $iza-border;
+$list-group-hover-bg: $iza-surface-hover;
+$list-group-action-color: $iza-text;
+$list-group-action-hover-color: $iza-text;
+$list-group-disabled-color: $iza-text-muted;
+$list-group-active-bg: $iza-primary-soft;
+$list-group-active-color: $iza-primary-text;
+$list-group-active-border-color: transparent;
+
+$accordion-bg: $iza-surface;
+$accordion-color: $iza-text;
+$accordion-border-color: $iza-border;
+$accordion-button-active-bg: $iza-primary-soft;
+$accordion-button-active-color: $iza-primary-text;
+
+$progress-bg: $iza-surface-active;
+$progress-bar-bg: $iza-primary;
+
+$offcanvas-bg-color: $iza-surface;
+$offcanvas-color: $iza-text;
+$offcanvas-border-color: $iza-border;
+
+// Overlays
+
+$dropdown-bg: $iza-surface-raised;
+$dropdown-color: $iza-text;
+$dropdown-border-color: $iza-border;
+$dropdown-border-radius: o-to-rem(10px);
+$dropdown-inner-border-radius: o-to-rem(6px);
+$dropdown-padding-y: o-to-rem(6px);
+$dropdown-item-padding-y: o-to-rem(6px);
+$dropdown-item-padding-x: o-to-rem(12px);
+$dropdown-divider-bg: $iza-border;
+$dropdown-header-color: $iza-text-muted;
+$dropdown-link-color: $iza-text;
+$dropdown-link-hover-bg: $iza-surface-hover;
+$dropdown-link-hover-color: $iza-text;
+$dropdown-link-active-bg: $iza-primary-soft;
+$dropdown-link-active-color: $iza-primary-text;
+$dropdown-link-disabled-color: $iza-text-muted;
+$dropdown-box-shadow: $iza-shadow-lg;
+
+$modal-content-bg: $iza-surface-raised;
+$modal-content-color: $iza-text;
+$modal-content-border-color: $iza-border;
+$modal-content-border-radius: o-to-rem(12px);
+$modal-content-box-shadow-xs: $iza-shadow-xl;
+$modal-content-box-shadow-sm-up: $iza-shadow-xl;
+$modal-header-border-color: $iza-border;
+$modal-footer-border-color: $iza-border;
+// Odoo re-composes these as rgba($modal-backdrop-bg, $modal-backdrop-opacity),
+// so the colour must stay opaque and the transparency must live in the opacity.
+$modal-backdrop-bg: $iza-overlay-color;
+$modal-backdrop-opacity: $iza-overlay-opacity;
+
+$popover-bg: $iza-surface-raised;
+$popover-body-color: $iza-text;
+$popover-border-color: $iza-border;
+$popover-header-bg: $iza-surface-sunken;
+$popover-header-color: $iza-text;
+$popover-box-shadow: $iza-shadow-lg;
+
+$tooltip-bg: if($iza-is-dark, $iza-neutral-300, $iza-neutral-900);
+$tooltip-color: if($iza-is-dark, $iza-text, #FFFFFF);
+$tooltip-opacity: 1;
+$tooltip-border-radius: o-to-rem(6px);
+$tooltip-padding-y: o-to-rem(5px);
+$tooltip-padding-x: o-to-rem(9px);
+$tooltip-font-size: o-to-rem(12px);
+
+$toast-background-color: $iza-surface-raised;
+$toast-color: $iza-text;
+$toast-border-color: $iza-border;
+$toast-header-background-color: $iza-surface-raised;
+$toast-header-color: $iza-text-secondary;
+$toast-box-shadow: $iza-shadow-lg;
+
+// Navigation
+
+$nav-link-color: $iza-text-secondary;
+$nav-link-hover-color: $iza-text;
+$nav-link-disabled-color: $iza-text-muted;
+$nav-tabs-border-color: $iza-border;
+$nav-tabs-link-hover-border-color: transparent;
+$nav-tabs-link-active-color: $iza-primary-text;
+$nav-tabs-link-active-bg: transparent;
+$nav-tabs-link-active-border-color: transparent;
+
+$pagination-bg: transparent;
+$pagination-color: $iza-text-secondary;
+$pagination-border-color: transparent;
+$pagination-hover-bg: $iza-surface-hover;
+$pagination-hover-color: $iza-text;
+$pagination-hover-border-color: transparent;
+$pagination-active-bg: $iza-primary-soft;
+$pagination-active-color: $iza-primary-text;
+$pagination-active-border-color: transparent;
+$pagination-disabled-bg: transparent;
+$pagination-disabled-color: $iza-text-muted;
+$pagination-disabled-border-color: transparent;
+$pagination-focus-box-shadow: 0 0 0 $iza-focus-ring-width $iza-focus-ring;
+
+$breadcrumb-bg: transparent;
+$breadcrumb-divider-color: $iza-text-muted;
+$breadcrumb-active-color: $iza-text;
+
+// Subtle surfaces
+//
+// Bootstrap derives every `*-bg-subtle` by tinting towards `$white`, which is a
+// hard-coded light value. Left alone, alerts, subtle badges and callouts stay
+// pastel in dark mode - readable, but visibly not part of the same interface.
+// These are the theme's own scheme-aware tints instead.
+
+$primary-bg-subtle: $iza-primary-soft;
+$success-bg-subtle: $iza-success-soft;
+$info-bg-subtle: $iza-info-soft;
+$warning-bg-subtle: $iza-warning-soft;
+$danger-bg-subtle: $iza-danger-soft;
+$secondary-bg-subtle: $iza-surface-sunken;
+$light-bg-subtle: $iza-surface-sunken;
+$dark-bg-subtle: $iza-surface-active;
+
+$primary-border-subtle: iza-soft-border($iza-primary);
+$success-border-subtle: iza-soft-border($iza-success);
+$info-border-subtle: iza-soft-border($iza-info);
+$warning-border-subtle: iza-soft-border($iza-warning);
+$danger-border-subtle: iza-soft-border($iza-danger);
+$secondary-border-subtle: $iza-border;
+$light-border-subtle: $iza-border;
+$dark-border-subtle: $iza-border-strong;
+
+$primary-text-emphasis: $iza-primary-text;
+$success-text-emphasis: $iza-success-text;
+$info-text-emphasis: $iza-info-text;
+$warning-text-emphasis: $iza-warning-text;
+$danger-text-emphasis: $iza-danger-text;
+$secondary-text-emphasis: $iza-text-secondary;
+$light-text-emphasis: $iza-text-secondary;
+$dark-text-emphasis: $iza-text;
+
+// Tables
+
+$table-color: $iza-text;
+$table-border-color: $iza-border;
+$table-group-separator-color: $iza-border;
+$table-hover-bg-factor: if($iza-is-dark, 0.05, 0.03);
+$table-striped-bg-factor: if($iza-is-dark, 0.03, 0.015);
+$table-active-color: $iza-text;
