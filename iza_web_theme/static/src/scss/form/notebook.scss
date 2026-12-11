@@ -1,0 +1,139 @@
+// ---------------------------------------------------------------------------
+// Notebook and pages
+// ---------------------------------------------------------------------------
+// Any number of tabs, any labels. The active tab is marked by an accent rule
+// under it rather than by a raised box: an underline survives a tab strip that
+// scrolls, and it keeps the header a single continuous line across the sheet
+// however many pages a form declares.
+// ---------------------------------------------------------------------------
+
+.o_form_view .o_notebook {
+
+    // -- Tab strip -----------------------------------------------------------
+
+    .o_notebook_headers {
+        border-bottom: 1px solid var(--form-border);
+
+        // A form is free to declare a dozen pages. Rather than wrapping them
+        // onto a second row - which moves the content down and reflows every
+        // time a tab is picked - the strip scrolls sideways and keeps its
+        // height fixed.
+        //
+        // `scrollbar-width: none` hides the bar, not the scrolling: the strip
+        // stays reachable by wheel, trackpad, drag and keyboard.
+        > .nav {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            border-bottom: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+
+        .nav-item {
+            flex: 0 0 auto;
+        }
+
+        // The strip starts at the sheet's content edge, but a tab's label sits
+        // inside the tab's own padding. Pulling the first tab back by that
+        // padding puts its label on the same line as the field labels above
+        // it, instead of a step to their right.
+        .nav-item:first-child .nav-link {
+            margin-left: calc(-1 * var(--form-spacing-md));
+        }
+
+        .nav-link {
+            position: relative;
+            padding: var(--form-spacing-sm) var(--form-spacing-md);
+            border: none;
+            border-radius: 0;
+            color: var(--form-text-secondary);
+            font-size: var(--form-font-dense);
+            font-weight: var(--form-weight-medium);
+            white-space: nowrap;
+
+            @include iza-transition(color, background-color);
+            @include iza-focus-ring(-2px, var(--form-radius-sm));
+
+            &:hover:not(.disabled) {
+                color: var(--form-text);
+                background-color: var(--form-surface-hover);
+            }
+
+            &.active {
+                color: var(--form-primary-text);
+                background-color: transparent;
+
+                // Sits on the header's own border, so the strip reads as one
+                // line with a coloured segment rather than as two rules.
+                &::after {
+                    content: "";
+                    position: absolute;
+                    inset: auto 0 -1px 0;
+                    height: 2px;
+                    border-radius: 2px 2px 0 0;
+                    background-color: var(--form-primary);
+                }
+            }
+
+            &.disabled,
+            &[disabled] {
+                color: var(--form-text-muted);
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+        }
+    }
+
+    // -- Page ----------------------------------------------------------------
+
+    .o_notebook_content {
+        padding-top: var(--form-spacing-lg);
+        min-width: 0;
+    }
+}
+
+// A notebook laid out vertically (`<notebook orientation="vertical">`) turns the
+// strip into a rail, so the active marker moves to the inline edge with it.
+.o_form_view .o_notebook.vertical {
+    .o_notebook_headers {
+        border-bottom: none;
+        border-right: 1px solid var(--form-border);
+
+        > .nav {
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .nav-link {
+            border-radius: var(--form-radius-sm) 0 0 var(--form-radius-sm);
+
+            &.active::after {
+                inset: 0 -1px 0 auto;
+                width: 2px;
+                height: auto;
+                border-radius: 2px 0 0 2px;
+            }
+        }
+    }
+
+    .o_notebook_content {
+        padding-top: 0;
+        padding-left: var(--form-spacing-lg);
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    .o_form_view .o_notebook {
+        .o_notebook_headers .nav-link {
+            padding-inline: var(--form-spacing-sm);
+        }
+
+        .o_notebook_content {
+            padding-top: var(--form-spacing-md);
+        }
+    }
+}

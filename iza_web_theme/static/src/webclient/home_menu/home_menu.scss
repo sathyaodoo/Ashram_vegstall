@@ -1,0 +1,41 @@
+// ---------------------------------------------------------------------------
+// Home menu
+// ---------------------------------------------------------------------------
+// The launcher mounted as a page instead of an overlay. The launcher itself
+// carries all of its own styling, so this only has to give it the full height
+// of the action area - without it the panel collapses to its content and the
+// background stops halfway down the screen.
+// ---------------------------------------------------------------------------
+
+.iza_home_menu {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background-color: var(--iza-launcher-bg);
+}
+
+// While the home menu is open the rail collapses, so the launcher gets the
+// whole width below the navbar - the same framing as the navbar overlay.
+//
+// Qualified with `body` so it outranks the `iza_sidebar_type_*` class that sets
+// the width, without depending on which stylesheet happens to come last.
+body.iza_home_menu_open {
+    --iza-sidebar-width: 0;
+
+    // ...and the rail is taken off the page entirely, not just collapsed.
+    //
+    // On the grid the rail is a second copy of the navigation already filling
+    // the screen, so revealing it adds nothing and covers the first column of
+    // tiles. Removing the element is what makes that reliable: collapsing the
+    // width alone leaves the hover rail fixed-positioned and still able to slide
+    // out - on hover, on focus, or on the first paint after logging in, before
+    // this class has been applied.
+    //
+    // The rail comes straight back on the way into an application, which is
+    // where it is actually useful.
+    .iza_apps_sidebar_panel {
+        display: none;
+    }
+}

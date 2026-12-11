@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <t t-name="iza_web_theme.CommandMenu">
+        <div class="iza_command_menu">
+            <button
+                type="button"
+                class="iza_command_trigger"
+                t-att-title="label"
+                t-att-aria-label="label"
+                t-on-click="onClick"
+            >
+                <i class="oi oi-search" role="presentation"/>
+                <span class="iza_command_trigger_label d-none d-xl-inline">Search</span>
+                <span class="iza_command_trigger_hint d-none d-xl-inline">
+                    <kbd t-out="modifier"/><kbd>K</kbd>
+                </span>
+            </button>
+        </div>
+    </t>
+
+</templates>

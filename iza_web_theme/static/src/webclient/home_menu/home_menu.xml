@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <t t-name="iza_web_theme.HomeMenu">
+        <div class="iza_home_menu o_action">
+            <AppsLauncher/>
+        </div>
+    </t>
+
+</templates>

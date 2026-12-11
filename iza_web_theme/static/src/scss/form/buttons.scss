@@ -1,0 +1,80 @@
+// ---------------------------------------------------------------------------
+// Buttons in a form
+// ---------------------------------------------------------------------------
+// The button *language* - fill, border, radius, hover, active, disabled - is
+// set once in `layout.scss` and applies everywhere in the backend, so nothing
+// is restated here. What this file does is give the button roles a form
+// declares their size and their place in the hierarchy, without changing what
+// any of them do.
+//
+// Odoo's own classes already carry the intent: `btn-primary` for the action a
+// form is built around, `btn-secondary` for the alternatives, `btn-danger` and
+// `btn-link` for the rest. A form written by any module gets the same result
+// because it uses the same classes.
+// ---------------------------------------------------------------------------
+
+.o_form_view {
+
+    // -- Sizing --------------------------------------------------------------
+    //
+    // One height for every button in the form chrome, driven by the density
+    // token so compact mode shrinks them all together.
+
+    .o_form_statusbar .btn,
+    .o_x2m_control_panel .btn,
+    .o_form_buttons_edit .btn,
+    .o_form_buttons_view .btn {
+        min-height: var(--form-control-height);
+        font-size: var(--form-font-dense);
+        font-weight: var(--form-weight-medium);
+    }
+
+    // -- Header buttons ------------------------------------------------------
+    //
+    // A form can declare one workflow button or a dozen. The first primary
+    // button is the one the document is for; the rest are alternatives, and
+    // Odoo already spells that difference with `btn-primary`/`btn-secondary`.
+    // The only thing missing is that they line up.
+
+    .o_statusbar_buttons .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--form-spacing-xs);
+        white-space: nowrap;
+    }
+
+    // -- Text actions --------------------------------------------------------
+    //
+    // Links that act like buttons: "Add a line", "Configure", the inline
+    // actions inside widgets. They keep a hit area and a hover surface so they
+    // are aimable, without pretending to be filled controls.
+
+    .btn-link {
+        border-radius: var(--form-radius-sm);
+        color: var(--form-primary-text);
+        text-decoration: none;
+        font-weight: var(--form-weight-medium);
+
+        @include iza-transition(background-color, color);
+
+        &:hover {
+            background-color: var(--form-primary-soft);
+            color: var(--form-primary-text);
+        }
+
+        &:disabled {
+            color: var(--form-text-muted);
+            background-color: transparent;
+        }
+    }
+
+    // -- Destructive ---------------------------------------------------------
+    //
+    // Loud enough to make someone pause, quiet enough not to dominate a header
+    // it happens to sit in.
+
+    .btn-danger,
+    .btn-outline-danger {
+        font-weight: var(--form-weight-semibold);
+    }
+}

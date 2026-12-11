@@ -1,0 +1,40 @@
+// ---------------------------------------------------------------------------
+// Command palette trigger
+// ---------------------------------------------------------------------------
+
+.iza_command_menu {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--iza-space-1);
+}
+
+.iza_command_trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-2);
+    height: 30px;
+    padding-inline: var(--iza-space-2);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-surface-sunken);
+    color: var(--iza-text-secondary);
+    font-size: var(--iza-font-dense);
+
+    @include iza-transition(background-color, border-color, color);
+    @include iza-focus-ring(1px, var(--iza-radius-md));
+
+    &:hover {
+        border-color: var(--iza-border-strong);
+        background-color: var(--iza-surface-hover);
+        color: var(--iza-text);
+    }
+}
+
+.iza_command_trigger_label {
+    min-width: 96px;
+    text-align: left;
+}
+
+.iza_command_trigger_hint kbd {
+    margin-left: 2px;
+}

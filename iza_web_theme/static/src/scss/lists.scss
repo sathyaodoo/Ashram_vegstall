@@ -1,0 +1,241 @@
+// ---------------------------------------------------------------------------
+// List view
+// ---------------------------------------------------------------------------
+// ERP lists are read in bulk, so the priorities here are a quiet header, an
+// unmistakable row boundary, and hover/selection states strong enough to
+// follow across a wide table without shouting.
+//
+// Row height, cell padding and font size all come from the density tokens, so
+// the comfortable/compact preference is a single variable swap rather than a
+// second set of rules.
+// ---------------------------------------------------------------------------
+
+.o_list_renderer {
+    background-color: var(--iza-surface);
+
+    .o_list_table {
+        color: var(--iza-text);
+        font-size: var(--iza-font-dense);
+
+        // Header
+
+        > thead {
+            background-color: var(--iza-surface-sunken);
+
+            > tr > th {
+                position: relative;
+                padding: var(--iza-cell-padding-y) var(--iza-cell-padding-x);
+                border-bottom: 1px solid var(--iza-border);
+                color: var(--iza-text-secondary);
+                font-size: var(--iza-font-caption);
+                font-weight: var(--iza-weight-semibold);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                white-space: nowrap;
+
+                @include iza-focus-ring(-2px);
+
+                &.o_column_sortable:hover {
+                    color: var(--iza-text);
+                    background-color: var(--iza-surface-active);
+                }
+
+                // Sorted column
+                //
+                // Odoo marks it with Bootstrap's `.table-active`, and that grey
+                // is close enough to the hover grey above that clicking a header
+                // looks like the pointer got stuck on it rather than like the
+                // list got sorted - the fill stays after the cursor leaves.
+                //
+                // So the fill is dropped and the sort is said properly instead:
+                // a full-strength label and an accent rule under the column,
+                // neither of which a hover can produce. The caret Odoo already
+                // pins open on the sorted column says which way.
+                &.table-active {
+                    // Odoo paints this one twice: Bootstrap tints the cell
+                    // through `--table-bg-state`, and a core rule then sets its
+                    // own `background` shorthand on top. Both have to be
+                    // answered, or the grey survives one of them.
+                    --table-bg-state: transparent;
+                    --table-active-bg: transparent;
+                    --table-accent-bg: transparent;
+
+                    background-color: transparent;
+                    color: var(--iza-text);
+                    box-shadow: inset 0 -2px 0 var(--iza-primary);
+                }
+            }
+
+            .o_list_sortable_icon {
+                color: var(--iza-primary);
+            }
+        }
+
+        // Rows
+
+        > tbody > tr {
+            @include iza-transition(background-color);
+
+            > td {
+                height: var(--iza-row-height);
+                padding: var(--iza-cell-padding-y) var(--iza-cell-padding-x);
+                border-top: 1px solid var(--iza-border);
+                vertical-align: middle;
+            }
+
+            &.o_data_row:hover > td {
+                background-color: var(--iza-surface-hover);
+            }
+
+            // Selection wins over hover: it is the state the user is acting on.
+            &.o_data_row_selected > td,
+            &.o_data_row.table-info > td {
+                background-color: var(--iza-surface-selected);
+                box-shadow: none;
+            }
+
+            &.o_selected_row > td {
+                background-color: var(--iza-surface);
+            }
+
+            // Odoo pads a short list with empty rows so the table keeps its
+            // height. Bootstrap stripes them like any other row, which leaves a
+            // grey block floating under the last record with nothing in it -
+            // the stripe is there to help the eye track a row of data, and
+            // these hold none. Only rows that carry a record are painted.
+            &:not(.o_data_row):not(.o_group_header) > td {
+                --table-bg-type: transparent;
+                --table-accent-bg: transparent;
+                --table-striped-bg: transparent;
+            }
+        }
+
+        // Grouped rows
+
+        > tbody > tr.o_group_header {
+            background-color: var(--iza-surface-sunken);
+
+            > td, > th {
+                border-top: 1px solid var(--iza-border);
+                color: var(--iza-text);
+                font-weight: var(--iza-weight-semibold);
+            }
+
+            &:hover > td,
+            &:hover > th {
+                background-color: var(--iza-surface-active);
+            }
+
+            .o_group_name {
+                font-size: var(--iza-font-dense);
+            }
+
+            .o_group_caret {
+                color: var(--iza-text-secondary);
+            }
+        }
+
+        // Footer / aggregates
+
+        > tfoot {
+            background-color: var(--iza-surface-sunken);
+            color: var(--iza-text);
+
+            > tr > td {
+                border-top: 1px solid var(--iza-border-strong);
+                font-weight: var(--iza-weight-semibold);
+            }
+        }
+
+        // Numbers stay tabular so columns of figures line up.
+
+        .o_list_number,
+        .o_list_number_th {
+            font-variant-numeric: tabular-nums;
+        }
+
+        // Selectors
+
+        .o_list_record_selector .form-check-input {
+            border-color: var(--iza-border-strong);
+
+            &:checked {
+                background-color: var(--iza-primary);
+                border-color: var(--iza-primary);
+            }
+        }
+
+        // Inline edition: the edited row is a focused surface, not a highlight.
+
+        > tbody > tr.o_selected_row > td.o_data_cell {
+            background-color: var(--iza-surface);
+
+            .o_field_widget .o_input {
+                border-radius: var(--iza-radius-xs);
+            }
+        }
+    }
+}
+
+// Optional-columns and row action controls
+
+.o_optional_columns_dropdown_toggle {
+    color: var(--iza-text-secondary);
+}
+
+.o_list_record_remove .fa,
+.o_list_record_open_form_view {
+    color: var(--iza-text-muted);
+
+    &:hover {
+        color: var(--iza-text);
+    }
+}
+
+// Selection banner shown above a grouped/limited selection
+
+.o_selection_box {
+    padding: var(--iza-space-1) var(--iza-space-3);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-primary-soft);
+    color: var(--iza-primary-text);
+    font-size: var(--iza-font-dense);
+}
+
+// Empty / sample states
+
+.o_view_nocontent {
+    color: var(--iza-text-secondary);
+
+    .o_view_nocontent_smiling_face,
+    .o_view_nocontent_empty_folder {
+        opacity: 0.75;
+    }
+
+    .o_nocontent_help {
+        max-width: 620px;
+        font-size: var(--iza-font-base);
+
+        p:first-child {
+            color: var(--iza-text);
+            font-size: var(--iza-font-heading);
+            font-weight: var(--iza-weight-semibold);
+        }
+    }
+}
+
+// Responsive
+//
+// A horizontal scroll inside the table beats squeezing columns into
+// unreadable widths on tablets.
+
+@include media-breakpoint-down(md) {
+    .o_list_renderer {
+        overflow-x: auto;
+
+        .o_list_table > tbody > tr > td {
+            white-space: nowrap;
+        }
+    }
+}

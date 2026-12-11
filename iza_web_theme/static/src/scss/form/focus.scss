@@ -1,0 +1,74 @@
+// ---------------------------------------------------------------------------
+// Form view tools: the expand control
+// ---------------------------------------------------------------------------
+// One control in the form's control panel, switching the form between two
+// layouts:
+//
+//   minimised   record beside its chatter, 70 / 30
+//   expanded    record across the full width, chatter underneath
+//
+// The state is a body class written by `views/form/form_tools.js`, so
+// everything on this side is static CSS: no measuring, no observers, and
+// nothing that runs per render. Where the chatter goes in each layout is in
+// `chatter.scss`, next to the rules that give it its proportions.
+// ---------------------------------------------------------------------------
+
+// -- The control -------------------------------------------------------------
+
+.iza_form_tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--form-control-height);
+    height: var(--form-control-height);
+    padding: 0 var(--form-spacing-xs);
+    border: 1px solid transparent;
+    border-radius: var(--form-radius-sm);
+    background-color: transparent;
+    color: var(--form-text-secondary);
+
+    @include iza-transition(color, background-color, border-color);
+    @include iza-focus-ring(1px, var(--form-radius-sm));
+
+    &:hover {
+        color: var(--form-text);
+        background-color: var(--form-surface-hover);
+    }
+
+    // Pressed, not merely hovered: this is a toggle, and its state has to be
+    // readable without moving the pointer onto it.
+    &.active {
+        color: var(--form-primary-text);
+        background-color: var(--form-primary-soft);
+        border-color: var(--form-primary-soft);
+    }
+}
+
+// -- Expanded ----------------------------------------------------------------
+
+body.iza_form_focus {
+    .o_form_view {
+        // The sheet stops being a document on a desk and becomes the workspace.
+        --form-sheet-max-width: 100%;
+
+        // The top is kept. It is the only thing between the control panel's
+        // smart buttons and the form's own workflow buttons, and without it
+        // the two rows of buttons ran together into one toolbar.
+        .o_form_sheet_bg {
+            padding-top: var(--form-spacing-lg);
+            padding-bottom: 0;
+        }
+
+        // The header and the sheet keep their cards. Full width is about how
+        // much of the screen the record uses, not about flattening it into the
+        // page: the margin Odoo leaves either side is enough for both cards to
+        // still float.
+    }
+
+    // Surrounding chrome tightens rather than disappearing, so nothing the user
+    // still needs moves or vanishes under them. The control panel stays in
+    // particular: hiding the bar that holds the way back would be a trap.
+    .o_form_view .o_form_statusbar {
+        min-height: calc(var(--form-control-height) + var(--form-spacing-sm));
+    }
+}

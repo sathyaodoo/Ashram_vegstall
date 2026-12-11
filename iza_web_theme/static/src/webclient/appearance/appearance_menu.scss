@@ -1,0 +1,41 @@
+// ---------------------------------------------------------------------------
+// Appearance systray menu
+// ---------------------------------------------------------------------------
+
+.iza_appearance_toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 100%;
+    padding: 0 var(--iza-space-2);
+    border: 0;
+    background: transparent;
+    color: var(--iza-navbar-text);
+
+    @include iza-transition(color, background-color);
+    @include iza-focus-ring(-3px, var(--iza-radius-md));
+
+    &:hover {
+        background-color: var(--iza-navbar-hover-bg);
+        color: var(--iza-navbar-text-strong);
+    }
+
+    .fa {
+        font-size: var(--iza-font-emphasis);
+    }
+}
+
+.iza_appearance_dropdown {
+    min-width: 220px;
+
+    .iza_appearance_option {
+        display: flex;
+        align-items: center;
+        gap: var(--iza-space-1);
+    }
+
+    .iza_appearance_check {
+        color: var(--iza-primary);
+    }
+}

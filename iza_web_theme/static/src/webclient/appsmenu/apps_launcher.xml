@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <t t-name="iza_web_theme.AppsLauncher">
+        <div
+            class="iza_apps_launcher"
+            t-ref="root"
+            t-on-keydown="onResultsKeydown"
+            t-attf-style="--iza-launcher-image: url('{{ backgroundUrl }}');"
+        >
+
+            <div class="iza_apps_launcher_header">
+                <div class="iza_apps_search">
+                    <i class="oi oi-search iza_apps_search_icon" role="presentation"/>
+                    <input
+                        type="text"
+                        class="iza_apps_search_input"
+                        t-ref="search"
+                        t-att-value="state.search"
+                        t-on-input="onSearchInput"
+                        t-on-keydown="onSearchKeydown"
+                        placeholder="Search applications and menus"
+                        aria-label="Search applications and menus"
+                        autocomplete="off"
+                        data-allow-hotkeys="true"
+                    />
+                </div>
+                <p class="iza_apps_search_hint">
+                    <kbd>Ctrl</kbd><kbd>K</kbd> to search records and actions
+                </p>
+
+                <nav
+                    t-if="categories.length"
+                    class="iza_apps_categories"
+                    aria-label="Application categories"
+                >
+                    <t t-foreach="categories" t-as="category" t-key="category.id">
+                        <button
+                            type="button"
+                            class="iza_apps_category"
+                            t-att-class="{ active: activeFilter === category.id }"
+                            t-att-aria-pressed="activeFilter === category.id ? 'true' : 'false'"
+                            t-on-click="() => this.onSelectCategory(category.id)"
+                            t-out="category.label"
+                        />
+                    </t>
+                </nav>
+            </div>
+
+            <div class="iza_apps_launcher_body">
+
+                <section t-if="recentApps.length" class="iza_apps_section">
+                    <h2 class="iza_apps_section_title">Recent</h2>
+                    <div class="iza_apps_recent">
+                        <t t-foreach="recentApps" t-as="app" t-key="'recent_' + app.id">
+                            <a
+                                class="iza_apps_recent_item"
+                                t-att-href="app.href"
+                                t-att-data-menu-xmlid="app.xmlid"
+                                t-on-click.prevent="() => this.onAppSelected(app)"
+                            >
+                                <img
+                                    class="iza_app_icon"
+                                    t-att-src="app.webIconData || '/base/static/description/icon.png'"
+                                    alt=""
+                                />
+                                <span class="iza_apps_recent_label" t-out="app.label"/>
+                            </a>
+                        </t>
+                    </div>
+                </section>
+
+                <section t-if="apps.length" class="iza_apps_section">
+                    <h2 class="iza_apps_section_title">
+                        <t t-if="state.filter === '__favorites__'">Favorites</t>
+                        <t t-elif="state.filter !== '__all__'" t-out="state.filter"/>
+                        <t t-elif="state.search">Applications</t>
+                        <t t-else="">All applications</t>
+                    </h2>
+
+                    <div class="iza_apps_grid" role="list">
+                        <t t-foreach="apps" t-as="app" t-key="app.id">
+                            <div class="iza_app_tile_wrapper" role="listitem">
+                                <a
+                                    class="iza_app_tile"
+                                    data-iza-nav="1"
+                                    t-att-href="app.href"
+                                    t-att-data-menu-xmlid="app.xmlid"
+                                    t-att-data-section="app.id"
+                                    t-on-click.prevent="() => this.onAppSelected(app)"
+                                >
+                                    <span class="iza_app_icon_box">
+                                        <img
+                                            class="iza_app_icon"
+                                            t-att-src="app.webIconData || '/base/static/description/icon.png'"
+                                            alt=""
+                                        />
+                                    </span>
+                                    <span class="iza_app_labels">
+                                        <span class="iza_app_name" t-out="app.label"/>
+                                        <span
+                                            t-if="categoryCaption(app)"
+                                            class="iza_app_category"
+                                            t-out="categoryCaption(app)"
+                                        />
+                                    </span>
+                                </a>
+                                <button
+                                    type="button"
+                                    class="iza_app_favorite"
+                                    t-att-class="{ active: isFavorite(app) }"
+                                    t-att-title="favoriteLabel(app)"
+                                    t-att-aria-label="favoriteLabel(app)"
+                                    t-att-aria-pressed="isFavorite(app) ? 'true' : 'false'"
+                                    t-on-click="(ev) => this.onToggleFavorite(ev, app)"
+                                >
+                                    <i
+                                        class="fa"
+                                        t-att-class="isFavorite(app) ? 'fa-star' : 'fa-star-o'"
+                                        role="presentation"
+                                    />
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </section>
+
+                <section t-if="menuResults.length" class="iza_apps_section">
+                    <h2 class="iza_apps_section_title">Menus</h2>
+                    <div class="iza_menu_results" role="list">
+                        <t t-foreach="menuResults" t-as="item" t-key="item.id">
+                            <a
+                                class="iza_menu_result"
+                                data-iza-nav="1"
+                                role="listitem"
+                                t-att-href="item.href"
+                                t-att-data-menu-xmlid="item.xmlid"
+                                t-on-click.prevent="() => this.onMenuSelected(item)"
+                            >
+                                <img
+                                    t-if="item.app"
+                                    class="iza_menu_result_icon"
+                                    t-att-src="item.app.webIconData || '/base/static/description/icon.png'"
+                                    alt=""
+                                />
+                                <span class="iza_menu_result_labels">
+                                    <span class="iza_menu_result_name" t-out="item.label"/>
+                                    <span t-if="item.path" class="iza_menu_result_path" t-out="item.path"/>
+                                </span>
+                                <i class="oi oi-chevron-right iza_menu_result_go" role="presentation"/>
+                            </a>
+                        </t>
+                    </div>
+                </section>
+
+                <div t-if="!hasResults" class="iza_apps_empty">
+                    <i class="fa fa-search iza_apps_empty_icon" role="presentation"/>
+                    <p class="iza_apps_empty_title">Nothing matches your search</p>
+                    <button
+                        t-if="state.search.trim()"
+                        type="button"
+                        class="btn btn-secondary"
+                        t-on-click="onSearchEverywhere"
+                    >
+                        Search records and actions instead
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

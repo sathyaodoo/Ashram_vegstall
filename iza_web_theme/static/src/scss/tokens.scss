@@ -1,0 +1,37 @@
+// ---------------------------------------------------------------------------
+// Shell tokens
+// ---------------------------------------------------------------------------
+// Surfaces of the application shell - navbar, navigation rail and launcher.
+// The foundation tokens (shape, rhythm, typography, motion) come from
+// iza_web_colors; only what the shell adds on top lives here.
+// ---------------------------------------------------------------------------
+
+// Shell metrics
+//
+// The rail widths live in iza_web_appsbar, which owns the rail.
+
+$iza-navbar-height: 46px;
+
+// Shell surfaces - light
+//
+// Dark mode overrides these in tokens.dark.scss.
+
+$iza-navbar-bg: $iza-surface;
+$iza-navbar-border: $iza-border;
+$iza-navbar-text: $iza-text-secondary;
+$iza-navbar-text-strong: $iza-text;
+$iza-navbar-hover-bg: $iza-surface-hover;
+
+$iza-rail-bg: $iza-appbar-background;
+$iza-rail-border: $iza-border;
+$iza-rail-text: $iza-appbar-color;
+$iza-rail-text-strong: $iza-text;
+$iza-rail-accent: $iza-appbar-active;
+$iza-rail-hover-bg: $iza-surface-hover;
+$iza-rail-active-bg: iza-soft($iza-appbar-active);
+$iza-rail-active-text: iza-text-tone($iza-appbar-active);
+
+$iza-launcher-bg: $iza-app-background;
+$iza-launcher-scrim: rgba(#FFFFFF, 0.93);
+$iza-launcher-text: $iza-appsmenu-color;
+$iza-launcher-tile-bg: $iza-surface;

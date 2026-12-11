@@ -1,0 +1,283 @@
+// ---------------------------------------------------------------------------
+// Interaction feedback
+// ---------------------------------------------------------------------------
+// Three layers, in the order the eye notices them:
+//
+//   1. hover   - what is actionable, and what is under the pointer right now
+//   2. press   - the click landed, before the result arrives
+//   3. entrance - the result is new content, not a redraw of the old
+//
+// Everything is short and small on purpose. At ERP click rates a long or large
+// animation becomes a tax on every interaction; the goal is to make each click
+// legible, not decorative.
+// ---------------------------------------------------------------------------
+
+$iza-press-scale: 0.985;
+$iza-press-scale-subtle: 0.995;
+
+// ---------------------------------------------------------------------------
+// Entrance
+// ---------------------------------------------------------------------------
+// A fade with a few pixels of travel. Opacity alone turned out to be almost
+// invisible at these durations - the small movement is what makes the change
+// register without slowing anything down.
+
+@keyframes iza-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes iza-enter-overlay {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes iza-enter-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+// Actions: menu clicks, opening a record from a list, breadcrumbs, view
+// switching. Odoo replaces the controller element on every one of these, so the
+// animation restarts on its own.
+
+.o_action_manager > .o_view_controller,
+.o_action_manager > .o_action > .o_view_controller {
+    animation: iza-enter var(--iza-duration-slow) var(--iza-ease);
+}
+
+// Wizards and dialogs.
+
+.o_dialog .modal-content {
+    animation: iza-enter-overlay var(--iza-duration-slow) var(--iza-ease);
+}
+
+.o_dialog .modal {
+    animation: iza-enter-fade var(--iza-duration-base) var(--iza-ease);
+}
+
+// Menus, autocompletes and the command palette.
+
+.dropdown-menu.show,
+.o-dropdown--menu,
+.o_command_palette,
+.iza_apps_launcher {
+    animation: iza-enter-overlay var(--iza-duration-base) var(--iza-ease);
+    transform-origin: top center;
+}
+
+// Notebook tabs
+//
+// The pane element is reused across pages, and Odoo drops and restores the
+// Bootstrap `show` class inside a single frame, so a transition on that class
+// is never painted. `iza_pane_enter` is applied by the Notebook patch in
+// views/notebook/notebook.js, which restarts this animation on every switch.
+
+.o_notebook_content > .tab-pane.iza_pane_enter {
+    animation: iza-enter var(--iza-duration-base) var(--iza-ease);
+}
+
+// Settings pages switch the visible block rather than the controller.
+
+.o_form_view .settings .app_settings_block {
+    animation: iza-enter var(--iza-duration-base) var(--iza-ease);
+}
+
+// ---------------------------------------------------------------------------
+// Press
+// ---------------------------------------------------------------------------
+
+.o_web_client {
+    .btn,
+    .dropdown-item,
+    .o-dropdown-item,
+    .o_command,
+    .iza_apps_category,
+    .iza_apps_recent_item,
+    .iza_app_tile,
+    .iza_appearance_toggle,
+    .iza_command_trigger,
+    .o_switch_view,
+    .o_notebook_headers .nav-link,
+    .oe_stat_button,
+    .o_arrow_button {
+        transition-property: background-color, border-color, color, box-shadow, transform;
+        transition-duration: var(--iza-duration-base);
+        transition-timing-function: var(--iza-ease);
+
+        // The press must land immediately; only the release eases back.
+        &:active {
+            transition-duration: var(--iza-duration-fast);
+        }
+    }
+
+    .btn:not(:disabled):not(.disabled):active,
+    .iza_apps_category:active,
+    .iza_appearance_toggle:active,
+    .iza_command_trigger:active,
+    .o_switch_view:active {
+        transform: scale(#{$iza-press-scale});
+    }
+
+    // Larger surfaces move less: the same ratio on a wide card reads as a jump.
+    .iza_app_tile:active,
+    .iza_apps_recent_item:active,
+    .oe_stat_button:active,
+    .o_kanban_record:not(.o_kanban_ghost):not(.o_dragged):active {
+        transform: scale(#{$iza-press-scale-subtle});
+    }
+
+    // Rows and menu entries answer with a tint instead of movement - a list
+    // that flinches while being scanned is worse than one that does not.
+    .dropdown-item:active,
+    .o-dropdown-item:active,
+    .o_command:active,
+    .o_data_row:active > .o_data_cell,
+    .o_group_header:active > td,
+    .o_notebook_headers .nav-link:active {
+        background-color: var(--iza-surface-active);
+    }
+}
+
+.iza_apps_sidebar_link,
+.iza_apps_sidebar_toggle {
+    transition-property: background-color, color, transform;
+    transition-duration: var(--iza-duration-base);
+    transition-timing-function: var(--iza-ease);
+
+    &:active {
+        transition-duration: var(--iza-duration-fast);
+        background-color: var(--iza-surface-active);
+        transform: scale(#{$iza-press-scale});
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Hover on selectable things
+// ---------------------------------------------------------------------------
+// Anything a click acts on says so before the click.
+
+.o_web_client {
+
+    // List selection controls. The whole selector cell is the target, not just
+    // the 14px checkbox inside it.
+    .o_list_record_selector {
+        @include iza-transition(background-color);
+
+        &:hover {
+            background-color: var(--iza-surface-active);
+        }
+
+        .form-check-input {
+            @include iza-transition(border-color, background-color, box-shadow);
+
+            &:hover {
+                border-color: var(--iza-primary);
+            }
+        }
+    }
+
+    // A selected row still has to answer the pointer, so hover sits one step
+    // above the selected tint rather than being swallowed by it.
+    .o_list_table > tbody > tr.o_data_row_selected:hover > td,
+    .o_list_table > tbody > tr.o_data_row.table-info:hover > td {
+        background-color: var(--iza-primary-soft-hover);
+    }
+
+    // Sortable headers
+    .o_list_table > thead > tr > th.o_column_sortable {
+        @include iza-transition(background-color, color);
+    }
+
+    // Autocomplete and record-selector results
+    .o-autocomplete--dropdown-item,
+    .o_select_menu_item,
+    .ui-menu-item {
+        @include iza-transition(background-color, color);
+
+        &:hover,
+        &.ui-state-active,
+        &.focus {
+            background-color: var(--iza-surface-hover);
+            color: var(--iza-text);
+        }
+    }
+
+    // Statusbar states that can actually be clicked
+    .o_statusbar_status .o_arrow_button:not(:disabled):hover {
+        color: var(--iza-text);
+    }
+
+    // Tags
+    .o_field_many2many_tags .o_tag,
+    .o_field_tags .o_tag {
+        @include iza-transition(background-color, box-shadow);
+
+        &:hover {
+            box-shadow: var(--iza-shadow-xs);
+        }
+    }
+
+    // Search facets, pager and breadcrumb trail
+    .o_searchview_facet {
+        @include iza-transition(background-color);
+
+        &:hover {
+            background-color: var(--iza-surface-active);
+        }
+    }
+
+    .o_pager button,
+    .o_pager .o_pager_counter {
+        @include iza-transition(background-color, color);
+    }
+
+    .breadcrumb-item > a {
+        @include iza-transition(color);
+    }
+
+    // Settings sidebar
+    .settings_tab .tab {
+        @include iza-transition(background-color, color);
+
+        &:hover {
+            background-color: var(--iza-surface-hover);
+        }
+    }
+
+    // Kanban column headers
+    .o_kanban_header .o_column_title {
+        @include iza-transition(color);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Reduced motion
+// ---------------------------------------------------------------------------
+// The global block in iza_web_colors/root.scss zeroes every duration, which
+// covers the transitions and the entrances. Press transforms and the tab
+// pane offset are state rather than animation, so they are removed here.
+
+@media (prefers-reduced-motion: reduce) {
+    .o_web_client *:active:not(.o_dragged),
+    .iza_apps_sidebar_link:active,
+    .iza_apps_sidebar_toggle:active {
+        transform: none !important;
+    }
+
+    .o_notebook_content > .tab-pane.fade:not(.show) {
+        transform: none;
+    }
+}

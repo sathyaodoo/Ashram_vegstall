@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="layout" inherit_id="web.layout">
+        <xpath expr="//link[@rel='shortcut icon']" position="before">
+            <t
+                t-set="x_icon"
+                t-value="x_icon or '/web/image/res.company/%s/favicon' % request.env.company.id"
+            />
+        </xpath>
+    </template>
+
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap">
+        <!--
+            Density is only a set of CSS custom properties, so it can be applied
+            with a body class instead of a second stylesheet bundle.
+        -->
+        <xpath expr="//t[@t-set='body_classname']" position="after">
+            <t
+                t-set="body_density_classname"
+                t-value="'iza_density_' + (request.env.user.theme_density or 'comfortable')"
+            />
+            <t t-set="body_classname" t-value="'%s %s' % (body_classname, body_density_classname)"/>
+        </xpath>
+    </template>
+
+</odoo>

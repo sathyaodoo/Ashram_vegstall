@@ -1,0 +1,79 @@
+// ---------------------------------------------------------------------------
+// Utilities
+// ---------------------------------------------------------------------------
+// A small set of helpers used by the theme's own components, plus the handful
+// of Odoo surfaces that have no better home.
+// ---------------------------------------------------------------------------
+
+// Visually hidden, still announced by screen readers and still focusable.
+.iza_sr_only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// Skip link: the first tab stop of the shell, revealed only on focus.
+.iza_skip_link {
+    position: fixed;
+    top: var(--iza-space-2);
+    left: var(--iza-space-2);
+    z-index: 2000;
+    padding: var(--iza-space-2) var(--iza-space-4);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-surface-raised);
+    color: var(--iza-text);
+    font-size: var(--iza-font-dense);
+    font-weight: var(--iza-weight-medium);
+    box-shadow: var(--iza-shadow-lg);
+    transform: translateY(-200%);
+
+    &:focus {
+        transform: translateY(0);
+    }
+}
+
+.iza_text_secondary { color: var(--iza-text-secondary); }
+.iza_text_muted { color: var(--iza-text-muted); }
+.iza_surface { background-color: var(--iza-surface); }
+.iza_surface_sunken { background-color: var(--iza-surface-sunken); }
+.iza_border { border: 1px solid var(--iza-border); }
+
+// Notifications / toasts
+
+.o_notification_manager .o_notification {
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-lg);
+    background-color: var(--iza-surface-raised);
+    color: var(--iza-text);
+    box-shadow: var(--iza-shadow-lg);
+
+    .o_notification_title {
+        font-size: var(--iza-font-base);
+        font-weight: var(--iza-weight-semibold);
+    }
+
+    .o_notification_content {
+        color: var(--iza-text-secondary);
+        font-size: var(--iza-font-dense);
+    }
+}
+
+// Systray dropdown surfaces used by mail, activities and the user menu
+
+.o_menu_systray {
+    .dropdown-menu {
+        min-width: 300px;
+    }
+
+    .o-mail-MessagingMenu,
+    .o-mail-ActivityMenu {
+        background-color: var(--iza-surface-raised);
+    }
+}

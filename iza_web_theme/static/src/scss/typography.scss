@@ -1,0 +1,83 @@
+// ---------------------------------------------------------------------------
+// Typography
+// ---------------------------------------------------------------------------
+// One scale, applied where Odoo leaves sizing to Bootstrap defaults. ERP
+// screens live or die on density, so nothing here grows the base UI size - the
+// scale earns hierarchy from weight and color instead.
+// ---------------------------------------------------------------------------
+
+.o_web_client {
+    font-size: var(--iza-font-base);
+    color: var(--iza-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+// Page and section headings
+
+.o_web_client {
+    h1, .h1 { font-size: var(--iza-font-display); }
+    h2, .h2 { font-size: var(--iza-font-heading); }
+    h3, .h3 { font-size: var(--iza-font-emphasis); }
+    h4, .h4,
+    h5, .h5,
+    h6, .h6 { font-size: var(--iza-font-base); }
+
+    h1, h2, h3, h4, h5, h6,
+    .h1, .h2, .h3, .h4, .h5, .h6 {
+        font-weight: var(--iza-weight-semibold);
+        letter-spacing: -0.01em;
+        color: var(--iza-text);
+    }
+}
+
+// Metadata and captions
+//
+// `small` and `.text-muted` carry most of the secondary information in Odoo,
+// so they are pinned to the caption step rather than a percentage of whatever
+// they happen to sit inside.
+
+.o_web_client {
+    small,
+    .small {
+        font-size: var(--iza-font-caption);
+    }
+
+    code, kbd, pre, samp {
+        font-size: var(--iza-font-dense);
+    }
+
+    kbd {
+        padding: 1px 5px;
+        border: 1px solid var(--iza-border);
+        border-radius: var(--iza-radius-xs);
+        background-color: var(--iza-surface-sunken);
+        color: var(--iza-text-secondary);
+        font-family: inherit;
+        font-size: var(--iza-font-caption);
+        font-weight: var(--iza-weight-medium);
+        box-shadow: none;
+    }
+
+    // Highlighted text
+    //
+    // Bootstrap paints `mark` from a pair of variables, and Odoo's dark scheme
+    // only re-points one of them: the text follows the scheme to near-white
+    // while the fill stays at Bootstrap's pale yellow. Anything marked up then
+    // reads as white on cream - the database name under the avatar in debug
+    // mode is where it shows first, and it is unreadable there.
+    //
+    // Both are re-pointed at tokens that already have a value per scheme, so
+    // the highlight stays a warm tint in light and becomes a deep warm fill in
+    // dark, with the body colour legible on either.
+    --highlight-bg: var(--iza-warning-soft);
+    --highlight-color: var(--iza-text);
+}
+
+// Links
+//
+// Deliberately not styled here. Bootstrap's reboot already paints `a` from
+// `$link-color` (mapped to the theme token in iza_web_colors/bootstrap.scss)
+// at element specificity, so navigation components can still set their own
+// color with a single class. A blanket `.o_web_client a` rule here would
+// outrank them and repaint the rail, the launcher tiles and the chatter.

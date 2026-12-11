@@ -1,0 +1,480 @@
+// ---------------------------------------------------------------------------
+// Application launcher
+// ---------------------------------------------------------------------------
+// A full-viewport panel rather than a dropdown list: the launcher is a
+// destination, and at ERP scale a plain dropdown cannot hold 40 apps plus
+// search and filters.
+//
+// The configured company background image is kept as a feature but pushed
+// behind an opaque scrim, so label contrast never depends on which image an
+// administrator uploaded.
+// ---------------------------------------------------------------------------
+
+.o_navbar_apps_menu .dropdown-toggle {
+    padding: 0 var(--iza-space-3);
+}
+
+.iza_app_menu.dropdown-menu {
+    // `!important` is unavoidable here: Odoo's dropdown positioning writes
+    // `top` and `left` as inline styles on the menu element, which no
+    // stylesheet rule can outrank. Without this the panel is nudged to sit
+    // under the apps button instead of filling the screen.
+    position: fixed !important;
+    inset: var(--o-navbar-height, 46px) 0 0 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--iza-launcher-bg);
+    box-shadow: none;
+    overflow: hidden;
+    user-select: none;
+}
+
+.iza_apps_launcher {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--iza-launcher-text);
+    background-color: var(--iza-launcher-bg);
+    background-image: var(--iza-launcher-image, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    // Scrim over the company background image.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: var(--iza-launcher-scrim);
+        pointer-events: none;
+    }
+
+    > * {
+        position: relative;
+    }
+}
+
+// Header: search and category filters
+
+.iza_apps_launcher_header {
+    flex: 0 0 auto;
+    padding: var(--iza-space-6) var(--iza-space-6) var(--iza-space-4);
+    border-bottom: 1px solid var(--iza-border);
+}
+
+.iza_apps_search {
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-2);
+    max-width: 560px;
+    margin: 0 auto;
+    padding: var(--iza-space-2) var(--iza-space-3);
+    border: 1px solid var(--iza-border-strong);
+    border-radius: var(--iza-radius-lg);
+    background-color: var(--iza-surface);
+
+    @include iza-transition(border-color, box-shadow);
+
+    &:focus-within {
+        @include iza-focus-inset();
+    }
+}
+
+.iza_apps_search_icon {
+    color: var(--iza-text-muted);
+}
+
+.iza_apps_search_input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--iza-text);
+    font-size: var(--iza-font-emphasis);
+
+    &::placeholder {
+        color: var(--iza-text-muted);
+    }
+
+    // The field is focused the moment the launcher opens and its container
+    // already shows a focus ring, so the global one would just draw a second
+    // box inside the first.
+    &:focus,
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+// A caption under the field rather than a chip inside it: at this width the
+// hint was reading as part of the input.
+.iza_apps_search_hint {
+    margin: var(--iza-space-2) 0 0;
+    color: var(--iza-text-muted);
+    font-size: var(--iza-font-caption);
+    text-align: center;
+
+    kbd {
+        margin-right: 2px;
+    }
+}
+
+.iza_apps_categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--iza-space-2);
+    max-width: 1280px;
+    margin: var(--iza-space-4) auto 0;
+}
+
+.iza_apps_category {
+    padding: 4px var(--iza-space-3);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-pill);
+    background-color: var(--iza-surface);
+    color: var(--iza-text-secondary);
+    font-size: var(--iza-font-caption);
+    font-weight: var(--iza-weight-medium);
+
+    @include iza-transition(background-color, border-color, color);
+    @include iza-focus-ring(2px, var(--iza-radius-pill));
+
+    &:hover {
+        border-color: var(--iza-border-strong);
+        color: var(--iza-text);
+    }
+
+    &.active {
+        border-color: transparent;
+        background-color: var(--iza-primary);
+        color: var(--iza-primary-contrast);
+    }
+}
+
+// Body
+
+.iza_apps_launcher_body {
+    flex: 1 1 auto;
+    padding: var(--iza-space-5) var(--iza-space-6) var(--iza-space-8);
+    overflow-y: auto;
+
+    @include iza-scrollbar();
+}
+
+.iza_apps_section {
+    max-width: 1280px;
+    margin: 0 auto var(--iza-space-6);
+}
+
+// Qualified with the launcher root so it outranks the global heading scale
+// in typography.scss - this is a label, not a page heading.
+.iza_apps_launcher .iza_apps_section_title {
+    margin: 0 0 var(--iza-space-3);
+    color: var(--iza-text-muted);
+    font-size: var(--iza-font-caption);
+    font-weight: var(--iza-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+// Recents
+
+.iza_apps_recent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--iza-space-2);
+}
+
+.iza_apps_recent_item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--iza-space-2);
+    padding: var(--iza-space-1) var(--iza-space-3) var(--iza-space-1) var(--iza-space-1);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-pill);
+    background-color: var(--iza-surface);
+    color: var(--iza-text);
+    font-size: var(--iza-font-dense);
+    text-decoration: none;
+
+    @include iza-transition(border-color, background-color);
+    @include iza-focus-ring(2px, var(--iza-radius-pill));
+
+    &:hover {
+        border-color: var(--iza-border-strong);
+        background-color: var(--iza-surface-hover);
+        color: var(--iza-text);
+    }
+
+    .iza_app_icon {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+// Grid
+
+.iza_apps_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: var(--iza-space-3);
+}
+
+.iza_app_tile_wrapper {
+    position: relative;
+}
+
+.iza_app_tile {
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-3);
+    height: 100%;
+    padding: var(--iza-space-3);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-lg);
+    background-color: var(--iza-launcher-tile-bg);
+    color: var(--iza-text);
+    text-decoration: none;
+
+    @include iza-transition(border-color, background-color, box-shadow);
+    @include iza-focus-ring(2px, var(--iza-radius-lg));
+
+    &:hover {
+        border-color: var(--iza-border-strong);
+        background-color: var(--iza-surface-hover);
+        box-shadow: var(--iza-shadow-sm);
+        color: var(--iza-text);
+    }
+}
+
+.iza_app_icon_box {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 6px;
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-surface);
+}
+
+.iza_app_icon {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.iza_app_labels {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.iza_app_name {
+    color: var(--iza-text);
+    font-size: var(--iza-font-base);
+    font-weight: var(--iza-weight-medium);
+    line-height: 1.3;
+
+    @include iza-truncate();
+}
+
+.iza_app_category {
+    color: var(--iza-text-muted);
+    font-size: var(--iza-font-caption);
+
+    @include iza-truncate();
+}
+
+.iza_app_favorite {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: var(--iza-radius-sm);
+    background: transparent;
+    color: var(--iza-text-muted);
+    opacity: 0;
+
+    @include iza-transition(opacity, color, background-color);
+    @include iza-focus-ring(0, var(--iza-radius-sm));
+
+    &:hover {
+        background-color: var(--iza-surface-active);
+        color: var(--iza-text);
+    }
+
+    // Always visible once set, so a favourite is legible without hovering.
+    &.active,
+    &:focus-visible {
+        opacity: 1;
+        color: var(--iza-warning);
+    }
+}
+
+.iza_app_tile_wrapper:hover .iza_app_favorite {
+    opacity: 1;
+}
+
+// Empty state
+
+.iza_apps_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--iza-space-3);
+    padding: var(--iza-space-8) var(--iza-space-4);
+    color: var(--iza-text-secondary);
+    text-align: center;
+}
+
+.iza_apps_empty_icon {
+    font-size: 28px;
+    color: var(--iza-text-muted);
+}
+
+.iza_apps_empty_title {
+    margin: 0;
+    color: var(--iza-text);
+    font-size: var(--iza-font-emphasis);
+    font-weight: var(--iza-weight-medium);
+}
+
+// Responsive
+
+@include media-breakpoint-down(md) {
+    .iza_apps_launcher_header {
+        padding: var(--iza-space-4) var(--iza-space-3) var(--iza-space-3);
+    }
+
+    .iza_apps_launcher_body {
+        padding: var(--iza-space-4) var(--iza-space-3) var(--iza-space-6);
+    }
+
+    .iza_apps_grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+
+    .iza_app_tile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--iza-space-2);
+    }
+
+    // Favourites stay reachable without a hover state on touch devices.
+    .iza_app_favorite {
+        opacity: 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Menu results
+// ---------------------------------------------------------------------------
+// Rows rather than tiles: a menu is identified by its path as much as by its
+// name, and a path needs a full line to stay readable.
+
+.iza_menu_results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: var(--iza-space-2);
+}
+
+.iza_menu_result {
+    display: flex;
+    align-items: center;
+    gap: var(--iza-space-3);
+    padding: var(--iza-space-2) var(--iza-space-3);
+    border: 1px solid var(--iza-border);
+    border-radius: var(--iza-radius-md);
+    background-color: var(--iza-launcher-tile-bg);
+    color: var(--iza-text);
+    text-decoration: none;
+
+    @include iza-transition(border-color, background-color);
+    @include iza-focus-ring(2px, var(--iza-radius-md));
+
+    &:hover {
+        border-color: var(--iza-border-strong);
+        background-color: var(--iza-surface-hover);
+        color: var(--iza-text);
+
+        .iza_menu_result_go {
+            opacity: 1;
+        }
+    }
+}
+
+.iza_menu_result_icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.iza_menu_result_labels {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.iza_menu_result_name {
+    color: var(--iza-text);
+    font-size: var(--iza-font-dense);
+    font-weight: var(--iza-weight-medium);
+
+    @include iza-truncate();
+}
+
+.iza_menu_result_path {
+    color: var(--iza-text-muted);
+    font-size: var(--iza-font-caption);
+
+    @include iza-truncate();
+}
+
+.iza_menu_result_go {
+    flex: 0 0 auto;
+    color: var(--iza-text-muted);
+    opacity: 0;
+
+    @include iza-transition(opacity);
+}
+
+// ---------------------------------------------------------------------------
+// Magnification
+// ---------------------------------------------------------------------------
+// The same growth the navigation rail uses, at the softer step: a 40px tile
+// icon cannot take as much scale as a 22px rail icon before it looks silly.
+//
+// No neighbour falloff here. The rail is one-dimensional, so a falloff reads as
+// a wave; the launcher is a grid, where the neighbours sit in four directions
+// and moving them all just makes the page twitch.
+
+@media (prefers-reduced-motion: no-preference) {
+    .iza_app_icon_box,
+    .iza_apps_recent_item .iza_app_icon,
+    .iza_menu_result_icon {
+        transition: transform var(--iza-duration-base) $iza-ease-spring;
+    }
+
+    .iza_app_tile:hover .iza_app_icon_box,
+    .iza_apps_recent_item:hover .iza_app_icon,
+    .iza_menu_result:hover .iza_menu_result_icon {
+        transform: scale($iza-magnify-soft);
+    }
+}

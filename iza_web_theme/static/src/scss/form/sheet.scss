@@ -1,0 +1,393 @@
+// ---------------------------------------------------------------------------
+// Form shell: renderer, sheet, header, title, smart buttons
+// ---------------------------------------------------------------------------
+// Everything here keys off Odoo's own structural classes, so a form written by
+// any module - core, third party, or one built after this theme was installed -
+// gets the same shell without adding a class or an attribute to its XML.
+//
+// The one shape decision worth stating: the record is the document, the page
+// behind it is the desk. Elevation is used on the record's two cards - its
+// header and its sheet, floating apart on the page - and nowhere inside them.
+// Sections inside the sheet are separated by space and hairlines rather than
+// by nesting more cards.
+// ---------------------------------------------------------------------------
+
+// -- Page --------------------------------------------------------------------
+
+.o_form_view {
+    background-color: var(--form-background);
+    color: var(--form-text);
+
+    .o_form_sheet_bg {
+        background-color: var(--form-background);
+        padding-block: var(--form-spacing-lg);
+    }
+
+    .o_form_sheet {
+        // Through Odoo's own variables, not `padding` alone. Odoo reads the
+        // same two values back wherever something has to reach the sheet's
+        // edge - a notebook's tab strip, the list that opens a tab, a status
+        // banner - and pulls it out by exactly that much. Setting only the
+        // padding left those at Odoo's 16px inside a 24px sheet: they stopped
+        // 8px short of the edge and 8px wide of the content, lined up with
+        // neither.
+        --formView-sheet-padding-x: var(--form-sheet-padding);
+        --formView-sheet-padding-y: var(--form-sheet-padding);
+
+        max-width: var(--form-sheet-max-width);
+        padding: var(--form-sheet-padding);
+        border: 1px solid var(--form-border);
+        border-radius: var(--form-radius-lg);
+        background-color: var(--form-surface);
+        box-shadow: var(--form-shadow-float);
+    }
+
+    // The header floats as its own card above the sheet. Odoo 19 no longer
+    // keeps any room under it (the `mb-md-2` utility is gone), so the whole
+    // gap - Odoo's former 8px plus the theme's own - comes from the sheet.
+    .o_form_statusbar + .o_form_sheet {
+        margin-top: calc(#{map-get($spacers, 2)} + var(--form-spacing-sm));
+    }
+
+    // Sheetless forms - settings, wizards, anything declared without <sheet>.
+    // There is no document to raise, so the content sits directly on the page
+    // and only borrows the sheet's padding for rhythm.
+    &.o_form_nosheet {
+        --formView-sheet-padding-x: var(--form-sheet-padding);
+        --formView-sheet-padding-y: var(--form-sheet-padding);
+
+        padding: var(--form-sheet-padding);
+    }
+}
+
+// -- Forms in a dialog -------------------------------------------------------
+//
+// On a page the cap above is the whole point: a form read at 1920px should not
+// run the eye the full width of the screen, so the sheet stops at a comfortable
+// measure and the desk shows beside it. A dialog is not a page. Its width was
+// already decided - by the size the caller asked for, or by the person who
+// pressed maximize - and a sheet that stops short inside it does not read as a
+// measure, it reads as a panel that failed to fill its frame. Odoo takes the
+// same view: inside a modal it zeroes the sheet's own padding and border so the
+// sheet becomes the dialog body rather than a card floating in it.
+//
+// So the cap is lifted, and only the cap: the padding, border and elevation set
+// above still apply, because a dialog that was opened at `md` is still a sheet.
+.modal .o_form_view {
+    .o_form_sheet_bg,
+    .o_form_statusbar,
+    .o_form_sheet {
+        max-width: none;
+    }
+}
+
+// -- Header ------------------------------------------------------------------
+//
+// A command bar for the record: workflow buttons on the left, state on the
+// right. It adapts to what a form actually declares - buttons with no
+// statusbar, a statusbar with no buttons, or neither - because nothing here
+// assumes either side exists.
+
+.o_form_view .o_form_statusbar {
+    display: flex;
+    align-items: center;
+    gap: var(--form-spacing-sm);
+
+    // Odoo carries `py-2` on this element, and Bootstrap utilities are
+    // `!important`, so the vertical padding is pinned and no rule here can
+    // change it. Expressing the height as a min-height instead sidesteps that,
+    // and `align-items: center` then centres whatever the form happens to put
+    // in the bar.
+    min-height: calc(var(--form-control-height) + var(--form-spacing-lg));
+    padding-top: 0;
+    // The sheet's own inset, not a smaller one of the bar's choosing. The
+    // statusbar and the sheet are siblings of the same width, so any other
+    // value leaves the workflow buttons hanging to the left of the first field
+    // label and the state hanging to the right of the last one - which is
+    // exactly what a full-width form makes obvious, with nothing beside it to
+    // distract from the two edges not lining up.
+    padding-inline: var(--form-sheet-padding);
+
+    // A card of its own, the same width, shape and lift as the sheet below
+    // it, so the two read as one record in two parts rather than a toolbar
+    // glued to the top of a page.
+    max-width: var(--form-sheet-max-width);
+    // Odoo 19 pulls the bar out over the sheet background's padding with a
+    // negative inline margin, so a flat bar runs edge to edge. A card has to
+    // line up with the sheet under it instead, or it overhangs it both sides.
+    margin-inline: 0;
+    border: 1px solid var(--form-border);
+    border-radius: var(--form-radius-lg);
+    background-color: var(--form-surface);
+    box-shadow: var(--form-shadow-float);
+
+    // Odoo 19 pins the bar to the top of the scroll area from md up. The card
+    // scrolls with the record instead, as it did on 18: a pinned element is
+    // placed in fractional CSS pixels while the content under it moves in
+    // whole device pixels, so at any non-integer zoom (110%, 125%...) the two
+    // round apart frame by frame and the card wobbles a pixel as the page
+    // scrolls. No compositing hint changes that - the rounding happens before
+    // it - so the only steady card is one that is not pinned.
+    position: relative;
+
+    // Odoo also paints the pinned bar `$body-bg` behind a `:not(.modal ...)`
+    // guard, which outranks the plain rule above. Matched with the same guard
+    // so the card keeps its own surface.
+    &:not(.modal .o_form_statusbar) {
+        background-color: var(--form-surface);
+    }
+
+    // The renderer adds `shadow-sm` once the page is scrolled, meant for the
+    // pinned bar's lower edge. The card is not pinned, so its shadow stays
+    // the one it shares with the sheet rather than switching mid-scroll.
+    &.shadow-sm {
+        box-shadow: var(--form-shadow-float) !important;
+    }
+
+    > .o_statusbar_buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--form-spacing-xs);
+
+        > .btn {
+            margin-right: 0;
+        }
+    }
+
+    // Odoo pins every field widget in the bar to `align-self: flex-start`,
+    // which leaves the status arrows sitting above the buttons beside them.
+    // Qualified with both classes so it outranks that rule on specificity
+    // rather than on which stylesheet happens to load last.
+    > .o_field_widget.o_field_statusbar {
+        align-self: center;
+        margin-left: auto;
+    }
+}
+
+// -- Statusbar ---------------------------------------------------------------
+//
+// Nothing below names a state. The current step is coloured through Odoo's own
+// `--o-statusbar-*` variables, which is what keeps a two-step custom workflow
+// and a seven-step accounting one looking like the same control.
+
+.o_form_view .o_field_statusbar > .o_statusbar_status {
+    --o-statusbar-border: var(--form-surface);
+    --o-statusbar-background-hover: var(--form-surface-hover);
+    --o-statusbar-background-active: var(--form-primary);
+    --o-statusbar-border-active: var(--form-primary);
+
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.o_form_view .o_statusbar_status .o_arrow_button {
+    // The other steps are disabled on any read-only status, and a disabled
+    // secondary button is filled with the bare surface - the arrows then lose
+    // their outline against the bar and only their labels are left floating.
+    // A sunken fill keeps the track readable as one control.
+    --btn-disabled-bg: var(--form-surface-sunken);
+    --btn-disabled-border-color: var(--form-surface-sunken);
+
+    font-size: var(--form-font-meta);
+    font-weight: var(--form-weight-medium);
+    color: var(--form-text-secondary);
+
+    @include iza-transition(color, background-color);
+    @include iza-focus-ring(-2px);
+
+    // Steps already reached read as history, not as the current instruction.
+    &:disabled {
+        opacity: 1;
+        color: var(--form-text-muted);
+    }
+
+    &.o_arrow_button_current {
+        color: var(--form-primary-contrast);
+        font-weight: var(--form-weight-semibold);
+    }
+}
+
+// A statusbar rendered as a dropdown - Odoo's fallback when the steps do not
+// fit - is a control, so it takes the control shape rather than the arrow one.
+.o_form_view .o_statusbar_status .dropdown-toggle {
+    border-radius: var(--form-radius-sm);
+    font-size: var(--form-font-dense);
+}
+
+// When nothing fits at all Odoo shows a single button named after the current
+// step. It *is* the current step, so it wears the current step's colour. Left
+// as a plain secondary button it was also disabled on every read-only status -
+// the usual case - and a disabled secondary button is the faintest thing the
+// theme draws: the state of the record read as a control nobody could use.
+.o_form_view .o_statusbar_status > .dropdown-toggle:not(.o_arrow_button) {
+    --btn-bg: var(--form-primary);
+    --btn-border-color: var(--form-primary);
+    --btn-color: var(--form-primary-contrast);
+    --btn-hover-bg: var(--form-primary-hover);
+    --btn-hover-border-color: var(--form-primary-hover);
+    --btn-hover-color: var(--form-primary-contrast);
+    --btn-active-bg: var(--form-primary-active);
+    --btn-active-border-color: var(--form-primary-active);
+    --btn-active-color: var(--form-primary-contrast);
+    --btn-disabled-bg: var(--form-primary);
+    --btn-disabled-border-color: var(--form-primary);
+    --btn-disabled-color: var(--form-primary-contrast);
+    --btn-disabled-opacity: 1;
+
+    font-weight: var(--form-weight-semibold);
+}
+
+// -- Title -------------------------------------------------------------------
+//
+// `oe_title` is the convention for a record's headline, but plenty of forms
+// have no title block at all - so no layout here depends on it existing.
+
+.o_form_view .oe_title {
+    min-width: 0;
+
+    h1, .h1 {
+        margin-bottom: var(--form-spacing-xs);
+        font-size: var(--form-font-display);
+        font-weight: var(--form-weight-semibold);
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--form-text);
+    }
+
+    h2, .h2 {
+        font-size: var(--form-font-title);
+        font-weight: var(--form-weight-semibold);
+    }
+
+    // The title is usually an editable field. It should read as the heading it
+    // is, not as an input that happens to be large.
+    input.o_input,
+    .o_field_widget input {
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+    }
+}
+
+// -- Smart buttons -----------------------------------------------------------
+//
+// `o-form-buttonbox` is Odoo 18's container; the older `oe_button_box` is kept
+// alongside it because plenty of third-party forms still emit it.
+//
+// A stat button says three things - what, how many, and where it goes - so the
+// value leads, the label supports it, and the icon stays a marker rather than
+// the loudest element in the group.
+
+.o_form_view {
+    .o-form-buttonbox,
+    .oe_button_box {
+        gap: var(--form-spacing-sm);
+        margin-bottom: var(--form-spacing-md);
+    }
+
+    // Odoo 18 renders the button box in the control panel and fixes the stat
+    // button's height there in `calc()`. That height is left alone - forcing a
+    // taller button only breaks its alignment with the pager and the cog beside
+    // it - so this styles the surface, the shape and the type, nothing else.
+    .oe_stat_button {
+        padding-inline: var(--form-spacing-md);
+        border: 1px solid var(--form-border);
+        border-radius: var(--form-radius-md);
+        background-color: var(--form-surface);
+        color: var(--form-text-secondary);
+
+        @include iza-transition(background-color, border-color, box-shadow);
+        @include iza-focus-ring(2px, var(--form-radius-md));
+
+        &:hover {
+            border-color: var(--form-border-strong);
+            background-color: var(--form-surface-hover);
+        }
+
+        &:active {
+            background-color: var(--form-surface-sunken);
+        }
+
+        &:disabled {
+            opacity: 0.55;
+        }
+
+        .o_button_icon {
+            font-size: var(--form-font-section);
+            color: var(--form-text-secondary);
+        }
+
+        .o_stat_info,
+        .o_field_statinfo {
+            line-height: 1.2;
+        }
+
+        .o_stat_value {
+            color: var(--form-text);
+            font-size: var(--form-font-base);
+            font-weight: var(--form-weight-semibold);
+        }
+
+        .o_stat_text {
+            color: var(--form-text-secondary);
+            font-size: var(--form-font-meta);
+            font-weight: var(--form-weight-medium);
+        }
+    }
+
+    // The overflow control a crowded button box collapses into.
+    .o_button_more {
+        border-radius: var(--form-radius-md);
+        color: var(--form-text-secondary);
+    }
+
+    .oe_avatar > img {
+        border: 1px solid var(--form-border);
+        border-radius: var(--form-radius-md);
+        background-color: var(--form-surface);
+    }
+}
+
+// -- Responsive --------------------------------------------------------------
+//
+// Below lg the sheet is the page. Dropping its border and radius removes a
+// nested-box effect that only wastes horizontal space on a tablet or phone.
+
+@include media-breakpoint-down(lg) {
+    .o_form_view {
+        .o_form_sheet_bg {
+            padding-block: 0;
+        }
+
+        .o_form_sheet {
+            --formView-sheet-padding-x: var(--form-spacing-lg);
+            --formView-sheet-padding-y: var(--form-spacing-lg);
+
+            padding: var(--form-spacing-lg);
+            border-radius: 0;
+            border-inline: none;
+            box-shadow: none;
+        }
+
+        .o_form_statusbar {
+            // Flat with the sheet: on a phone both are the page, and a card
+            // edge on either side would only cost width.
+            border-radius: 0;
+            border-inline: none;
+            box-shadow: none;
+
+            flex-wrap: wrap;
+            row-gap: var(--form-spacing-sm);
+            padding-block: var(--form-spacing-sm);
+            // Follows the sheet down to its tighter inset, so the two edges
+            // stay locked together at every width.
+            padding-inline: var(--form-spacing-lg);
+
+            > .o_field_widget.o_field_statusbar {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+    }
+}

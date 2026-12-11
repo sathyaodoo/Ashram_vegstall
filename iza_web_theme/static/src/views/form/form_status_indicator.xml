@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <!--
+        Odoo ships Save and Discard as two borderless icon buttons tucked beside
+        the breadcrumb. On a dense ERP form the two most consequential actions on
+        the screen should not be the quietest things on it, so they become
+        labelled buttons with a clear hierarchy, joined by a Back action.
+    -->
+    <t
+        t-name="iza_web_theme.FormStatusIndicator"
+        t-inherit="web.FormStatusIndicator"
+        t-inherit-mode="extension"
+    >
+        <!--
+            `me-auto` pushed the breadcrumb away while the indicator lived next
+            to it. Once it moves beside New (see below) that automatic margin is
+            just a gap.
+        -->
+        <xpath expr="//div[hasclass('o_form_status_indicator')]" position="attributes">
+            <attribute name="class" remove="me-auto" separator=" "/>
+            <attribute name="class" add="iza_form_status_indicator" separator=" "/>
+        </xpath>
+
+        <xpath expr="//div[hasclass('o_form_status_indicator_buttons')]" position="attributes">
+            <attribute name="class" add="gap-1" separator=" "/>
+        </xpath>
+
+        <!-- Always available, unlike Save and Discard which only appear on a
+             dirty record. -->
+        <xpath expr="//div[hasclass('o_form_status_indicator_buttons')]" position="before">
+            <button
+                type="button"
+                class="o_form_button_back iza_form_button_back btn btn-secondary d-inline-flex align-items-center text-nowrap"
+                t-on-click.stop="back"
+                data-tooltip="Go back to the previous view"
+                aria-label="Back"
+            >
+                <i class="fa fa-arrow-left fa-fw" role="presentation"/>
+                <span class="d-none d-md-inline ms-1">Back</span>
+            </button>
+        </xpath>
+
+        <xpath expr="//button[hasclass('o_form_button_save')]" position="attributes">
+            <attribute name="class">o_form_button_save btn btn-primary d-inline-flex align-items-center text-nowrap</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_form_button_cancel')]" position="attributes">
+            <attribute name="class">o_form_button_cancel btn btn-secondary d-inline-flex align-items-center text-nowrap</attribute>
+        </xpath>
+
+        <!-- The icons carried the meaning on their own; with labels they become
+             a redundant decoration next to the word. -->
+        <xpath expr="//button[hasclass('o_form_button_save')]/i" position="replace">
+            <span>Save</span>
+        </xpath>
+        <xpath expr="//button[hasclass('o_form_button_cancel')]/i" position="replace">
+            <span>Discard</span>
+        </xpath>
+    </t>
+
+    <!--
+        Move the indicator next to New, so every action that changes the record
+        sits in one group instead of being split across the control panel.
+
+        Odoo 19 renders the `control-panel-create-button` slot twice on small
+        screens - in the bar and again in the adaptive "More" drop-down - so a
+        node moved into it would be drawn twice there. On desktop the indicator
+        is placed beside New; on small screens it stays in its own
+        `control-panel-status-indicator` slot. The desktop copy is not behind
+        core's `canEdit` guard - it never was once moved - so Back stays
+        available on read-only forms too.
+    -->
+    <t
+        t-name="iza_web_theme.FormView"
+        t-inherit="web.FormView"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//t[@t-set-slot='control-panel-status-indicator']/t[@t-if='canEdit']" position="attributes">
+            <attribute name="t-if">canEdit and env.isSmall</attribute>
+        </xpath>
+        <xpath
+            expr="//button[hasclass('o_form_button_create') and hasclass('btn-outline-primary')]"
+            position="after"
+        >
+            <FormStatusIndicator
+                t-if="!env.isSmall"
+                model="model"
+                discard.bind="discard"
+                save.bind="saveButtonClicked"
+            />
+        </xpath>
+    </t>
+
+</templates>

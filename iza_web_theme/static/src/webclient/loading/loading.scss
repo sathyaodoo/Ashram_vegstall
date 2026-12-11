@@ -1,0 +1,157 @@
+// ---------------------------------------------------------------------------
+// Loading
+// ---------------------------------------------------------------------------
+// One loader, shown in both places a user waits:
+//
+//   .o_loading_indicator  250ms after any non-silent request - the loader seen
+//                         on every navigation
+//   .o_blockUI            the overlay used for long blocking operations
+//
+// Both render the same mark - a tricube spinner folding, stepping and folding
+// back - so a wait looks the same whichever path the application took to it.
+// The markup is shared, in loader.xml.
+//
+// No scrim behind either: the application stays fully visible, which is why the
+// navigation loader also has to let clicks through - see the note on it below.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// The mark
+// ---------------------------------------------------------------------------
+// A tricube spinner, on its own: three rhombic faces of an isometric cube that
+// unfold, step round and fold back. The geometry is an inline SVG (see
+// loader.xml) so its faces can be filled from the theme's own tokens.
+
+.iza_loader {
+    position: relative;
+    display: block;
+    // Square, and sized from one value: the cube is the whole mark now, so
+    // there is no wordmark for it to stay in proportion with.
+    width: #{"clamp(64px, 6vw, 92px)"};
+    aspect-ratio: 1;
+}
+
+.iza_cube {
+    display: block;
+    width: 100%;
+    height: 100%;
+    // The unfolded panels reach past the cube's own bounds, and the viewBox is
+    // sized for that; this stops anything being clipped at the edges.
+    overflow: visible;
+}
+
+.iza_cube_face {
+    // The configured brand colour, not a literal: a company that changes its
+    // primary in Settings gets a loader that changes with it, and the token
+    // already carries the right value for each scheme - so there is no second
+    // definition here for light and dark.
+    //
+    // One hue at three opacities is the depth cue that makes three flat rhombi
+    // read as a cube rather than as a pinwheel.
+    fill: var(--iza-primary);
+}
+
+.iza_cube_top {
+    fill-opacity: 0.95;
+}
+
+.iza_cube_left {
+    fill-opacity: 0.55;
+}
+
+.iza_cube_right {
+    fill-opacity: 0.75;
+}
+
+// ---------------------------------------------------------------------------
+// Navigation loader
+// ---------------------------------------------------------------------------
+// Core pins a small label to the bottom-right corner and paints it with the
+// brand colour. All of that is replaced: the loader becomes a centred mark over
+// the page, with nothing of its own drawn behind it.
+
+.o_loading_indicator.iza_loader_screen {
+    // Every edge has to be released before the element can fill the screen;
+    // core sets only `bottom` and `right`.
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--iza-space-3);
+
+    padding: 0;
+    background-color: transparent;
+    color: var(--iza-text-muted);
+
+    // The one rule this loader cannot do without.
+    //
+    // Core's version is a 60px label in a corner; this one covers the viewport,
+    // and it appears 250ms into *every* non-silent request. Without this it
+    // would swallow a click on anything the user aimed at while a list was
+    // still settling, which would read as the application ignoring them.
+    pointer-events: none;
+}
+
+// The request count, debug mode only.
+.iza_loader_count {
+    font-size: var(--iza-font-caption);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+}
+
+// ---------------------------------------------------------------------------
+// Blocking overlay
+// ---------------------------------------------------------------------------
+// Core paints this with `.o_blockUI:not(.o_blockUI_invisible)`, and it brings
+// three things the design rules out: a 50% black wash, a 2px backdrop blur and
+// white text. The selector is matched exactly rather than out-weighed with
+// `!important`, and all three are answered - a blur would obscure the page just
+// as surely as a scrim does.
+//
+// Unlike the navigation loader this one keeps its pointer events: swallowing
+// them is the whole point of a blocking overlay.
+
+.o_blockUI:not(.o_blockUI_invisible) {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    // Core's white is for its own dark scrim. With no scrim the message has to
+    // read against the page itself, in either scheme.
+    color: var(--iza-text);
+}
+
+.o_blockUI .o_message {
+    margin-top: var(--iza-space-5);
+    color: var(--iza-text);
+    font-size: var(--iza-font-base);
+    font-weight: var(--iza-weight-medium);
+    text-align: center;
+}
+
+// The two loaders are driven independently, so a long operation can raise the
+// overlay while the navigation loader is still up. They are the same mark in
+// the same place, and two copies of it would simply sit on top of each other -
+// so the overlay, being the more specific state, is the one that shows.
+body:has(.o_blockUI:not(.o_blockUI_invisible)) .o_loading_indicator {
+    display: none;
+}
+
+// ---------------------------------------------------------------------------
+// Reduced motion
+// ---------------------------------------------------------------------------
+// Someone who has asked for less motion still needs to know the application is
+// working, so the mark stays and the cube rests in its compact state.
+
+@media (prefers-reduced-motion: reduce) {
+    // SMIL does not honour the preference on its own, so the animations are
+    // stopped from script (see loader.js) and the cube rests in its compact
+    // state - still the mark, with nothing moving.
+    .iza_cube {
+        .iza_cube_face {
+            fill-opacity: 0.8;
+        }
+    }
+}

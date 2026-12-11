@@ -1,0 +1,204 @@
+// ---------------------------------------------------------------------------
+// Navbar
+// ---------------------------------------------------------------------------
+// A command bar, not a brand banner: a light surface with a hairline bottom
+// border, so the coloured block at the top of the screen stops competing with
+// the content underneath it.
+//
+// Most of the colour work happens through `$o-navbar-*` in shell.scss; this
+// file handles the structure Odoo's variables do not reach.
+// ---------------------------------------------------------------------------
+
+.o_main_navbar {
+    // Odoo bakes `$o-navbar-entry-color--hover` into the `%-main-navbar-entry-base`
+    // placeholder at the point that placeholder is *defined*, which is before any
+    // module can override the variable. The compiled rule therefore falls back to
+    // `#FFFFFF`, turning the current-application label and the systray icons white
+    // on hover - invisible on a light navbar. The `var()` in that fallback is the
+    // extension point Odoo left for this, so the fix is to define it here.
+    --NavBar-entry-color: var(--iza-navbar-text);
+    --NavBar-entry-color--hover: var(--iza-navbar-text-strong);
+    --NavBar-brand-color: var(--iza-navbar-text-strong);
+
+    height: var(--o-navbar-height, 46px);
+    padding-inline: var(--iza-space-2);
+    border-bottom: 1px solid var(--iza-navbar-border);
+    background-color: var(--iza-navbar-bg);
+    color: var(--iza-navbar-text);
+    box-shadow: none;
+
+    // Apps toggle
+
+    .o_navbar_apps_menu .dropdown-toggle {
+        color: var(--iza-navbar-text);
+        border-radius: var(--iza-radius-md);
+
+        @include iza-transition(background-color, color);
+        @include iza-focus-ring(-3px, var(--iza-radius-md));
+
+        &:hover,
+        &.show {
+            background-color: var(--iza-navbar-hover-bg);
+            color: var(--iza-navbar-text-strong);
+        }
+
+        .oi-apps {
+            font-size: var(--iza-font-emphasis);
+            // `inline-block` so the glyph can be transformed at all - an inline
+            // box ignores `transform`.
+            display: inline-block;
+        }
+    }
+
+    // Current application
+    //
+    // The app name is the anchor of the breadcrumb trail, so it reads as a
+    // label with a separator rather than as another clickable chip.
+
+    .o_menu_brand {
+        position: relative;
+        margin-inline: var(--iza-space-1) var(--iza-space-3);
+        padding-inline: var(--iza-space-2);
+        color: var(--iza-navbar-text-strong);
+        font-size: var(--iza-font-base);
+        font-weight: var(--iza-weight-semibold);
+        letter-spacing: -0.005em;
+
+        @include iza-focus-ring(-3px, var(--iza-radius-md));
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 25%;
+            right: calc(var(--iza-space-3) * -0.5);
+            height: 50%;
+            border-right: 1px solid var(--iza-navbar-border);
+        }
+
+        &:hover {
+            background-color: var(--iza-navbar-hover-bg);
+            border-radius: var(--iza-radius-md);
+        }
+    }
+
+    // App sections
+
+    .o_menu_sections {
+        gap: 1px;
+
+        .o_nav_entry,
+        .dropdown-toggle {
+            color: var(--iza-navbar-text);
+            font-size: var(--iza-font-dense);
+            font-weight: var(--iza-weight-medium);
+            border-radius: var(--iza-radius-md);
+
+            @include iza-transition(background-color, color);
+            @include iza-focus-ring(-3px, var(--iza-radius-md));
+
+            &:hover,
+            &.show {
+                background-color: var(--iza-navbar-hover-bg);
+                color: var(--iza-navbar-text-strong);
+            }
+        }
+    }
+
+    // Systray
+
+    .o_menu_systray {
+        gap: 1px;
+
+        > * > .dropdown-toggle,
+        > .dropdown > button,
+        .o_navbar_systray_item {
+            color: var(--iza-navbar-text);
+            border-radius: var(--iza-radius-md);
+
+            @include iza-transition(background-color, color);
+
+            &:hover {
+                background-color: var(--iza-navbar-hover-bg);
+                color: var(--iza-navbar-text-strong);
+            }
+        }
+
+        .o_user_menu .o_avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: var(--iza-radius-pill);
+            box-shadow: 0 0 0 1px var(--iza-border);
+        }
+
+        // Notification counters read as status, not decoration.
+        .badge {
+            border: 1px solid var(--iza-navbar-bg);
+            font-size: 10px;
+            line-height: 1.2;
+        }
+    }
+
+    // Mobile burger
+
+    .o_menu_toggle {
+        color: var(--iza-navbar-text);
+
+        &:hover {
+            color: var(--iza-navbar-text-strong);
+        }
+    }
+}
+
+// Mobile navigation drawer
+
+.o_app_menu_sidebar {
+    background-color: var(--iza-surface);
+    border-right: 1px solid var(--iza-border);
+    box-shadow: var(--iza-shadow-xl);
+
+    .o_sidebar_topbar {
+        height: var(--o-navbar-height, 46px);
+        border-bottom: 1px solid var(--iza-border);
+        background-color: var(--iza-navbar-bg);
+    }
+
+    .o_burger_menu_content {
+        background-color: var(--iza-surface);
+        color: var(--iza-text);
+
+        @include iza-scrollbar();
+
+        li {
+            border-radius: var(--iza-radius-md);
+
+            @include iza-transition(background-color);
+
+            &:hover {
+                background-color: var(--iza-surface-hover);
+            }
+        }
+    }
+}
+
+// Breadcrumbs portalled into the navbar on small screens
+
+.o_navbar_breadcrumbs .o_breadcrumb .o_last_breadcrumb_item {
+    font-size: var(--iza-font-base);
+    color: var(--iza-navbar-text-strong);
+}
+
+// Magnification
+//
+// The apps grid is the way into everything, so it answers the pointer the same
+// way the rail icons and the launcher tiles do.
+
+@media (prefers-reduced-motion: no-preference) {
+    .o_main_navbar .o_navbar_apps_menu .dropdown-toggle .oi-apps {
+        transition: transform var(--iza-duration-base) $iza-ease-spring;
+    }
+
+    .o_main_navbar .o_navbar_apps_menu .dropdown-toggle:hover .oi-apps,
+    .o_main_navbar .o_navbar_apps_menu .dropdown-toggle.show .oi-apps {
+        transform: scale($iza-magnify-soft);
+    }
+}

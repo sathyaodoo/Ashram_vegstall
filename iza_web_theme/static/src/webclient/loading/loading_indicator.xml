@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<templates xml:space="preserve">
+
+    <!--
+        The loader seen on every navigation.
+
+        Core renders a small "Loading" label pinned to the bottom-right corner,
+        250ms after any non-silent request. That is the loader a user actually
+        meets, so it is the one that carries the mark; the blocking overlay uses
+        the same markup so the two are one loader, not two.
+
+        The replacement stays inside the `Transition` slot, so core's fade in
+        and out still applies - `transition.className` comes from that slot and
+        would be lost if the node were moved out of it.
+    -->
+    <t
+        t-name="iza_web_theme.LoadingIndicator"
+        t-inherit="web.LoadingIndicator"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//span[hasclass('o_loading_indicator')]" position="replace">
+            <span
+                class="o_loading_indicator iza_loader_screen"
+                t-att-class="transition.className"
+                role="status"
+                aria-label="Loading"
+            >
+                <t t-call="iza_web_theme.Loader"/>
+
+                <!--
+                    Core shows the number of requests in flight in debug mode.
+                    It is a developer's tool and it is kept, quietly, exactly
+                    where it already existed - nobody outside debug mode ever
+                    sees it.
+                -->
+                <span
+                    t-if="env.debug"
+                    class="iza_loader_count"
+                    t-esc="state.count"
+                />
+            </span>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,229 @@
+// ---------------------------------------------------------------------------
+// Action toasts
+// ---------------------------------------------------------------------------
+// The sliding on-screen notes raised when a record is created, saved, or moves
+// status. Paired with `webclient/toasts/action_toast_container.js`, whose
+// Transition is named `iza_toast` - that is where the -enter / -enter-active /
+// -leave classes below come from. `LEAVE_DURATION` in the service must stay
+// equal to the transition duration here, or a note is dropped mid-slide.
+//
+// Every colour is a theme token, so the notes follow the brand colour and the
+// light/dark scheme like the rest of the backend rather than carrying their own
+// palette.
+// ---------------------------------------------------------------------------
+
+.iza_toasts {
+    position: fixed;
+    // Above Bootstrap modals (1055) and Odoo's own notification stack.
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    width: 22rem;
+    max-width: calc(100vw - 2rem);
+    // The container spans a corner but must never swallow clicks meant for the
+    // page underneath; only the notes themselves are interactive.
+    pointer-events: none;
+}
+
+.iza_toasts_top-right {
+    top: calc(var(--o-navbar-height, 46px) + var(--iza-space-4));
+    right: var(--iza-space-4);
+}
+
+.iza_toasts_top-center {
+    top: calc(var(--o-navbar-height, 46px) + var(--iza-space-4));
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.iza_toasts_bottom-right {
+    bottom: var(--iza-space-4);
+    right: var(--iza-space-4);
+}
+
+.iza_toasts_bottom-left {
+    bottom: var(--iza-space-4);
+    left: var(--iza-space-4);
+}
+
+// -- The note ----------------------------------------------------------------
+
+.iza_toast {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--iza-space-3);
+    overflow: hidden;
+    box-sizing: border-box;
+    margin-bottom: var(--iza-space-2);
+    padding: var(--iza-space-3) var(--iza-space-8) var(--iza-space-3) var(--iza-space-3);
+
+    border: 1px solid var(--iza-border);
+    // The accent edge is the only colour that changes between kinds of note.
+    border-left: 3px solid var(--iza-toast-accent, var(--iza-info));
+    border-radius: var(--iza-radius-md);
+
+    background-color: var(--iza-surface-raised);
+    color: var(--iza-text);
+    box-shadow: var(--iza-shadow-lg);
+
+    // `max-height` is animated alongside the transform: that is what makes the
+    // notes below a dismissed one glide up instead of jumping.
+    max-height: 12rem;
+    transition:
+        transform 320ms var(--iza-ease),
+        opacity 320ms var(--iza-ease),
+        max-height 320ms var(--iza-ease),
+        margin-bottom 320ms var(--iza-ease),
+        padding-top 320ms var(--iza-ease),
+        padding-bottom 320ms var(--iza-ease);
+}
+
+.iza_toast_success {
+    --iza-toast-accent: var(--iza-success);
+}
+
+.iza_toast_info {
+    --iza-toast-accent: var(--iza-info);
+}
+
+.iza_toast_warning {
+    --iza-toast-accent: var(--iza-warning);
+}
+
+.iza_toast_danger {
+    --iza-toast-accent: var(--iza-danger);
+}
+
+.iza_toast_icon {
+    flex: 0 0 auto;
+    padding-top: 1px;
+    font-size: var(--iza-font-emphasis);
+    line-height: 1.2;
+    color: var(--iza-toast-accent, var(--iza-info));
+}
+
+.iza_toast_body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.iza_toast_title {
+    color: var(--iza-text);
+    font-size: var(--iza-font-base);
+    font-weight: var(--iza-weight-semibold);
+    line-height: 1.25;
+
+    // A long record name is trimmed rather than allowed to grow the card.
+    @include iza-truncate;
+}
+
+.iza_toast_message {
+    color: var(--iza-text-secondary);
+    font-size: var(--iza-font-dense);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.iza_toast_close {
+    position: absolute;
+    top: var(--iza-space-2);
+    right: var(--iza-space-2);
+    padding: var(--iza-space-1);
+    opacity: 0.4;
+
+    @include iza-transition(opacity);
+    @include iza-focus-ring(1px, var(--iza-radius-sm));
+
+    &:hover {
+        opacity: 0.9;
+    }
+}
+
+// -- Running progress --------------------------------------------------------
+
+.iza_toast_progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--iza-toast-accent, var(--iza-info));
+    opacity: 0.55;
+    transform-origin: left center;
+    animation-name: iza_toast_drain;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+// Hovering freezes the bar. The service pauses its own timer on the same
+// mouseenter, so what the bar shows stays true.
+.iza_toast_paused .iza_toast_progress {
+    animation-play-state: paused;
+}
+
+@keyframes iza_toast_drain {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+// -- Transitions -------------------------------------------------------------
+
+.iza_toast-enter,
+.iza_toast-leave {
+    opacity: 0;
+    max-height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    transform: translateX(120%);
+}
+
+.iza_toast-enter-active {
+    opacity: 1;
+    max-height: 12rem;
+    transform: translateX(0);
+}
+
+// Slide in from whichever edge the stack is anchored to.
+.iza_toasts_bottom-left .iza_toast-enter,
+.iza_toasts_bottom-left .iza_toast-leave {
+    transform: translateX(-120%);
+}
+
+.iza_toasts_top-center .iza_toast-enter,
+.iza_toasts_top-center .iza_toast-leave {
+    transform: translateY(-120%);
+}
+
+// Someone who has asked for less motion gets the note, not the journey.
+@media (prefers-reduced-motion: reduce) {
+    .iza_toast {
+        transition: opacity 120ms linear;
+    }
+
+    .iza_toast-enter,
+    .iza_toast-leave,
+    .iza_toast-enter-active {
+        transform: none;
+        max-height: 12rem;
+        margin-bottom: var(--iza-space-2);
+        padding-top: var(--iza-space-3);
+        padding-bottom: var(--iza-space-3);
+    }
+
+    .iza_toast_progress {
+        animation: none;
+    }
+}
+
+// On a phone the stack spans the width, just under the control panel.
+@include media-breakpoint-down(md) {
+    .iza_toasts {
+        left: var(--iza-space-2);
+        right: var(--iza-space-2);
+        width: auto;
+        transform: none;
+    }
+}

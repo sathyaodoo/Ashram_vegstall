@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!--
+        The AppsBar logo and the color blocks contributed by the sibling
+        modules are folded into the single "Backend Theme" block below, so an
+        administrator configures the look of the backend in one place instead
+        of three.
+    -->
+
+    <record id="view_res_config_settings_appsbar_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="iza_web_appsbar.view_res_config_settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='appbar_image']/../.." position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_config_settings_colors_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="iza_web_colors.view_res_config_settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='branding_settings']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//block[@id='branding_settings']" position="after">
+                <block title="Backend Theme" id="theme_settings">
+
+                    <setting
+                        string="Brand Colors"
+                        help="Primary and accent colors of the backend. Every hover, active, soft and text variant is derived from these, in both light and dark mode."
+                    >
+                        <div class="row w-100 mt-2">
+                            <div class="col-6">
+                                <div class="fw-bold mb-2">Light mode</div>
+                                <div class="row">
+                                    <label for="color_brand_light" string="Brand" class="col-8 py-1"/>
+                                    <field name="color_brand_light" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_primary_light" string="Primary" class="col-8 py-1"/>
+                                    <field name="color_primary_light" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold mb-2">Dark mode</div>
+                                <div class="row">
+                                    <label for="color_brand_dark" string="Brand" class="col-8 py-1"/>
+                                    <field name="color_brand_dark" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_primary_dark" string="Primary" class="col-8 py-1"/>
+                                    <field name="color_primary_dark" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting
+                        string="Status Colors"
+                        help="Colors used for success, information, warning and error states."
+                    >
+                        <div class="row w-100 mt-2">
+                            <div class="col-6">
+                                <div class="fw-bold mb-2">Light mode</div>
+                                <div class="row">
+                                    <label for="color_success_light" string="Success" class="col-8 py-1"/>
+                                    <field name="color_success_light" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_info_light" string="Info" class="col-8 py-1"/>
+                                    <field name="color_info_light" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_warning_light" string="Warning" class="col-8 py-1"/>
+                                    <field name="color_warning_light" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_danger_light" string="Danger" class="col-8 py-1"/>
+                                    <field name="color_danger_light" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold mb-2">Dark mode</div>
+                                <div class="row">
+                                    <label for="color_success_dark" string="Success" class="col-8 py-1"/>
+                                    <field name="color_success_dark" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_info_dark" string="Info" class="col-8 py-1"/>
+                                    <field name="color_info_dark" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_warning_dark" string="Warning" class="col-8 py-1"/>
+                                    <field name="color_warning_dark" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                                <div class="row">
+                                    <label for="color_danger_dark" string="Danger" class="col-8 py-1"/>
+                                    <field name="color_danger_dark" class="col-4 p-0 m-0" widget="color"/>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting
+                        string="Navigation Colors"
+                        help="Surfaces of the navigation rail and the application launcher in light mode. Dark mode keeps the accent hue and derives its own surfaces, so contrast stays correct in both."
+                    >
+                        <div class="w-50 row">
+                            <label for="theme_color_appbar_background" string="Rail background" class="d-block w-75 py-2"/>
+                            <field name="theme_color_appbar_background" class="d-block w-25 p-0 m-0" widget="color"/>
+                        </div>
+                        <div class="w-50 row">
+                            <label for="theme_color_appbar_text" string="Rail text" class="d-block w-75 py-2"/>
+                            <field name="theme_color_appbar_text" class="d-block w-25 p-0 m-0" widget="color"/>
+                        </div>
+                        <div class="w-50 row">
+                            <label for="theme_color_appbar_active" string="Rail accent" class="d-block w-75 py-2"/>
+                            <field name="theme_color_appbar_active" class="d-block w-25 p-0 m-0" widget="color"/>
+                        </div>
+                        <div class="w-50 row">
+                            <label for="theme_color_appsmenu_text" string="Launcher text" class="d-block w-75 py-2"/>
+                            <field name="theme_color_appsmenu_text" class="d-block w-25 p-0 m-0" widget="color"/>
+                        </div>
+                        <button
+                            name="action_reset_theme_color_assets"
+                            icon="oi-arrow-right"
+                            type="object"
+                            string="Reset all theme colors"
+                            class="btn-link"
+                        />
+                    </setting>
+
+                    <setting
+                        string="Defaults for New Users"
+                        help="Starting point for users who have not chosen yet. Everyone can still change these in their own preferences."
+                    >
+                        <div class="w-75 row mt-2">
+                            <label for="default_theme_appearance" string="Appearance" class="col-6 py-1"/>
+                            <field name="default_theme_appearance" class="col-6"/>
+                        </div>
+                        <div class="w-75 row">
+                            <label for="default_theme_density" string="Density" class="col-6 py-1"/>
+                            <field name="default_theme_density" class="col-6"/>
+                        </div>
+                        <div class="w-75 row">
+                            <label for="default_sidebar_type" string="Navigation rail" class="col-6 py-1"/>
+                            <field name="default_sidebar_type" class="col-6"/>
+                        </div>
+                    </setting>
+
+                    <setting
+                        string="Logo &amp; Favicon"
+                        company_dependent="1"
+                        help="Shown at the bottom of the navigation rail and in the browser tab."
+                    >
+                        <div class="w-50 row">
+                            <label for="appbar_image" string="Logo" class="o_light_label mb-1"/>
+                            <field name="appbar_image" widget="image" class="ml-4 oe_avatar"/>
+                            <div class="w-100 mt-1"/>
+                            <label for="theme_favicon" string="Favicon" class="o_light_label mb-1"/>
+                            <field name="theme_favicon" widget="image" class="ml-4 oe_avatar"/>
+                        </div>
+                    </setting>
+
+                    <setting
+                        string="Action Toasts"
+                        help="Slide an on-screen note in when a record is created, saved, or changes status. Works on every model, including custom ones."
+                    >
+                        <field name="iza_toast_enabled"/>
+                        <div class="content-group mt16 w-100" invisible="not iza_toast_enabled">
+                            <div class="row mb-2">
+                                <label for="iza_toast_position" class="col-lg-4 o_light_label"/>
+                                <field name="iza_toast_position" class="col-lg-5"/>
+                            </div>
+                            <div class="row mb-2">
+                                <label for="iza_toast_duration" class="col-lg-4 o_light_label"/>
+                                <field name="iza_toast_duration" class="col-lg-5"/>
+                            </div>
+                            <div class="row mb-2">
+                                <label for="iza_toast_status_duration" class="col-lg-4 o_light_label"/>
+                                <field name="iza_toast_status_duration" class="col-lg-5"/>
+                            </div>
+                            <div class="row mb-2">
+                                <label for="iza_toast_excluded_models" class="col-lg-4 o_light_label"/>
+                                <field
+                                    name="iza_toast_excluded_models"
+                                    class="col-lg-5"
+                                    placeholder="mail.compose.message, ir.attachment"
+                                />
+                            </div>
+                            <div class="row">
+                                <span class="col-lg-4 o_light_label">Announce</span>
+                                <div class="col-lg-5">
+                                    <div>
+                                        <field name="iza_toast_on_create" class="me-1"/>
+                                        <label for="iza_toast_on_create" string="New records"/>
+                                    </div>
+                                    <div>
+                                        <field name="iza_toast_on_save" class="me-1"/>
+                                        <label for="iza_toast_on_save" string="Saved changes"/>
+                                    </div>
+                                    <div>
+                                        <field name="iza_toast_on_status" class="me-1"/>
+                                        <label for="iza_toast_on_status" string="Status changes"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting
+                        string="Sign-in Page"
+                        company_dependent="1"
+                        help="The panel beside the sign-in form. It shows the company logo and name over the background below; leave the background empty to fall back to the Apps Launcher image, and empty both for a gradient built from the brand colors."
+                    >
+                        <div class="w-100 row mt-2">
+                            <label for="login_background" string="Background" class="col-4 py-1"/>
+                            <field name="login_background" widget="image" class="col-8 ml-4 w-75"/>
+                        </div>
+                        <div class="w-100 row mt-2">
+                            <label for="login_tagline" string="Tagline" class="col-4 py-1"/>
+                            <field
+                                name="login_tagline"
+                                class="col-8"
+                                placeholder="e.g. Operations, in one place"
+                            />
+                        </div>
+                    </setting>
+
+                    <setting
+                        string="Launcher Background"
+                        company_dependent="1"
+                        help="Optional image behind the application launcher. It is always covered by a scrim so the application labels stay readable."
+                    >
+                        <field name="theme_background_image" widget="image" class="ml-4 w-75"/>
+                    </setting>
+
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

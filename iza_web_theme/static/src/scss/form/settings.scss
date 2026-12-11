@@ -1,0 +1,89 @@
+// ---------------------------------------------------------------------------
+// Settings forms
+// ---------------------------------------------------------------------------
+// `res.config.settings` views are form views with no sheet: Odoo renders them
+// as a tab rail beside a scrolling column of setting boxes. They inherit
+// everything from the files before this one - tokens, fields, labels, buttons -
+// so this only covers the structure that is unique to them.
+//
+// Every module that ships settings uses these same classes, so a custom
+// module's settings page is styled by the same rules as Odoo's own.
+// ---------------------------------------------------------------------------
+
+.o_form_view .settings,
+.o_form_view .o_setting_container {
+
+    // -- Section headings ----------------------------------------------------
+
+    .app_settings_block h2,
+    .o_settings_container + h2,
+    .settings h2 {
+        margin-top: var(--form-spacing-xl);
+        padding-bottom: var(--form-spacing-sm);
+        border-bottom: 1px solid var(--form-border);
+        color: var(--form-text);
+        font-size: var(--form-font-section);
+        font-weight: var(--form-weight-semibold);
+    }
+
+    // -- Setting rows --------------------------------------------------------
+    //
+    // Each box is a switch and its explanation. The hover surface makes the
+    // whole row read as one target, which is how people actually use the page.
+
+    .o_setting_box {
+        padding: var(--form-spacing-md);
+        border-radius: var(--form-radius-md);
+
+        @include iza-transition(background-color);
+
+        &:hover {
+            background-color: var(--form-surface-hover);
+        }
+    }
+
+    // A setting's label is the thing being switched on, so it carries more
+    // weight here than a field label does inside a document.
+    .o_setting_right_pane > .o_form_label,
+    .o_setting_box .o_form_label {
+        color: var(--form-text);
+        font-size: var(--form-font-base);
+        font-weight: var(--form-weight-medium);
+    }
+
+    .o_setting_right_pane .text-muted,
+    .o_setting_right_pane .o_light_label {
+        color: var(--form-text-muted);
+        font-size: var(--form-font-dense);
+    }
+
+    .o_doc_link {
+        color: var(--form-primary-text);
+    }
+}
+
+// -- Tab rail ----------------------------------------------------------------
+
+.o_form_view .settings_tab {
+    background-color: var(--form-surface-sunken);
+    border-right: 1px solid var(--form-border);
+
+    .tab {
+        border-radius: var(--form-radius-sm);
+        color: var(--form-text-secondary);
+
+        @include iza-transition(background-color, color);
+        @include iza-focus-ring(-2px, var(--form-radius-sm));
+
+        &:hover {
+            background-color: var(--form-surface-hover);
+            color: var(--form-text);
+        }
+    }
+
+    .selected {
+        background-color: var(--form-primary-soft);
+        color: var(--form-primary-text);
+        font-weight: var(--form-weight-medium);
+    }
+}

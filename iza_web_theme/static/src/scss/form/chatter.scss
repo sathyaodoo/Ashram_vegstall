@@ -1,0 +1,168 @@
+// ---------------------------------------------------------------------------
+// Chatter and attachments inside a form
+// ---------------------------------------------------------------------------
+// The chatter's own visual language - message rows, composer, followers, the
+// resize handle - lives in `iza_web_chatter`, which owns the component.
+// Repeating any of it here would mean two files deciding the same thing.
+//
+// What belongs to the form system is the seam: how the chatter meets the sheet
+// in each of the two layouts the expand control switches between. Which layout
+// is in force is Odoo's own `mailLayout` decision, steered by
+// `views/form/form_tools.js`; this file only gives each one its proportions.
+//
+// A form with no `<chatter/>` in its arch is untouched by every rule below -
+// none of them match anything that is not rendered.
+// ---------------------------------------------------------------------------
+
+// -- Beside the record -------------------------------------------------------
+//
+// 70 / 30. Odoo sizes the aside from a fixed minimum width, which on a wide
+// screen leaves the chatter narrower than the space can afford and the record
+// wider than it can use.
+//
+// `width` rather than `flex-basis` is deliberate: the drag handle from
+// `iza_web_chatter` writes an inline `width`, and an inline style beats a
+// stylesheet - so someone who resizes the chatter keeps their own width, and
+// 30% is only the starting point.
+//
+// The direction has to be settled here too: Odoo compiles it from the viewport
+// size alone - `flex-nowrap h-100` above XXL, `flex-column` below - so between
+// XL and XXL the chatter would be placed beside the record by `mailLayout` and
+// then stacked again by that class. `:has` is how Odoo itself detects an aside
+// chatter one element away (see mail's own `form_renderer.scss`), so the same
+// test decides it here.
+
+.o_form_renderer:has(> .o-mail-Form-chatter.o-aside) {
+    // `!important` because the competing value is Bootstrap's `.flex-column`
+    // utility, which carries it. There is no selector that outranks a utility
+    // class, so this is the one way to answer it.
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    height: 100%;
+}
+
+.o_form_renderer > .o-mail-Form-chatter.o-aside {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 30%;
+
+    // Below the first, the chatter stops being readable; above the second, the
+    // record is the thing being squeezed.
+    min-width: 340px;
+    max-width: 46%;
+
+    border-left: 1px solid var(--form-border);
+}
+
+// The record takes the rest, and `min-width: 0` is what lets it - without it a
+// wide embedded list would refuse to shrink and push the chatter off screen.
+.o_form_renderer > .o_form_sheet_bg:has(+ .o-mail-Form-chatter.o-aside) {
+    flex: 1 1 0;
+    min-width: 0;
+
+    // The reading-width cap comes off while the chatter is beside the record.
+    // Its job is to stop a sheet stretching across a whole 1920px screen, and
+    // the chatter is already doing that - leaving the cap on only opens a band
+    // of empty page between the sheet and the chatter's edge.
+    .o_form_statusbar,
+    .o_form_sheet {
+        max-width: none;
+    }
+}
+
+// -- Expanded: chatter below the record --------------------------------------
+//
+// `mailLayout` has already moved the chatter out of the aside, so the only
+// thing left is the direction of the renderer itself. Odoo compiles that class
+// from the viewport size alone (`flex-nowrap` above XXL, `flex-column` below),
+// which on a wide screen would still try to put the chatter in a column beside
+// the sheet.
+
+body.iza_form_focus .o_form_view .o_form_renderer {
+    flex-direction: column;
+    flex-wrap: nowrap;
+
+    // `h-100` is the other half of what Odoo compiles onto the renderer above
+    // XXL, and it carries `!important` like every Bootstrap utility. Left in
+    // place it pins the renderer to the viewport, and the record - now a column
+    // item sharing that height with the chatter - is squeezed until its
+    // notebook content is cut off. Releasing the height lets the two stack at
+    // their natural size and `.o_content` scroll them, which is what the
+    // stacked layout does at every other width.
+    height: auto !important;
+
+    // Odoo gives the record `flex: 2 1 990px` at XXL. In its own side-by-side
+    // layout that basis is a *width*, and it is how the 2:1 split is produced.
+    // Stacked, the same declaration becomes a *height*: the record is held at
+    // 990px tall however short the form is, and the difference shows up as a
+    // band of empty page between the record and the chatter. Sized by content
+    // instead, the chatter follows the record immediately.
+    > .o_form_sheet_bg {
+        flex: 0 0 auto;
+
+        // A band of page between the record and the conversation about it.
+        // Expanded, the sheet loses its frame, so without this the chatter's
+        // toolbar sat directly on the sheet's last line and the two read as
+        // one block.
+        padding-bottom: var(--form-spacing-xl);
+    }
+
+    > .o-mail-Form-chatter {
+        width: 100%;
+        max-width: none;
+        border-left: none;
+        border-top: 1px solid var(--form-border);
+    }
+}
+
+// -- Attachments -------------------------------------------------------------
+//
+// Wherever files appear in a form: the chatter's attachment strip, the
+// attachment preview panel a form can open beside the sheet, and the file
+// controls on a binary field. They are supporting material, so they stay
+// compact and quiet rather than competing with the record.
+
+.o-mail-AttachmentList,
+.o_form_view .o-mail-AttachmentList {
+    // Odoo 19 frames every file - card or image - in one container drawn
+    // with the `border` and `rounded-3` utilities. Those are `!important`, so
+    // the tokens are fed through the variables they read rather than fought.
+    .o-mail-AttachmentContainer {
+        --bs-border-color: var(--form-border);
+        --bs-border-radius-lg: var(--form-radius-sm);
+
+        background-color: var(--form-surface);
+
+        @include iza-transition(border-color, box-shadow);
+
+        &:hover {
+            --bs-border-color: var(--form-border-strong);
+            box-shadow: var(--form-shadow-sm);
+        }
+    }
+
+    // Download and delete: revealed on hover in Odoo, so they only need the
+    // theme's tones and a hit area that is comfortable to aim at. Their fill
+    // is a `bg-500` utility, which is left alone.
+    .o-mail-AttachmentButtons button {
+        color: var(--form-text-secondary);
+        border-radius: var(--form-radius-sm);
+
+        @include iza-transition(color);
+        @include iza-focus-ring(-2px, var(--form-radius-sm));
+
+        &:hover {
+            color: var(--form-text);
+        }
+
+        &.o-mail-Attachment-unlink:hover {
+            color: var(--form-danger-text);
+        }
+    }
+}
+
+// The document preview panel a form opens next to the sheet.
+.o_form_view .o_attachment_preview {
+    border-left: 1px solid var(--form-border);
+    background-color: var(--form-surface-sunken);
+}

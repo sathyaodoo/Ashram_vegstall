@@ -1,0 +1,194 @@
+// ---------------------------------------------------------------------------
+// Kanban view
+// ---------------------------------------------------------------------------
+// Cards are records, not chrome: a hairline border, a small radius and no
+// resting shadow. Elevation is reserved for the drag state, where it actually
+// communicates something.
+// ---------------------------------------------------------------------------
+
+// The board canvas.
+//
+// `:not(.o_field_x2many)` is what keeps this off embedded kanbans: an x2many
+// kanban field inside a form carries `o_kanban_view` too, so without the
+// exclusion the page background gets painted over the form sheet and the tab
+// shows two greys - the sheet's surface and a darker rectangle around the
+// records.
+//
+// A standalone board is the page, so it takes the page colour. An embedded one
+// is a field on a sheet, so it stays transparent and the sheet shows through.
+.o_kanban_view:not(.o_field_x2many) {
+    background-color: var(--iza-bg);
+
+    // `.o_content` is the horizontal scroll container, and the renderer inside
+    // it is as wide as all the columns together. A background on the renderer
+    // therefore scrolls away with it: once the board is scrolled right, the
+    // uncovered strip on the right falls through to `.o_content`, which the
+    // theme paints white for every other view.
+    //
+    // The canvas colour belongs on the scroll container, whose own background
+    // stays put while its contents move.
+    > .o_content {
+        background-color: var(--iza-bg);
+    }
+}
+
+// Everything below is shared by standalone and embedded boards: records look
+// like records wherever they are rendered.
+.o_kanban_view {
+    .o_kanban_renderer {
+        background-color: transparent;
+
+        // The drop target a card is dragged over. Odoo mixes it as
+        // `tint-color($o-action, 90%)` - nine parts white - so it lands on
+        // near-white in every scheme, and in dark mode the column under the
+        // pointer turned into a white slab. Redeclared here rather than
+        // fought at the rule below, which carries `!important`.
+        --KanbanColumn__highlight-background: var(--iza-primary-soft);
+        --KanbanColumn__highlight-border: var(--iza-primary);
+    }
+
+    // Columns
+
+    .o_kanban_group {
+        background-color: transparent;
+
+        &.o_column_folded {
+            background-color: var(--iza-surface-sunken);
+        }
+    }
+
+    .o_kanban_header {
+        padding-bottom: var(--iza-space-2);
+
+        // Odoo sizes the column title with the `fs-4 fw-bold` utilities,
+        // which carry !important. It already lands on the emphasis step of the
+        // scale, so it is left alone rather than fought with a counter-
+        // !important; only the tone below is ours.
+        .o_column_title {
+            letter-spacing: 0.01em;
+        }
+
+        .o_column_count,
+        .o_kanban_counter {
+            color: var(--iza-text-secondary);
+            font-size: var(--iza-font-caption);
+            font-weight: var(--iza-weight-medium);
+        }
+    }
+
+    .o_kanban_group_progressbar,
+    .o_kanban_counter_progress {
+        border-radius: var(--iza-radius-pill);
+        background-color: var(--iza-surface-active);
+        overflow: hidden;
+    }
+
+    // Cards
+
+    // `:not(.o_kanban_ghost)` matters: Odoo pads each row with invisible
+    // ghost records to keep the grid aligned, and giving those a border
+    // and a surface turns them into rows of empty boxes.
+    .o_kanban_record:not(.o_kanban_ghost) {
+        margin-bottom: var(--iza-space-2);
+        // Through Odoo's variables, not `padding`: full-height card images
+        // (`o_kanban_aside_full`) bleed to the edge using the same variables.
+        --KanbanRecord-padding-v: var(--iza-space-3);
+        --KanbanRecord-padding-h: var(--iza-space-3);
+        border: 1px solid var(--iza-border);
+        border-radius: var(--iza-radius-md);
+        background-color: var(--iza-surface);
+        color: var(--iza-text);
+        box-shadow: none;
+
+        @include iza-transition(border-color, box-shadow, transform);
+        @include iza-focus-ring(2px, var(--iza-radius-md));
+
+        &:hover {
+            border-color: var(--iza-border-strong);
+            box-shadow: var(--iza-shadow-sm);
+        }
+
+        &.o_dragged,
+        &.ui-sortable-helper {
+            border-color: var(--iza-primary);
+            box-shadow: var(--iza-shadow-lg);
+        }
+
+        // Hierarchy inside a card: one strong primary value, quiet metadata.
+
+        .o_kanban_record_title,
+        .o_kanban_record_headings strong {
+            color: var(--iza-text);
+            font-size: var(--iza-font-base);
+            font-weight: var(--iza-weight-semibold);
+            line-height: 1.35;
+        }
+
+        .o_kanban_record_subtitle,
+        .o_kanban_record_body {
+            color: var(--iza-text-secondary);
+            font-size: var(--iza-font-dense);
+        }
+
+        .o_kanban_record_bottom {
+            margin-top: var(--iza-space-2);
+            padding-top: var(--iza-space-2);
+            border-top: 1px solid var(--iza-border);
+            color: var(--iza-text-secondary);
+            font-size: var(--iza-font-caption);
+        }
+
+        // The color strip stays a strip - not a tinted card.
+        &.oe_kanban_color_0 {
+            border-left-color: var(--iza-border);
+        }
+    }
+
+    // Status pills inside cards
+
+    .o_status {
+        box-shadow: none;
+    }
+
+    // Quick create
+
+    .o_kanban_quick_create {
+        border: 1px solid var(--iza-primary);
+        border-radius: var(--iza-radius-md);
+        background-color: var(--iza-surface);
+        box-shadow: var(--iza-shadow-md);
+    }
+
+    // Column ghost / add column
+
+    .o_column_quick_create.o_quick_create_folded {
+        color: var(--iza-text-secondary);
+
+        &:hover {
+            color: var(--iza-primary-text);
+        }
+    }
+}
+
+// Embedded boards
+//
+// An x2many kanban sits directly on the form sheet, so its records share the
+// sheet's own surface and would read as a flat area with hairlines drawn on it.
+// The raised surface separates them again. In light mode raised and surface are
+// the same white, so nothing changes there - the border already does the work;
+// in dark mode this is the step that makes each record legible as a card.
+
+.o_kanban_view.o_field_x2many .o_kanban_record:not(.o_kanban_ghost) {
+    background-color: var(--iza-surface-raised);
+}
+
+// Responsive
+//
+// Cards go full width once columns stop fitting side by side.
+
+@include media-breakpoint-down(md) {
+    .o_kanban_view .o_kanban_record {
+        width: 100%;
+        margin-inline: 0;
+    }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Odoo only renders footer cells up to the last column with a total,
+         so the totals row stops short wherever that column is not the last
+         one. Its background is transparent in core, so nobody notices; the
+         theme gives the footer a surface, which then ends mid-row. One empty
+         cell spanning the remaining columns completes it. -->
+    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//tfoot/tr/td[@t-foreach='getAggregateColumns()']" position="after">
+            <td t-if="getGroupPagerCellColspan() > 0" t-att-colspan="getGroupPagerCellColspan()"/>
+        </xpath>
+    </t>
+
+</templates>

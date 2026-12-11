@@ -1,0 +1,45 @@
+// ---------------------------------------------------------------------------
+// Navigation colors
+// ---------------------------------------------------------------------------
+// The four `$iza_color_*` declarations below are rewritten in place by
+// `res.config.settings` (Settings > General Settings > Backend Theme). Keep
+// them on a single line and never repeat a name elsewhere in this file.
+//
+// They configure the *light* navigation rail; dark mode derives its own
+// surfaces from the dark ramp and only carries the accent hue over, so a
+// light-mode brand choice can never wreck dark-mode contrast.
+// ---------------------------------------------------------------------------
+
+// Colors
+
+$iza_color_appsmenu_text: #172033;
+$iza_color_appbar_text: #475467;
+$iza_color_appbar_active: #2C6ECB;
+$iza_color_appbar_background: #FFFFFF;
+
+// Legacy aliases
+//
+// Kept because other IZA modules and third-party overrides read them.
+
+$iza-appsmenu-color: $iza_color_appsmenu_text;
+$iza-appbar-color: $iza_color_appbar_text;
+$iza-appbar-background: $iza_color_appbar_background;
+
+// The rail accent follows the brand until somebody chooses otherwise.
+//
+// It used to be an independent colour, which meant changing the brand in
+// Settings moved every button, link and selection in the product but left the
+// navigation rail on the blue this module happens to ship with - and in dark
+// mode, where the dark rail derives its accent from this same value, the
+// mismatch was unmissable.
+//
+// So while the setting still holds the shipped colour - that is, nobody has
+// picked a navigation accent - the brand primary is used instead, and the rail
+// moves with the brand in both schemes. Choosing any other colour in Settings
+// pins the rail to that choice, which is what the setting is for.
+$iza-appbar-active-shipped: #2C6ECB;
+$iza-appbar-active: if(
+    $iza_color_appbar_active == $iza-appbar-active-shipped,
+    $iza-primary,
+    $iza_color_appbar_active
+);
