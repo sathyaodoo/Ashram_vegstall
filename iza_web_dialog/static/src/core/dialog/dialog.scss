@@ -1,0 +1,139 @@
+// ---------------------------------------------------------------------------
+// Dialogs
+// ---------------------------------------------------------------------------
+// Radius, elevation and backdrop come from the Bootstrap variables mapped in
+// iza_web_colors; what is left here is the header/body/footer rhythm and the
+// two controls this module adds.
+// ---------------------------------------------------------------------------
+
+.modal .modal-content {
+    border: 1px solid var(--iza-border);
+    overflow: hidden;
+}
+
+.modal-header {
+    align-items: center;
+    gap: var(--iza-space-2);
+    padding: var(--iza-space-3) var(--iza-space-4);
+    border-bottom: 1px solid var(--iza-border);
+    background-color: var(--iza-surface-raised);
+
+    .modal-title {
+        color: var(--iza-text);
+        font-size: var(--iza-font-emphasis);
+        font-weight: var(--iza-weight-semibold);
+        letter-spacing: -0.005em;
+    }
+}
+
+.modal-body {
+    padding: var(--iza-space-4);
+    color: var(--iza-text);
+}
+
+// Action hierarchy: the confirming action sits last and filled, everything
+// else stays quiet and to its left.
+//
+// No tint of its own. The header already sits on the same surface as the body,
+// so colouring only the footer made it the one band in the dialog that did not
+// belong to the card - and in dark mode the sunken token is two steps below the
+// dialog, which reads as a hole punched through it rather than a footer. The
+// rule separating the actions from the content is the border, which is all it
+// needs to be.
+.modal-footer {
+    gap: var(--iza-space-2);
+    padding: var(--iza-space-3) var(--iza-space-4);
+    border-top: 1px solid var(--iza-border);
+    background-color: transparent;
+
+    > * {
+        margin: 0;
+    }
+}
+
+// Header controls
+
+// Bootstrap draws the close cross as a background image with its fill baked in,
+// so the `color` the button carries never reaches the glyph: it stays black,
+// which on a dark header is a cross nobody can see. The image is rebuilt here
+// in the theme's own ink.
+//
+// A Sass interpolation rather than a CSS custom property because a data URI
+// cannot read one - but the stylesheet is compiled once per scheme, so light and
+// dark each bake in the colour that is right for them.
+$iza-close-cross: "M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z";
+
+@function iza-close-icon($color) {
+    @return escape-svg(
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$color}'><path d='#{$iza-close-cross}'/></svg>")
+    );
+}
+
+.modal-header {
+    .btn-close,
+    .iza_btn_dialog_size,
+    .o_expand_button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border-radius: var(--iza-radius-sm);
+        color: var(--iza-text-secondary);
+        opacity: 1;
+
+        @include iza-transition(background-color, color);
+        @include iza-focus-ring(1px, var(--iza-radius-sm));
+
+        &:hover {
+            background-color: var(--iza-surface-hover);
+            color: var(--iza-text);
+        }
+    }
+
+    // The two icon-font buttons beside it take their colour from `color`
+    // directly; only the cross needs its artwork swapped, and it follows the
+    // same two tones so the three controls stay one set.
+    .btn-close {
+        --btn-close-bg: #{iza-close-icon($iza-text-secondary)};
+
+        &:hover {
+            --btn-close-bg: #{iza-close-icon($iza-text)};
+        }
+    }
+
+    .iza_btn_dialog_size .fa {
+        font-size: var(--iza-font-base);
+    }
+}
+
+// A form or list inside a dialog is already framed by the dialog itself.
+
+.modal .o_form_view .o_form_sheet {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.modal .o_form_view .o_form_sheet_bg {
+    background-color: var(--iza-surface-raised);
+}
+
+// Responsive
+//
+// Full-screen dialogs on phones: a centred card with margins wastes the little
+// height an on-screen keyboard leaves.
+
+@include media-breakpoint-down(sm) {
+    .modal .modal-dialog:not(.modal-fullscreen) {
+        max-width: none;
+        margin: 0;
+
+        .modal-content {
+            min-height: 100vh;
+            border: 0;
+            border-radius: 0;
+        }
+    }
+}
