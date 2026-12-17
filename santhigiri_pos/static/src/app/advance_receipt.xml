@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Booking: ADVANCE RECEIPT. Delivery: one bill with the advance deducted. -->
+    <t t-name="santhigiri_pos.OrderReceiptAdvance" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//ReceiptHeader" position="after">
+            <t t-set="adv" t-value="advance"/>
+            <div t-if="adv" class="santhigiri-advance-head text-center pt-3">
+                <div t-if="adv.kind === 'book'" class="fw-bolder fs-4">ADVANCE RECEIPT</div>
+                <div t-elif="adv.kind === 'cancel'" class="fw-bolder fs-4">ADVANCE REFUND</div>
+                <div t-if="adv.ref">Advance order <span class="fw-bolder" t-esc="adv.ref"/></div>
+            </div>
+        </xpath>
+
+        <!-- Booking: the items booked instead of the single "Advance Payment" line. -->
+        <xpath expr="//OrderDisplay" position="attributes">
+            <attribute name="t-if">!advanceBookingItems</attribute>
+        </xpath>
+        <xpath expr="//OrderDisplay" position="after">
+            <div t-if="advanceBookingItems" class="santhigiri-advance-items">
+                <div class="fw-bolder pb-1">Items booked</div>
+                <div t-foreach="advanceBookingItems" t-as="item" t-key="item_index" class="d-flex gap-2">
+                    <span><t t-esc="item.qty"/> x <t t-esc="item.name"/></span>
+                    <span class="ms-auto font-monospace" t-out="formatCurrency(item.amount)"/>
+                </div>
+                <div t-if="adv.delivery" class="d-flex pt-2">
+                    <span>Delivery</span>
+                    <span class="ms-auto fw-bolder" t-esc="adv.delivery"/>
+                </div>
+                <div t-if="adv.note" class="pt-1 text-break">Note: <t t-esc="adv.note"/></div>
+            </div>
+        </xpath>
+
+        <!-- Delivery: the advance is shown under the total, not as an item. -->
+        <xpath expr="//Orderline" position="attributes">
+            <attribute name="t-if">!hideAdvanceLine(line)</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-receipt-taxes')]//span[@t-out='formatCurrency(order.priceExcl)']" position="attributes">
+            <attribute name="t-out">formatCurrency(order.priceExcl + advanceDeducted)</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('receipt-total')]" position="attributes">
+            <attribute name="t-if">!advanceDelivery and !advanceBookingItems</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('receipt-total')]" position="after">
+            <t t-if="advanceDelivery">
+                <div class="pos-receipt-amount receipt-total fw-bolder">
+                    <span class="label-total">Total</span>
+                    <span t-out="formatCurrency(order.priceIncl + advanceDeducted)" class="pos-receipt-right-align font-monospace"/>
+                </div>
+                <div class="pos-receipt-amount santhigiri-advance-less">
+                    <span>Less: Advance paid<t t-if="adv.bookingRef"> (<t t-esc="adv.bookingRef"/>)</t></span>
+                    <span t-out="formatCurrency(-advanceDeducted)" class="pos-receipt-right-align font-monospace"/>
+                </div>
+                <div class="pos-receipt-amount santhigiri-advance-balance fw-bolder">
+                    <span>Balance</span>
+                    <span t-out="formatCurrency(order.priceIncl)" class="pos-receipt-right-align font-monospace"/>
+                </div>
+            </t>
+            <t t-if="advanceBookingItems">
+                <div t-if="adv.total !== undefined" class="pos-receipt-amount santhigiri-advance-total">
+                    <span>Order total</span>
+                    <span t-out="formatCurrency(adv.total)" class="pos-receipt-right-align font-monospace"/>
+                </div>
+                <div class="pos-receipt-amount receipt-total fw-bolder">
+                    <span>Advance received</span>
+                    <span t-out="formatCurrency(order.priceIncl)" class="pos-receipt-right-align font-monospace"/>
+                </div>
+                <div t-if="adv.balance !== undefined" class="pos-receipt-amount santhigiri-advance-balance fw-bolder">
+                    <span>Balance on delivery</span>
+                    <span t-out="formatCurrency(adv.balance)" class="pos-receipt-right-align font-monospace"/>
+                </div>
+            </t>
+        </xpath>
+
+        <!-- Not a tax invoice: no "Need an invoice?" code on the advance receipt. -->
+        <xpath expr="//div[hasclass('pos-receipt-qr')]" position="attributes">
+            <attribute name="t-if" add="!advanceIsBooking" separator=" and "/>
+        </xpath>
+        <xpath expr="//div[hasclass('before-footer')]" position="after">
+            <div t-if="advanceIsBooking" class="santhigiri-advance-footer text-center pt-3">
+                This is a receipt for the advance, not a tax invoice.
+                The bill is given on delivery. Please bring this receipt.
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Order panel: full amount on an advance delivery, then advance and balance. -->
+    <t t-name="santhigiri_pos.OrderDisplayAdvance" t-inherit="point_of_sale.OrderDisplay" t-inherit-mode="extension">
+        <xpath expr="//span[hasclass('subtotal')]" position="attributes">
+            <attribute name="t-esc">advanceDelivery ? advanceDelivery.totalExcl : order.currencyDisplayPriceExcl</attribute>
+        </xpath>
+        <xpath expr="//span[hasclass('total')]" position="attributes">
+            <attribute name="t-esc">advanceDelivery ? advanceDelivery.total : order.currencyDisplayPriceIncl</attribute>
+        </xpath>
+        <xpath expr="//span[hasclass('total')]/.." position="after">
+            <t t-if="advanceDelivery">
+                <div class="santhigiri-advance-less d-flex justify-content-between w-100 fs-6 text-muted">
+                    <span>Less: Advance paid<t t-if="advanceDelivery.ref"> (<t t-esc="advanceDelivery.ref"/>)</t></span>
+                    <span t-esc="advanceDelivery.advance"/>
+                </div>
+                <div class="santhigiri-advance-balance d-flex justify-content-between w-100 fs-4">
+                    <span>Balance</span>
+                    <span t-esc="advanceDelivery.balance"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+    <!-- Orders list: tell the advance bills apart. -->
+    <t t-name="santhigiri_pos.TicketScreenAdvance" t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+        <xpath expr="//div[@id='order-tags']" position="after">
+            <t t-set="advTag" t-value="advanceTag(order)"/>
+            <div t-if="advTag" class="badge rounded text-bg-warning santhigiri-advance-tag" style="font-size: 0.75rem !important;"
+                 t-esc="advTag"/>
+        </xpath>
+        <xpath expr="//t[@t-esc='getTotal(order)']/.." position="after">
+            <div t-if="advanceDeliveryNote(order)" class="small text-muted santhigiri-advance-paid-note"
+                 t-esc="advanceDeliveryNote(order)"/>
+        </xpath>
+    </t>
+</templates>

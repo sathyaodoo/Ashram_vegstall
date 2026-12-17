@@ -3,6 +3,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import format_date, formatLang
 
 from .due_status import DUE_STATUS_SELECTION, compute_due_status
 from .fy_sequence import next_number
@@ -130,6 +131,12 @@ class StoresRequisition(models.Model):
     fully_issued = fields.Boolean(
         string='Fully Issued', compute='_compute_fully_issued', store=True,
     )
+    open_request_warning = fields.Html(
+        string='Already Requested', compute='_compute_open_request_warning',
+        sanitize=False,
+        help='Other requisitions of this department for the same items that '
+             'are not fully issued yet.',
+    )
 
     _name_company_uniq = models.Constraint(
         'unique(name, company_id)',
@@ -152,6 +159,58 @@ class StoresRequisition(models.Model):
             requisition.has_shortfall = any(
                 line.shortfall_qty > 0 for line in requisition.line_ids
             )
+
+    #: Requisitions in these states are still waiting for (part of) their items.
+    OPEN_REQUEST_STATES = ('submitted', 'approved', 'part_issued')
+
+    @api.depends('line_ids.product_id', 'department_id', 'company_id', 'state')
+    def _compute_open_request_warning(self):
+        """Warn when an item asked for here is still pending on another
+        requisition of the same department: 10 kg requested, 5 kg issued,
+        5 kg still to come."""
+        Line = self.env['stores.requisition.line']
+        for requisition in self:
+            # Unsaved lines read as archived (their ``active`` follows the
+            # requisition, not saved yet): count them too.
+            products = requisition.with_context(active_test=False).line_ids.product_id
+            if (not products or not requisition.department_id
+                    or requisition.state in ('issued', 'rejected', 'cancel')):
+                requisition.open_request_warning = False
+                continue
+            domain = [
+                ('product_id', 'in', products.ids),
+                ('department_id', '=', requisition.department_id.id),
+                ('company_id', '=', requisition.company_id.id),
+                ('state', 'in', self.OPEN_REQUEST_STATES),
+                ('pending_qty', '>', 0),
+            ]
+            if requisition._origin.id:
+                domain.append(('requisition_id', '!=', requisition._origin.id))
+            others = Line.search(domain, order='product_id, id')
+            if not others:
+                requisition.open_request_warning = False
+                continue
+            state_names = dict(self._fields['state']._description_selection(self.env))
+            rows = Markup('').join(
+                Markup('<li><b>%s</b>: %s on <b>%s</b> (%s, %s): %s %s requested, '
+                       '%s %s issued, <b>%s %s still to be issued</b></li>') % (
+                    line.product_id.display_name,
+                    _('already requested'),
+                    line.requisition_id.name,
+                    state_names.get(line.state, line.state),
+                    format_date(self.env, line.requisition_id.date),
+                    formatLang(self.env, line.requested_qty, dp='Product Unit'),
+                    line.product_uom_id.name,
+                    formatLang(self.env, line.issued_qty, dp='Product Unit'),
+                    line.product_uom_id.name,
+                    formatLang(self.env, line.pending_qty, dp='Product Unit'),
+                    line.product_uom_id.name,
+                )
+                for line in others
+            )
+            requisition.open_request_warning = Markup(
+                '<div class="fw-bold mb-1">%s</div><ul class="mb-0">%s</ul>'
+            ) % (_('Already requested and not fully issued yet:'), rows)
 
     @api.depends('line_ids.requested_qty', 'line_ids.issued_qty')
     def _compute_fully_issued(self):
