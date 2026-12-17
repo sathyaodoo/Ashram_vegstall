@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import json
+
 from odoo import _, api, fields, models
 from odoo.tools.misc import formatLang
 
@@ -71,11 +73,84 @@ class PosOrder(models.Model):
     control_refund_reason_id = fields.Many2one('pos.control.reason', string='Refund Reason')
     control_refund_note = fields.Char(string='Refund Note')
     control_log_ids = fields.One2many('pos.control.log', 'order_id', string='Control Log')
+    # Advance orders: what the counter asked for (JSON), and the advance order
+    # it led to, set here when the order is paid.
+    advance_data = fields.Text(copy=False)
+    advance_order_id = fields.Many2one('pos.advance.order', string='Advance Order', readonly=True,
+                                       copy=False, index='btree_not_null')
+    # Printed on the advance receipt / delivery bill (ADV/2026/0001).
+    advance_ref = fields.Char(related='advance_order_id.name', string='Advance Order No.')
+    # Delivery bill: items at full price, then -advance. Odoo's total is the
+    # balance taken at delivery; show the full amount next to it.
+    advance_deducted = fields.Monetary(string='Less: Advance Paid', compute='_compute_advance_amounts',
+                                       store=True, currency_field='currency_id')
+    amount_full = fields.Monetary(string='Order Total', compute='_compute_advance_amounts', store=True,
+                                  currency_field='currency_id',
+                                  help="Full amount of the items, before the advance paid earlier is taken off.")
+    advance_balance = fields.Monetary(related='amount_total', string='Balance')
+
+    @api.depends('lines.price_subtotal_incl', 'lines.product_id', 'amount_total')
+    def _compute_advance_amounts(self):
+        product = self.env['pos.config']._advance_product()
+        for order in self:
+            advance_lines = order.lines.filtered(lambda line: product and line.product_id == product)
+            deducted = 0.0
+            # Only a delivery bill: it holds other items and a minus advance line.
+            if advance_lines and order.lines - advance_lines:
+                deducted = -sum(line.price_subtotal_incl for line in advance_lines
+                                if line.price_subtotal_incl < 0)
+            order.advance_deducted = deducted
+            order.amount_full = order.amount_total + deducted
+
+    @api.model
+    def _process_order(self, order, existing_order):
+        # Set by the server only.
+        order.pop('advance_order_id', None)
+        order.pop('advance_ref', None)
+        order.pop('advance_deducted', None)
+        order.pop('amount_full', None)
+        order.pop('advance_balance', None)
+        return super()._process_order(order, existing_order)
 
     def action_pos_order_paid(self):
         result = super().action_pos_order_paid()
         self._control_create_logs()
+        self._advance_process()
         return result
+
+    def _advance_lines(self):
+        product = self.env['pos.config']._advance_product()
+        return self.lines.filtered(lambda line: product and line.product_id == product)
+
+    def _advance_lines_amount(self):
+        return sum(self._advance_lines().mapped('price_subtotal_incl'))
+
+    def _advance_process(self):
+        Advance = self.env['pos.advance.order']
+        for order in self:
+            if order.advance_order_id or not order.advance_data:
+                continue
+            try:
+                data = json.loads(order.advance_data)
+            except ValueError:
+                continue
+            action = data.get('action')
+            amount = order.currency_id.round(order._advance_lines_amount())
+            # The bill must still carry its advance line: +advance when booking,
+            # -advance when delivering or refunding.
+            if (action == 'book' and amount <= 0) or (action in ('settle', 'cancel') and amount >= 0):
+                continue
+            if action == 'book':
+                order.advance_order_id = Advance._book_from_pos(order, data)
+                continue
+            advance = Advance.browse(data.get('id')).exists()
+            if not advance:
+                continue
+            order.advance_order_id = advance
+            if action == 'settle':
+                advance._settle_from_pos(order)
+            elif action == 'cancel':
+                advance._cancel_from_pos(order, data.get('reason_id'), data.get('note'))
 
     def _control_create_logs(self):
         Log = self.env['pos.control.log'].sudo()

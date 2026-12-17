@@ -63,6 +63,11 @@
                     on <field name="rejected_on" readonly="1" class="oe_inline"/>:
                     <field name="reject_reason" readonly="1" class="oe_inline"/>
                 </div>
+                <div class="alert alert-warning mb-0 rounded-0 border-0 o_stores_open_request" role="alert"
+                     invisible="not open_request_warning">
+                    <i class="fa fa-exclamation-triangle me-1" title="Already requested"/>
+                    <field name="open_request_warning" readonly="1" class="d-inline-block"/>
+                </div>
                 <div class="alert alert-info mb-0 rounded-0 border-0" role="alert"
                      invisible="state not in ('approved', 'part_issued') or not has_shortfall">
                     <i class="fa fa-info-circle me-1" title="Shortfall"/>

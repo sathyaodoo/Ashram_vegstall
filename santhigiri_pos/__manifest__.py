@@ -27,6 +27,13 @@ Odoo 19 Community core only. For every counter (Restaurant, Supermarket).
 * Points scheme (Odoo loyalty): a reward can need a minimum bill and be
   used once per bill; points can be whole points only, and order types
   (Swiggy / Zomato) can be left out of the scheme.
+* Advance orders, all in the POS (no Sales Order): ring up the items, then
+  Actions > *Advance Order*: customer, delivery date and the advance, paid
+  now. On delivery, Actions > *Advance Orders* loads the items less the
+  advance and the customer pays the balance; *Cancel* refunds the advance
+  with a reason. The advance sits in *Advance from Customers* (a liability)
+  until delivery; GST is on the items when delivered. Point of Sale >
+  Orders > Advance Orders; Reporting > Advance Orders: Items to Make.
 * One sales journal per counter: scripts/setup_pos_controls.py (also sets Ask Reference on Card / UPI).
 """,
     'author': 'Oskloud',
@@ -39,13 +46,18 @@ Odoo 19 Community core only. For every counter (Restaurant, Supermarket).
         'santhigiri_masters',
         # Points scheme: minimum bill, once per bill, whole points.
         'pos_loyalty',
+        # India bills (GST header, HSN): the advance receipt turns its
+        # "Tax Invoice" header off, so load after it.
+        'l10n_in_pos',
     ],
     'data': [
         'security/ir.model.access.csv',
         'data/pos_control_reason_data.xml',
+        'data/advance_order_data.xml',
         'views/pos_control_views.xml',
         'views/pos_views.xml',
         'views/loyalty_views.xml',
+        'views/pos_advance_order_views.xml',
     ],
     'assets': {
         'point_of_sale._assets_pos': [

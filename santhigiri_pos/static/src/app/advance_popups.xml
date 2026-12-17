@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="santhigiri_pos.AdvanceBookingPopup">
+        <Dialog size="'lg'" title.translate="Advance Order">
+            <div class="mb-3">
+                <div class="fw-bold fs-4" t-esc="props.partnerName"/>
+                <ul class="list-unstyled mb-0 mt-2">
+                    <li t-foreach="props.items" t-as="item" t-key="item_index" class="py-1 border-bottom"
+                        t-esc="item"/>
+                </ul>
+            </div>
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-6">
+                    <label class="form-label fw-bold">Delivery</label>
+                    <input type="datetime-local" class="form-control form-control-lg advance-delivery"
+                           t-model="state.delivery"/>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-bold">Advance paid now</label>
+                    <input type="number" min="0" step="any" inputmode="decimal"
+                           class="form-control form-control-lg advance-amount" t-model="state.amount"
+                           placeholder="0.00"/>
+                </div>
+                <div class="col-12">
+                    <input type="text" class="form-control form-control-lg advance-note" t-model="state.note"
+                           placeholder="Note (optional): packing, address, instructions..."/>
+                </div>
+            </div>
+            <table class="table table-sm mt-3 mb-0 fs-5">
+                <tr><td>Order total</td><td class="text-end" t-esc="format(props.total)"/></tr>
+                <tr><td>Advance now</td><td class="text-end" t-esc="format(amount)"/></tr>
+                <tr class="fw-bold"><td>Balance on delivery</td>
+                    <td class="text-end advance-balance" t-esc="format(balance)"/></tr>
+            </table>
+            <div t-if="error and state.amount !== ''" class="text-danger mt-2" t-esc="error"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg lh-lg" t-att-disabled="error" t-on-click="confirm">
+                    Take Advance
+                </button>
+                <button class="btn btn-secondary btn-lg lh-lg" t-on-click="props.close">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="santhigiri_pos.AdvanceOrdersPopup">
+        <Dialog size="'xl'" title.translate="Advance Orders">
+            <input type="text" class="form-control form-control-lg mb-3 advance-search" t-model="state.search"
+                   placeholder="Search: phone, name, reference, item..."/>
+            <div t-if="!advances.length" class="text-muted p-3 text-center">No booked advance orders.</div>
+            <div t-foreach="advances" t-as="advance" t-key="advance.id"
+                 class="advance-order-row d-flex flex-wrap align-items-center gap-3 border-bottom py-2">
+                <div class="flex-grow-1" style="min-width: 260px">
+                    <div class="fw-bold">
+                        <t t-esc="advance.partner_name"/>
+                        <span class="text-muted ms-2" t-esc="advance.phone"/>
+                    </div>
+                    <div>
+                        <span t-att-class="isLate(advance) ? 'text-danger fw-bold' : ''"
+                              t-esc="formatDate(advance.delivery_date)"/>
+                        <span class="text-muted ms-2" t-esc="advance.name"/>
+                    </div>
+                    <div class="small" t-esc="itemsText(advance)"/>
+                    <div t-if="advance.note" class="small fst-italic" t-esc="advance.note"/>
+                </div>
+                <div class="text-end" style="min-width: 170px">
+                    <div class="small text-muted">Total <t t-esc="format(advance.amount_total)"/></div>
+                    <div class="small text-muted">Advance <t t-esc="format(advance.advance_amount)"/></div>
+                    <div class="fw-bold">Balance <t t-esc="format(advance.balance)"/></div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary btn-lg advance-deliver"
+                            t-on-click="() => this.choose('settle', advance)">Deliver</button>
+                    <button class="btn btn-secondary btn-lg advance-cancel"
+                            t-on-click="() => this.choose('cancel', advance)">Cancel</button>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary btn-lg lh-lg" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="santhigiri_pos.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='props.showRemainingButtons']/div/button[hasclass('o_pricelist_button')]"
+               position="before">
+            <button t-if="pos.config.advance_product_id" t-att-class="buttonClass"
+                    class="o_advance_order_button" t-on-click="() => this.pos.bookAdvanceOrder()">
+                <i class="fa fa-calendar-plus-o me-1" role="img"/> Advance Order
+            </button>
+            <button t-if="pos.config.advance_product_id" t-att-class="buttonClass"
+                    class="o_advance_orders_button" t-on-click="() => this.pos.openAdvanceOrders()">
+                <i class="fa fa-calendar-check-o me-1" role="img"/> Advance Orders
+            </button>
+        </xpath>
+    </t>
+
+</templates>

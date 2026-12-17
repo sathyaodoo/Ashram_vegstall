@@ -23,10 +23,41 @@
             <xpath expr="//field[@name='payment_ids']/list/field[@name='amount']" position="after">
                 <field name="payment_ref_no" string="Reference" optional="show"/>
             </xpath>
+            <!-- Advance delivery: full total, less the advance, then the balance paid. -->
+            <xpath expr="//group[@name='order_total']/field[@name='amount_total']" position="attributes">
+                <attribute name="invisible">advance_deducted</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_total']/field[@name='amount_total']" position="after">
+                <field name="advance_deducted" invisible="1"/>
+                <field name="amount_full" string="Total" class="h3" widget="monetary" invisible="not advance_deducted"/>
+                <label for="advance_deducted" invisible="not advance_deducted"/>
+                <div class="text-end" invisible="not advance_deducted">
+                    - <field name="advance_deducted" nolabel="1" widget="monetary" class="oe_inline"/>
+                    <span class="text-muted ms-1">(<field name="advance_ref" nolabel="1" class="oe_inline"/>)</span>
+                </div>
+                <field name="advance_balance" class="h3" widget="monetary" invisible="not advance_deducted"/>
+            </xpath>
             <xpath expr="//page[@name='extra']//group[@name='other_information']" position="inside">
                 <field name="is_refund" invisible="1"/>
                 <field name="control_refund_reason_id" invisible="not is_refund" readonly="1"/>
                 <field name="control_refund_note" invisible="not is_refund" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Orders list: full order total first; the amount collected (summed) after. -->
+    <record id="view_pos_order_tree" model="ir.ui.view">
+        <field name="name">pos.order.list.santhigiri.advance</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_total']" position="before">
+                <field name="amount_full" widget="monetary" decoration-bf="1"/>
+            </xpath>
+            <xpath expr="//field[@name='amount_total']" position="attributes">
+                <attribute name="string">Collected</attribute>
+                <attribute name="decoration-bf">0</attribute>
+                <attribute name="optional">show</attribute>
             </xpath>
         </field>
     </record>

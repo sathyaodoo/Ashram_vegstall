@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_advance_order_rule_company" model="ir.rule">
+        <field name="name">Advance orders: own companies</field>
+        <field name="model_id" ref="model_pos_advance_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="pos_advance_order_view_list" model="ir.ui.view">
+        <field name="name">pos.advance.order.list</field>
+        <field name="model">pos.advance.order</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="state == 'cancelled'" decoration-success="state == 'delivered'">
+                <field name="delivery_date"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone" optional="show"/>
+                <field name="config_id" optional="show"/>
+                <field name="employee_id" optional="hide"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="advance_amount" sum="Advance"/>
+                <field name="balance" sum="Balance"/>
+                <field name="state" widget="badge" decoration-info="state == 'booked'"
+                       decoration-success="state == 'delivered'"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_advance_order_view_form" model="ir.ui.view">
+        <field name="name">pos.advance.order.form</field>
+        <field name="model">pos.advance.order</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'booked'">
+                        Delivered and settled at the counter: <b>Advance Orders</b> in the POS menu (⋮).
+                        Cancelling there refunds the advance.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="phone"/>
+                            <field name="delivery_date"/>
+                            <field name="config_id"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="amount_total"/>
+                            <field name="advance_amount"/>
+                            <field name="balance"/>
+                            <field name="booking_order_id"/>
+                            <field name="settle_order_id" invisible="not settle_order_id"/>
+                            <field name="cancel_order_id" invisible="not cancel_order_id"/>
+                            <field name="cancel_reason_id" invisible="not cancel_reason_id"/>
+                            <field name="cancel_note" invisible="not cancel_note"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="qty"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="price_subtotal_incl" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Instructions for the order..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_advance_order_view_search" model="ir.ui.view">
+        <field name="name">pos.advance.order.search</field>
+        <field name="model">pos.advance.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="line_ids" string="Item" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="booked" string="Booked" domain="[('state', '=', 'booked')]"/>
+                <filter name="delivered" string="Delivered" domain="[('state', '=', 'delivered')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="delivery_date" string="Delivery" date="delivery_date"/>
+                <group>
+                    <filter name="group_delivery" string="Delivery Day" context="{'group_by': 'delivery_date:day'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_config" string="Counter" context="{'group_by': 'config_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- What to make for the booked orders, by day (kitchen / bakery planning). -->
+    <record id="pos_advance_order_line_view_list" model="ir.ui.view">
+        <field name="name">pos.advance.order.line.list</field>
+        <field name="model">pos.advance.order.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="delivery_date"/>
+                <field name="advance_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="qty" sum="Total"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_advance_order_line_view_search" model="ir.ui.view">
+        <field name="name">pos.advance.order.line.search</field>
+        <field name="model">pos.advance.order.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="advance_id"/>
+                <filter name="booked" string="Booked" domain="[('state', '=', 'booked')]"/>
+                <filter name="delivery_date" string="Delivery" date="delivery_date"/>
+                <group>
+                    <filter name="group_day" string="Delivery Day" context="{'group_by': 'delivery_date:day'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pos_advance_order_action" model="ir.actions.act_window">
+        <field name="name">Advance Orders</field>
+        <field name="res_model">pos.advance.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_booked': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No advance orders</p>
+            <p>Booked at the counter: ring up the items, then ⋮ › <b>Advance Order</b>.
+               The customer pays an advance now and the balance on delivery.</p>
+        </field>
+    </record>
+
+    <record id="pos_advance_order_line_action" model="ir.actions.act_window">
+        <field name="name">Items to Make</field>
+        <field name="res_model">pos.advance.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_booked': 1, 'search_default_group_day': 1, 'search_default_group_product': 1}</field>
+    </record>
+
+    <menuitem id="menu_pos_advance_order" name="Advance Orders"
+              parent="point_of_sale.menu_point_of_sale" action="pos_advance_order_action" sequence="3"/>
+    <menuitem id="menu_pos_advance_order_line" name="Advance Orders: Items to Make"
+              parent="point_of_sale.menu_point_rep" action="pos_advance_order_line_action" sequence="7"/>
+</odoo>

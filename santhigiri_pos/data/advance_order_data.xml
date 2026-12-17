@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_pos_advance_order" model="ir.sequence">
+        <field name="name">Advance Order</field>
+        <field name="code">pos.advance.order</field>
+        <field name="prefix">ADV/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Bill line of advance orders. Its income account is a liability
+         (Advance from Customers), set by _advance_setup. No tax: GST is on
+         the items when they are delivered. -->
+    <record id="product_advance_payment" model="product.product">
+        <field name="name">Advance Payment</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="available_in_pos" eval="True"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Runs on every install and upgrade; skips companies already set. -->
+    <function model="pos.config" name="_advance_setup"/>
+</odoo>
