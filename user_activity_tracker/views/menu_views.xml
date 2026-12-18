@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_user_activity_root"
+              name="User Activity"
+              sequence="85"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_user_activity_sessions"
+              name="User Sessions"
+              parent="menu_user_activity_root"
+              action="action_user_activity_session"
+              sequence="10"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_user_activity_daily"
+              name="Daily Reports"
+              parent="menu_user_activity_root"
+              action="action_user_activity_daily_activity"
+              sequence="20"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_user_activity_config"
+              name="Configuration"
+              parent="menu_user_activity_root"
+              action="action_user_activity_config"
+              sequence="90"
+              groups="base.group_system"/>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="user_activity_default_config" model="user.activity.config">
+        <field name="name">Activity Settings</field>
+        <field name="idle_timeout_minutes">5</field>
+        <field name="report_timezone">Asia/Kolkata</field>
+        <field name="report_hour">20</field>
+        <field name="report_minute">0</field>
+        <field name="report_mode">today</field>
+        <field name="report_time_from">0.0</field>
+        <field name="report_time_to">23.9833333333</field>
+    </record>
+</odoo>

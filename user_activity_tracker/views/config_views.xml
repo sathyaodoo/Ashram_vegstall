@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_user_activity_config_list" model="ir.ui.view">
+        <field name="name">user.activity.config.list</field>
+        <field name="model">user.activity.config</field>
+        <field name="arch" type="xml">
+            <list string="Activity Settings">
+                <field name="name"/>
+                <field name="report_company_ids" widget="many2many_tags"/>
+                <field name="idle_timeout_minutes" optional="hide"/>
+                <field name="report_time" widget="float_time"/>
+                <field name="report_mode"/>
+                <field name="report_date" optional="hide"/>
+                <field name="recipient_emails"/>
+                <field name="last_report_date" optional="show"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_user_activity_config_form" model="ir.ui.view">
+        <field name="name">user.activity.config.form</field>
+        <field name="model">user.activity.config</field>
+        <field name="arch" type="xml">
+            <form string="Activity Settings">
+                <header>
+                    <button name="action_refresh_report" type="object"
+                            string="Refresh Report Summary" class="btn-secondary"/>
+                    <button name="action_download_pdf" type="object"
+                            string="Download PDF" class="btn-secondary"/>
+                    <button name="action_send_report_now" type="object"
+                            string="Send Report Now" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Tracking">
+                            <field name="name"/>
+                            <field name="active"/>
+                            <field name="idle_timeout_minutes"/>
+                        </group>
+                        <group string="Daily Email">
+                            <field name="report_timezone"/>
+                            <field name="report_time" widget="float_time"/>
+                            <field name="report_mode" widget="radio"/>
+                            <field name="report_date"
+                                   invisible="report_mode != 'custom'"
+                                   required="report_mode == 'custom'"/>
+                            <field name="report_time_from" widget="float_time"
+                                   invisible="report_mode != 'custom'"
+                                   required="report_mode == 'custom'"/>
+                            <field name="report_time_to" widget="float_time"
+                                   invisible="report_mode != 'custom'"
+                                   required="report_mode == 'custom'"/>
+                            <field name="report_company_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   placeholder="Empty = all companies"/>
+                            <field name="recipient_emails" placeholder="manager@company.com, senior@company.com"/>
+                            <field name="sender_email" placeholder="odoo@company.com"/>
+                        </group>
+                    </group>
+                    <group string="Last Automatic Send">
+                        <field name="last_report_date"/>
+                        <field name="last_sent_data_date"/>
+                        <field name="last_attempt_at"/>
+                        <field name="failed_attempts"/>
+                    </group>
+                    <div class="text-muted">
+                        Create one configuration per recipient group: pick its companies, recipients and send time. Every active configuration runs on its own schedule. The scheduler checks every 5 minutes. Report Record: "Today" sends the current day, "Yesterday" sends the whole previous day (both repeat every day at the send time), "Custom" sends one chosen date and time range. Every email includes a PDF attachment.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_user_activity_config" model="ir.actions.act_window">
+        <field name="name">Configuration</field>
+        <field name="res_model">user.activity.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

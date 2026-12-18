@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_user_activity_daily_report" model="ir.cron">
+        <field name="name">User Activity: Daily Report Check</field>
+        <field name="model_id" ref="model_user_activity_daily"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_daily_report()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>
