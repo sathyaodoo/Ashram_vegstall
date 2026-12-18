@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_user_activity" model="report.paperformat">
+        <field name="name">User Activity - Clean A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_user_activity" model="ir.actions.report">
+        <field name="name">User Activity Report</field>
+        <field name="model">user.activity.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">user_activity_tracker.report_user_activity</field>
+        <field name="report_file">user_activity_tracker.report_user_activity</field>
+        <field name="paperformat_id" ref="paperformat_user_activity"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_user_activity">
+        <t t-call="web.html_container">
+            <!-- One section per company; every company after the first starts on a new page. -->
+            <t t-foreach="companies" t-as="comp">
+                <t t-set="page_style"
+                   t-value="'font-family:Arial,Helvetica,sans-serif;color:#202124;font-size:12px;' + ('page-break-before:always;' if comp_index else '')"/>
+                <div class="page" t-att-style="page_style">
+
+                    <!-- Heading: "<Company name> Report" -->
+                    <div style="text-align:center;border-bottom:2px solid #333333;padding-bottom:12px;margin-bottom:18px;">
+                        <div style="font-size:24px;font-weight:700;letter-spacing:0.2px;">
+                            <span t-out="comp['title']"/>
+                        </div>
+                    </div>
+
+                    <!-- Report period -->
+                    <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
+                        <tr>
+                            <td style="width:34%;border:1px solid #dddddd;padding:10px 12px;background:#fafafa;">
+                                <div style="font-size:10px;text-transform:uppercase;color:#777777;margin-bottom:4px;">Report Date</div>
+                                <div style="font-size:14px;font-weight:600;"><span t-out="report_date_label"/></div>
+                            </td>
+                            <td style="width:33%;border:1px solid #dddddd;padding:10px 12px;background:#fafafa;">
+                                <div style="font-size:10px;text-transform:uppercase;color:#777777;margin-bottom:4px;">
+                                    <t t-if="range_label">Time Range</t><t t-else="">Period</t>
+                                </div>
+                                <div style="font-size:14px;font-weight:600;">
+                                    <t t-if="range_label"><span t-out="range_label"/></t><t t-else="">Full Day</t>
+                                </div>
+                            </td>
+                            <td style="width:33%;border:1px solid #dddddd;padding:10px 12px;background:#fafafa;">
+                                <div style="font-size:10px;text-transform:uppercase;color:#777777;margin-bottom:4px;">Users</div>
+                                <div style="font-size:14px;font-weight:600;">
+                                    <span t-out="comp['active_count']"/> active / <span t-out="comp['inactive_count']"/> inactive
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Activity table: User first, then Active Time, then the rest -->
+                    <table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:16px;">
+                        <thead style="display:table-header-group;">
+                            <tr style="background:#333333;color:#ffffff;">
+                                <th style="width:32%;padding:9px 8px;text-align:left;border:1px solid #333333;">User</th>
+                                <th style="width:17%;padding:9px 8px;text-align:left;border:1px solid #333333;">Active Time</th>
+                                <th style="width:17%;padding:9px 8px;text-align:left;border:1px solid #333333;">First Login</th>
+                                <th style="width:17%;padding:9px 8px;text-align:left;border:1px solid #333333;">Last Activity</th>
+                                <th style="width:17%;padding:9px 8px;text-align:left;border:1px solid #333333; text-align:center;">Sessions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="comp['rows']">
+                                <tr t-foreach="comp['rows']" t-as="row" style="page-break-inside:avoid;">
+                                    <td style="padding:8px;border:1px solid #dddddd;vertical-align:middle;"><span t-out="row['user']"/></td>
+                                    <td style="padding:8px;border:1px solid #dddddd;vertical-align:middle; font-weight:600;"><span t-out="row['active_time']"/></td>
+                                    <td style="padding:8px;border:1px solid #dddddd;vertical-align:middle;"><span t-out="row['first_login']"/></td>
+                                    <td style="padding:8px;border:1px solid #dddddd;vertical-align:middle;"><span t-out="row['last_activity']"/></td>
+                                    <td style="padding:8px;border:1px solid #dddddd;vertical-align:middle; text-align:center;"><span t-out="row['sessions']"/></td>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <tr>
+                                    <td colspan="5" style="padding:18px 10px;text-align:center;border:1px solid #dddddd;color:#777777;">
+                                        No tracked user activity was recorded for the selected report period.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- Total -->
+                    <table style="width:100%;border-collapse:collapse;margin-bottom:6px;page-break-inside:avoid;">
+                        <tr>
+                            <td style="padding:12px 14px;border:1px solid #dddddd;background:#f5f5f5;">
+                                <span style="font-weight:600;">Total Tracked Active Time</span>
+                                <span style="float:right;font-size:15px;font-weight:700;"><span t-out="comp['total_active_label']"/></span>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Inactive users of THIS company -->
+                    <div style="font-size:16px;font-weight:600;margin:20px 0 9px;">Inactive Users (No Tracked Activity)</div>
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead style="display:table-header-group;">
+                            <tr style="background:#333333;color:#ffffff;">
+                                <th style="padding:9px 8px;text-align:left;border:1px solid #333333;">User</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="comp['inactive_users']">
+                                <tr t-foreach="comp['inactive_users']" t-as="inactive_name" style="page-break-inside:avoid;">
+                                    <td style="padding:8px;border:1px solid #dddddd;vertical-align:middle;"><span t-out="inactive_name"/></td>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <tr>
+                                    <td style="padding:12px 8px;border:1px solid #dddddd;">
+                                        All enabled internal users have tracked activity in this report period.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
