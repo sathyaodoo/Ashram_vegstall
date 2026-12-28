@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 from collections import defaultdict
 
-from odoo import http
+from odoo import fields, http
+from odoo.exceptions import MissingError
 from odoo.http import request
+from odoo.tools import consteq
 
 from odoo.addons.pos_self_order.controllers.orders import PosSelfOrderController
 
@@ -20,7 +22,19 @@ class KitchenSelfOrderController(PosSelfOrderController):
         # The order now records what was sent: hand that back to the phone.
         for values, record in zip(result['pos.order'], orders):
             values['last_order_preparation_change'] = record.last_order_preparation_change
+            values['self_cancel_deadline'] = fields.Datetime.to_string(record.self_cancel_deadline) or False
         return result
+
+    @http.route('/santhigiri_kitchen/self_order/cancel_last', auth='public', type='jsonrpc', website=True)
+    def kitchen_self_order_cancel_last(self, access_token, order_id, order_access_token):
+        """Cancel what the customer just ordered, within the cancel window."""
+        pos_config = self._verify_pos_config(access_token)
+        order = pos_config.env['pos.order'].sudo().browse(order_id)
+        if not order.exists() or order.config_id != pos_config \
+                or not consteq(order.access_token or '', order_access_token or ''):
+            raise MissingError(request.env._('Your order does not exist or has been removed'))
+        order._kitchen_cancel_last_self_order()
+        return self._generate_return_values(order, pos_config)
 
     def _kitchen_qty_before(self, order):
         """Dish quantities on the order before this submission."""

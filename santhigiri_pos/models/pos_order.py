@@ -112,6 +112,39 @@ class PosOrder(models.Model):
         order.pop('advance_balance', None)
         return super()._process_order(order, existing_order)
 
+    def validate_coupon_programs(self, point_changes, new_codes):
+        """Points used from a card whose program asks for an OTP: refused
+        unless the customer's code was verified for that card."""
+        result = super().validate_coupon_programs(point_changes, new_codes)
+        if not result.get('successful'):
+            return result
+        Otp = self.env['santhigiri.loyalty.otp']
+        for card_id, change in point_changes.items():
+            if change >= 0:
+                continue
+            card = self.env['loyalty.card'].sudo().browse(int(card_id)).exists()
+            if card and card.program_id._santhigiri_needs_otp() and not Otp._verified_for(card):
+                return {
+                    'successful': False,
+                    'payload': {'message': _('OTP verification is needed to redeem the points of %s.',
+                                             card.partner_id.name or card.code)},
+                }
+        return result
+
+    def add_loyalty_history_lines(self, coupon_data, coupon_updates):
+        """Points used on this bill: the verified OTP of the card is used up."""
+        result = super().add_loyalty_history_lines(coupon_data, coupon_updates)
+        id_mapping = {item['old_id']: int(item['id']) for item in coupon_updates}
+        Otp = self.env['santhigiri.loyalty.otp']
+        for coupon in coupon_data:
+            if not coupon.get('spent'):
+                continue
+            card_id = id_mapping.get(int(coupon['card_id'])) or int(coupon['card_id'])
+            card = self.env['loyalty.card'].sudo().browse(card_id).exists()
+            if card:
+                Otp._verified_for(card).state = 'used'
+        return result
+
     def action_pos_order_paid(self):
         result = super().action_pos_order_paid()
         self._control_create_logs()

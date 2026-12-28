@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="santhigiri_daily_sales_view_pivot" model="ir.ui.view">
+        <field name="name">santhigiri.daily.sales.pivot</field>
+        <field name="model">santhigiri.daily.sales</field>
+        <field name="arch" type="xml">
+            <pivot string="Daily Sales &amp; Margin" sample="1">
+                <field name="date" interval="day" type="row"/>
+                <field name="counter" type="col"/>
+                <field name="sales" type="measure"/>
+                <field name="cost" type="measure"/>
+                <field name="margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="santhigiri_daily_sales_view_graph" model="ir.ui.view">
+        <field name="name">santhigiri.daily.sales.graph</field>
+        <field name="model">santhigiri.daily.sales</field>
+        <field name="arch" type="xml">
+            <graph string="Daily Sales &amp; Margin" type="bar" stacked="0" sample="1">
+                <field name="date" interval="day"/>
+                <field name="sales" type="measure"/>
+                <field name="margin" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="santhigiri_daily_sales_view_list" model="ir.ui.view">
+        <field name="name">santhigiri.daily.sales.list</field>
+        <field name="model">santhigiri.daily.sales</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="no_cost" decoration-danger="margin &lt; 0">
+                <field name="date"/>
+                <field name="counter"/>
+                <field name="reference"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="product_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="quantity" sum="Qty"/>
+                <field name="sales" sum="Sales"/>
+                <field name="tax" sum="GST" optional="hide"/>
+                <field name="total" sum="Total" optional="hide"/>
+                <field name="cost" sum="Cost"/>
+                <field name="margin" sum="Margin"/>
+                <field name="no_cost" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="santhigiri_daily_sales_view_search" model="ir.ui.view">
+        <field name="name">santhigiri.daily.sales.search</field>
+        <field name="model">santhigiri.daily.sales</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="counter"/>
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="yesterday" string="Yesterday"
+                        domain="[('date', '=', (context_today() - relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="date" string="Date" date="date"/>
+                <separator/>
+                <filter name="pos" string="POS" domain="[('channel', '=', 'pos')]"/>
+                <filter name="sale" string="Sales Orders" domain="[('channel', '=', 'sale')]"/>
+                <separator/>
+                <filter name="no_cost" string="Sold Without Cost" domain="[('no_cost', '=', True)]"/>
+                <filter name="loss" string="Sold Below Cost" domain="[('margin', '&lt;', 0)]"/>
+                <group>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_counter" string="Counter" context="{'group_by': 'counter'}"/>
+                    <filter name="group_categ" string="Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_santhigiri_daily_sales" model="ir.actions.act_window">
+        <field name="name">Daily Sales &amp; Margin</field>
+        <field name="res_model">santhigiri.daily.sales</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_date': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No sales yet</p>
+            <p>Sales of every POS counter and confirmed Sales Orders, without GST, with their cost and margin.</p>
+        </field>
+    </record>
+
+    <record id="santhigiri_daily_sales_wizard_view_form" model="ir.ui.view">
+        <field name="name">santhigiri.daily.sales.wizard.form</field>
+        <field name="model">santhigiri.daily.sales.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print Daily Sales Report">
+                <group>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_santhigiri_daily_sales_wizard" model="ir.actions.act_window">
+        <field name="name">Print Daily Sales Report</field>
+        <field name="res_model">santhigiri.daily.sales.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_pos_daily_sales" name="Daily Sales &amp; Margin" parent="point_of_sale.menu_point_rep"
+              action="action_santhigiri_daily_sales" sequence="1" groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_pos_daily_sales_print" name="Print Daily Sales Report" parent="point_of_sale.menu_point_rep"
+              action="action_santhigiri_daily_sales_wizard" sequence="2" groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_sale_daily_sales" name="Daily Sales &amp; Margin" parent="sale.menu_sale_report"
+              action="action_santhigiri_daily_sales" sequence="5" groups="sales_team.group_sale_manager"/>
+</odoo>

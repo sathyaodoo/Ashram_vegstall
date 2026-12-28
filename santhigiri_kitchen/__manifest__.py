@@ -83,6 +83,7 @@ Highlights
 
         # Menus - always last
         'views/menus.xml',
+        'views/wastage_report_views.xml',
         'views/recipe_import_views.xml',
     ],
     'assets': {

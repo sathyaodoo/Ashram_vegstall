@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Receipt: the MRP printed on the packs received. -->
+    <record id="view_picking_form_batch_mrp" model="ir.ui.view">
+        <field name="name">stock.picking.form.supermarket.batch.mrp</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_ids']/list/field[@name='quantity']" position="after">
+                <field name="supermarket_mrp" string="MRP" optional="show"
+                       column_invisible="parent.picking_type_code != 'incoming'"
+                       readonly="state in ('done', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Batch: its MRP and selling rate. -->
+    <record id="view_production_lot_form_batch_mrp" model="ir.ui.view">
+        <field name="name">stock.lot.form.supermarket.batch.mrp</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="supermarket_mrp"/>
+                <field name="supermarket_sale_price"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_production_lot_tree_batch_mrp" model="ir.ui.view">
+        <field name="name">stock.lot.list.supermarket.batch.mrp</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="supermarket_mrp" optional="show"/>
+                <field name="supermarket_sale_price" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

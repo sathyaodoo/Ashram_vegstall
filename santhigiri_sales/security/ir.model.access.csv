@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_santhigiri_daily_sales_pos,santhigiri.daily.sales pos manager,model_santhigiri_daily_sales,point_of_sale.group_pos_manager,1,0,0,0
+access_santhigiri_daily_sales_sale,santhigiri.daily.sales sales manager,model_santhigiri_daily_sales,sales_team.group_sale_manager,1,0,0,0
+access_santhigiri_daily_sales_wizard_pos,santhigiri.daily.sales.wizard pos manager,model_santhigiri_daily_sales_wizard,point_of_sale.group_pos_manager,1,1,1,1
+access_santhigiri_daily_sales_wizard_sale,santhigiri.daily.sales.wizard sales manager,model_santhigiri_daily_sales_wizard,sales_team.group_sale_manager,1,1,1,1

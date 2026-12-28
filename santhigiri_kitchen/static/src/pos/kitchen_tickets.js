@@ -64,8 +64,10 @@ patch(PosStore.prototype, {
         }
         const where = [payload.name, payload.floor].filter(Boolean).join(" · ");
         this.notification.add(payload.items, {
-            title: _t("New QR order: %s (sent to the kitchen)", where),
-            type: "info",
+            title: payload.cancelled
+                ? _t("QR order cancelled by the customer: %s", where)
+                : _t("New QR order: %s (sent to the kitchen)", where),
+            type: payload.cancelled ? "warning" : "info",
             sticky: true,
         });
         this.sound?.play("bell");

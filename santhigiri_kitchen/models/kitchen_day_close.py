@@ -312,6 +312,8 @@ class KitchenDayCloseLine(models.Model):
     counted_qty = fields.Float(string='Counted', digits='Product Unit',
                                help='What is actually left, counted at closing.')
     wastage_qty = fields.Float(string='Wastage', digits='Product Unit')
+    wastage_reason_id = fields.Many2one('stock.scrap.reason.tag', string='Wastage Reason',
+                                        help='Why it was thrown away (Stores > Configuration > Wastage Reasons).')
     ashram_qty = fields.Float(string='To Ashram', digits='Product Unit')
     carry_qty = fields.Float(string='Carry Forward', digits='Product Unit',
                              compute='_compute_quantities', store=True,

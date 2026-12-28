@@ -31,11 +31,16 @@ Invoice is Odoo's own flow; this module adds the BRS controls:
         'santhigiri_masters',
         # MRP on the item.
         'santhigiri_supermarket',
+        # Daily Sales & Margin: POS bills that settle a Sales Order count once.
+        'pos_sale',
     ],
     'data': [
+        'security/ir.model.access.csv',
         'views/sale_order_views.xml',
         'views/product_pricelist_views.xml',
         'views/res_config_settings_views.xml',
+        'views/daily_sales_views.xml',
+        'report/daily_sales_report.xml',
     ],
     'installable': True,
     'license': 'LGPL-3',

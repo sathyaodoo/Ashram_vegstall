@@ -4,8 +4,11 @@
 Odoo creates the receipt the moment an order is confirmed (and again when a
 line's quantity changes). Here nothing is created then: the Store Keeper
 presses Create GRN when the goods arrive, enters what came, and gets a
-receipt (GRN) for exactly that. What is not received stays pending on the
-order for the next GRN; no backorder is made.
+receipt (GRN) for exactly that. What is not put on a GRN stays pending on
+the order for the next GRN. A GRN validated short asks, as in Odoo, whether
+to make a backorder for the rest: the backorder is an open GRN, so Create
+GRN does not offer that quantity again; "No Backorder" leaves it pending on
+the order.
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -131,14 +134,3 @@ class PurchaseOrderLine(models.Model):
         self.ensure_one()
         return max(self.product_qty - self.qty_received - self._stores_grn_open_qty(), 0.0)
 
-
-class StockPicking(models.Model):
-    _inherit = 'stock.picking'
-
-    def button_validate(self):
-        # A short GRN leaves the balance on the order, not on a backorder.
-        grns = self.filtered(lambda p: p.picking_type_code == 'incoming' and p.purchase_id)
-        if grns:
-            ids = set(self.env.context.get('picking_ids_not_to_backorder') or []) | set(grns.ids)
-            self = self.with_context(skip_backorder=True, picking_ids_not_to_backorder=list(ids))
-        return super().button_validate()

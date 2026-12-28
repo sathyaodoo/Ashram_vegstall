@@ -67,6 +67,7 @@ Highlights
         'data/scale_params.xml',
         'views/supermarket_views.xml',
         'views/batch_margin_views.xml',
+        'views/batch_mrp_views.xml',
         'views/scale_export_views.xml',
         'views/profitability_views.xml',
         'views/supermarket_menus.xml',
