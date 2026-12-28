@@ -239,8 +239,8 @@ class StockMove(models.Model):
         return _(
             'Received quantity cannot be more than the purchased quantity.'
             '\n\n%(lines)s\n\n'
-            'Receive what actually arrived. A short receipt leaves the '
-            'balance on the Purchase Order; anything extra has to be ordered '
+            'Receive what actually arrived. The balance of a short receipt '
+            'goes on a backorder or stays on the Purchase Order; anything extra has to be ordered '
             'before it can be taken in.',
             lines=lines,
         )

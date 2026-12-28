@@ -63,6 +63,7 @@ Highlights
         # Data
         'data/ir_sequence_data.xml',
         'data/stores_data.xml',
+        'data/indent_due_alert_data.xml',
 
         # Wizards
         'wizard/indent_make_po_views.xml',
@@ -92,7 +93,9 @@ Highlights
         'report/stock_ageing_views.xml',
         'report/stock_movement_views.xml',
         'views/stores_damage_views.xml',
+        'views/wastage_reason_views.xml',
         'views/stores_stock_count_views.xml',
+        'views/stores_weight_loss_views.xml',
         'report/report_actions.xml',
         'report/stores_report_templates.xml',
         'report/stock_register_templates.xml',

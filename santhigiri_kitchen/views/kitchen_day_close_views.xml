@@ -53,6 +53,8 @@
                             <field name="expected_qty"/>
                             <field name="counted_qty" class="fw-bold"/>
                             <field name="wastage_qty" class="fw-bold"/>
+                            <field name="wastage_reason_id" required="wastage_qty &gt; 0"
+                                   invisible="not wastage_qty" options="{'no_create': True}"/>
                             <field name="ashram_qty" class="fw-bold"/>
                             <field name="carry_qty"/>
                             <field name="shortage_qty" decoration-bf="shortage_qty != 0"/>
@@ -119,6 +121,7 @@
                 <field name="out_qty" sum="Sold / Used"/>
                 <field name="counted_qty"/>
                 <field name="wastage_qty" sum="Wastage"/>
+                <field name="wastage_reason_id" optional="show"/>
                 <field name="ashram_qty" sum="Ashram"/>
                 <field name="carry_qty"/>
                 <field name="shortage_qty" sum="Short"/>

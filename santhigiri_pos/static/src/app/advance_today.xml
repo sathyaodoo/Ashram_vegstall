@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="santhigiri_pos.TicketScreenAdvanceToday" t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('orders')]" position="before">
+            <div t-if="pos.advanceToday?.length" class="advance-today border-bottom bg-warning-subtle px-3 py-2">
+                <div class="fw-bold mb-1">
+                    <i class="fa fa-calendar-check-o me-1" role="img"/>
+                    Advance orders to deliver today (<t t-esc="pos.advanceToday.length"/>)
+                </div>
+                <div t-foreach="pos.advanceToday" t-as="advance" t-key="advance.id"
+                     class="advance-today-row d-flex flex-wrap align-items-center gap-3 py-1 border-top">
+                    <span t-att-class="advance.late ? 'badge text-bg-danger' : 'badge text-bg-warning'"
+                          t-esc="advance.late ? 'Late ' + advanceTime(advance) : advanceTime(advance)"/>
+                    <div class="flex-grow-1" style="min-width: 220px">
+                        <span class="fw-bold" t-esc="advance.partner_name"/>
+                        <span class="text-muted ms-2" t-esc="advance.phone"/>
+                        <span class="text-muted ms-2" t-esc="advance.name"/>
+                        <div class="small" t-esc="advanceItems(advance)"/>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">Balance</div>
+                        <div class="fw-bold" t-esc="env.utils.formatCurrency(advance.balance)"/>
+                    </div>
+                    <button class="btn btn-primary advance-today-deliver"
+                            t-on-click="() => this.pos.advanceDeliverToday(advance)">Deliver</button>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="santhigiri_pos.AdvanceOrdersPopupToday" t-inherit="santhigiri_pos.AdvanceOrdersPopup" t-inherit-mode="extension">
+        <xpath expr="//span[@t-esc='advance.name']" position="after">
+            <span t-if="isToday(advance)" class="badge text-bg-warning ms-2">Today</span>
+        </xpath>
+    </t>
+
+</templates>

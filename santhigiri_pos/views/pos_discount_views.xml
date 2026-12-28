@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="santhigiri_pos_discount_view_list" model="ir.ui.view">
+        <field name="name">santhigiri.pos.discount.list</field>
+        <field name="model">santhigiri.pos.discount</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="percent"/>
+                <field name="apply_on"/>
+                <field name="reason_id"/>
+                <field name="pos_categ_ids" widget="many2many_tags" optional="show"/>
+                <field name="config_ids" widget="many2many_tags" optional="show"/>
+                <field name="manager_only"/>
+                <field name="date_from" optional="show"/>
+                <field name="date_to" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="santhigiri_pos_discount_view_form" model="ir.ui.view">
+        <field name="name">santhigiri.pos.discount.form</field>
+        <field name="model">santhigiri.pos.discount</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Staff discount"/></h1>
+                    </div>
+                    <group>
+                        <group string="Discount">
+                            <field name="percent"/>
+                            <field name="apply_on" widget="radio"/>
+                            <field name="reason_id" options="{'no_create': True}"/>
+                            <field name="manager_only"/>
+                        </group>
+                        <group string="Where and when">
+                            <field name="pos_categ_ids" widget="many2many_tags" placeholder="Every item"/>
+                            <field name="config_ids" widget="many2many_tags" placeholder="Every counter"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="santhigiri_pos_discount_view_search" model="ir.ui.view">
+        <field name="name">santhigiri.pos.discount.search</field>
+        <field name="model">santhigiri.pos.discount</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="reason_id"/>
+                <filter name="manager_only" string="Manager Only" domain="[('manager_only', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="santhigiri_pos_discount_action" model="ir.actions.act_window">
+        <field name="name">Discounts</field>
+        <field name="res_model">santhigiri.pos.discount</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the discounts a counter may give</p>
+            <p>e.g. Staff 10%, Ashram guest 15%, Near expiry 25%. At the POS the cashier taps
+               Discount and picks one, for the selected item or the whole bill.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_santhigiri_pos_discount" name="Discounts"
+              parent="point_of_sale.menu_point_config_product" action="santhigiri_pos_discount_action"
+              groups="point_of_sale.group_pos_manager" sequence="59"/>
+</odoo>

@@ -84,6 +84,10 @@
     <t t-name="santhigiri_pos.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
         <xpath expr="//t[@t-if='props.showRemainingButtons']/div/button[hasclass('o_pricelist_button')]"
                position="before">
+            <button t-att-class="buttonClass" class="o_master_discount_button"
+                    t-on-click="() => this.pos.openMasterDiscounts()">
+                <i class="fa fa-percent me-1" role="img"/> Discount
+            </button>
             <button t-if="pos.config.advance_product_id" t-att-class="buttonClass"
                     class="o_advance_order_button" t-on-click="() => this.pos.bookAdvanceOrder()">
                 <i class="fa fa-calendar-plus-o me-1" role="img"/> Advance Order

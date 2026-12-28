@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wastage_reason_view_list" model="ir.ui.view">
+        <field name="name">stock.scrap.reason.tag.list.santhigiri</field>
+        <field name="model">stock.scrap.reason.tag</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Wastage Reasons" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Reason"/>
+                <field name="description"/>
+                <field name="scrap_count"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="wastage_reason_view_form" model="ir.ui.view">
+        <field name="name">stock.scrap.reason.tag.form.santhigiri</field>
+        <field name="model">stock.scrap.reason.tag</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Wastage Reason">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_wastage" type="object" class="oe_stat_button" icon="fa-trash">
+                            <field name="scrap_count" widget="statinfo" string="Wastage"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <field name="name" string="Reason"/>
+                        <field name="description"/>
+                        <field name="sequence"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="wastage_reason_view_search" model="ir.ui.view">
+        <field name="name">stock.scrap.reason.tag.search.santhigiri</field>
+        <field name="model">stock.scrap.reason.tag</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Reason"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_wastage_reason" model="ir.actions.act_window">
+        <field name="name">Wastage Reasons</field>
+        <field name="res_model">stock.scrap.reason.tag</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('wastage_reason_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('wastage_reason_view_form')})]"/>
+        <field name="search_view_id" ref="wastage_reason_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a wastage reason</p>
+            <p>Why stock is thrown away: spoilage, expired, staff meal...
+               Every wastage entry and the kitchen day close pick one, so losses can be explained.</p>
+        </field>
+    </record>
+</odoo>

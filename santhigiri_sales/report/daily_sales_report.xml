@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_daily_sales" model="ir.actions.report">
+        <field name="name">Daily Sales Report</field>
+        <field name="model">santhigiri.daily.sales.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_sales.report_daily_sales</field>
+        <field name="report_file">santhigiri_sales.report_daily_sales</field>
+        <field name="print_report_name">'Daily Sales %s to %s' % (object.date_from, object.date_to)</field>
+    </record>
+
+    <template id="report_daily_sales">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wiz">
+                <t t-set="v" t-value="wiz._report_values()"/>
+                <t t-set="cur" t-value="v['currency']"/>
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 12px;">
+                        <h3>Daily Sales Report</h3>
+                        <p>
+                            <span t-field="wiz.date_from"/>
+                            <t t-if="wiz.date_to != wiz.date_from"> to <span t-field="wiz.date_to"/></t>
+                            · <t t-esc="', '.join(wiz.company_ids.mapped('name'))"/>
+                        </p>
+
+                        <t t-set="g" t-value="v['grand']"/>
+                        <table class="table table-sm table-bordered mb-3">
+                            <tr class="table-light">
+                                <th>Bills</th><th class="text-end">Sales (excl. GST)</th><th class="text-end">GST</th>
+                                <th class="text-end">Sales (incl. GST)</th><th class="text-end">Cost</th>
+                                <th class="text-end">Margin</th><th class="text-end">Margin %</th>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td t-esc="g['bills']"/>
+                                <td class="text-end" t-esc="g['sales']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td class="text-end" t-esc="g['tax']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td class="text-end" t-esc="g['total']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td class="text-end" t-esc="g['cost']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td class="text-end" t-esc="g['margin']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                <td class="text-end"><t t-if="g['pct'] is not None"><t t-esc="g['pct']"/>%</t><t t-else="">–</t></td>
+                            </tr>
+                        </table>
+
+                        <h5>By day and counter</h5>
+                        <table class="table table-sm table-bordered mb-3">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Day</th><th>Counter</th><th class="text-end">Bills</th>
+                                    <th class="text-end">Sales (excl. GST)</th><th class="text-end">GST</th>
+                                    <th class="text-end">Cost</th><th class="text-end">Margin</th><th class="text-end">Margin %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="v['days']" t-as="day">
+                                    <tr t-foreach="day['counters']" t-as="c">
+                                        <td><t t-if="c_first" t-esc="day['date'].strftime('%d/%m/%Y')"/></td>
+                                        <td t-esc="c['name']"/>
+                                        <td class="text-end" t-esc="c['bills']"/>
+                                        <td class="text-end" t-esc="c['sales']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end" t-esc="c['tax']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end" t-esc="c['cost']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end" t-esc="c['margin']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end"><t t-if="c['pct'] is not None"><t t-esc="c['pct']"/>%</t><t t-else="">–</t></td>
+                                    </tr>
+                                    <tr class="fw-bold" style="background:#f6f6f6;">
+                                        <td/><td>Day total</td>
+                                        <td class="text-end" t-esc="day['total']['bills']"/>
+                                        <td class="text-end" t-esc="day['total']['sales']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end" t-esc="day['total']['tax']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end" t-esc="day['total']['cost']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end" t-esc="day['total']['margin']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                        <td class="text-end"><t t-if="day['total']['pct'] is not None"><t t-esc="day['total']['pct']"/>%</t><t t-else="">–</t></td>
+                                    </tr>
+                                </t>
+                                <tr t-if="not v['days']"><td colspan="8" class="text-center text-muted">No sales.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h5>By category</h5>
+                        <table class="table table-sm table-bordered mb-3">
+                            <thead class="table-light">
+                                <tr><th>Category</th><th class="text-end">Sales (excl. GST)</th><th class="text-end">Cost</th>
+                                    <th class="text-end">Margin</th><th class="text-end">Margin %</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="v['categories']" t-as="c">
+                                    <td t-esc="c['name']"/>
+                                    <td class="text-end" t-esc="c['sales']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                    <td class="text-end" t-esc="c['cost']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                    <td class="text-end" t-esc="c['margin']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                    <td class="text-end"><t t-if="c['pct'] is not None"><t t-esc="c['pct']"/>%</t><t t-else="">–</t></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="v['no_cost']">
+                            <h5>Sold without a cost (margin overstated)</h5>
+                            <p class="text-muted">Set a cost (or a recipe) on these items to get a true margin.</p>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Sales (excl. GST)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="v['no_cost']" t-as="i">
+                                        <td t-esc="i['name']"/>
+                                        <td class="text-end" t-esc="'%g' % round(i['quantity'], 3)"/>
+                                        <td class="text-end" t-esc="i['sales']" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <p class="text-muted mt-3" style="font-size: 10px;">
+                            Sales without GST, after discounts. Advance payments, down payments, gift cards and tips
+                            are not sales; advance orders count on the day they are delivered.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

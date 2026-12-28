@@ -14,3 +14,5 @@ access_kitchen_day_close_line_user,Day Close Line Cook,model_kitchen_day_close_l
 access_kitchen_day_close_stock,Day Close Stock User,model_kitchen_day_close,stock.group_stock_user,1,0,0,0
 access_kitchen_day_close_line_stock,Day Close Line Stock User,model_kitchen_day_close_line,stock.group_stock_user,1,0,0,0
 access_kitchen_recipe_import_manager,Recipe Import Manager,model_kitchen_recipe_import,group_kitchen_manager,1,1,1,1
+access_santhigiri_wastage_report_stock,Overall Wastage Stock User,model_santhigiri_wastage_report,stock.group_stock_user,1,0,0,0
+access_santhigiri_wastage_report_kitchen,Overall Wastage Cook,model_santhigiri_wastage_report,group_kitchen_user,1,0,0,0

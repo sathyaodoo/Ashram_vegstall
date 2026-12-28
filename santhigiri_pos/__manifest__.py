@@ -49,15 +49,21 @@ Odoo 19 Community core only. For every counter (Restaurant, Supermarket).
         # India bills (GST header, HSN): the advance receipt turns its
         # "Tax Invoice" header off, so load after it.
         'l10n_in_pos',
+        # OTP by SMS to redeem loyalty points.
+        'sms',
     ],
     'data': [
         'security/ir.model.access.csv',
         'data/pos_control_reason_data.xml',
         'data/advance_order_data.xml',
+        'data/loyalty_expiry_data.xml',
+        'data/advance_notify_data.xml',
         'views/pos_control_views.xml',
+        'views/pos_discount_views.xml',
         'views/pos_views.xml',
         'views/loyalty_views.xml',
         'views/pos_advance_order_views.xml',
+        'views/advance_notify_views.xml',
     ],
     'assets': {
         'point_of_sale._assets_pos': [

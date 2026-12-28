@@ -15,3 +15,4 @@ from . import recipe_import
 from . import pos_preset
 from . import res_partner
 from . import report_pos_order
+from . import wastage_report

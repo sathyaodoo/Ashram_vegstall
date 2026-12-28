@@ -39,3 +39,9 @@ access_stores_grn_wizard_stock,GRN Wizard Stock User,model_stores_grn_wizard,sto
 access_stores_grn_wizard_purchase,GRN Wizard Purchase User,model_stores_grn_wizard,purchase.group_purchase_user,1,1,1,1
 access_stores_grn_wizard_line_stock,GRN Wizard Line Stock User,model_stores_grn_wizard_line,stock.group_stock_user,1,1,1,1
 access_stores_grn_wizard_line_purchase,GRN Wizard Line Purchase User,model_stores_grn_wizard_line,purchase.group_purchase_user,1,1,1,1
+access_stores_weight_loss_dept,Weight Loss Department User,model_stores_weight_loss,group_stores_department_user,1,0,0,0
+access_stores_weight_loss_keeper,Weight Loss Store Keeper,model_stores_weight_loss,group_stores_keeper,1,1,1,0
+access_stores_weight_loss_manager,Weight Loss Manager,model_stores_weight_loss,group_stores_manager,1,1,1,1
+access_stores_weight_loss_line_dept,Weight Loss Line Department User,model_stores_weight_loss_line,group_stores_department_user,1,0,0,0
+access_stores_weight_loss_line_keeper,Weight Loss Line Store Keeper,model_stores_weight_loss_line,group_stores_keeper,1,1,1,1
+access_stores_weight_loss_reject,Weight Loss Reject,model_stores_weight_loss_reject,group_stores_manager,1,1,1,0

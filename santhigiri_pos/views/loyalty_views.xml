@@ -10,7 +10,26 @@
                 <field name="pos_whole_points" invisible="program_type != 'loyalty'"/>
                 <field name="pos_excluded_preset_ids" widget="many2many_tags"
                        invisible="program_type != 'loyalty'"/>
+                <field name="points_validity_days" invisible="program_type != 'loyalty'"/>
+                <field name="pos_redeem_otp" invisible="program_type != 'loyalty'"/>
             </field>
+        </field>
+    </record>
+
+    <!-- Card: when its next points expire. -->
+    <record id="loyalty_card_view_form_points_expiry" model="ir.ui.view">
+        <field name="name">loyalty.card.form.points.expiry</field>
+        <field name="model">loyalty.card</field>
+        <field name="inherit_id" ref="loyalty.loyalty_card_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='points_display']/.." position="after">
+                <field name="points_validity_days" invisible="1"/>
+                <label for="next_expiry_points" string="Next Expiry" invisible="not next_expiry_date"/>
+                <div invisible="not next_expiry_date">
+                    <field name="next_expiry_points" class="oe_inline"/> points on
+                    <field name="next_expiry_date" class="oe_inline"/>
+                </div>
+            </xpath>
         </field>
     </record>
 

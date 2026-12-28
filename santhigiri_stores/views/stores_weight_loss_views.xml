@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data noupdate="1">
+        <record id="seq_stores_weight_loss" model="ir.sequence">
+            <field name="name">Stores Weight Loss</field>
+            <field name="code">stores.weight.loss</field>
+            <field name="prefix"></field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="scrap_reason_weight_loss" model="stock.scrap.reason.tag">
+            <field name="name">Weight Loss (drying)</field>
+            <field name="description">Loose produce that weighs less after some days in storage.</field>
+        </record>
+    </data>
+
+    <!-- Item: does it lose weight, and how much is normal. -->
+    <record id="product_template_form_view_weight_loss" model="ir.ui.view">
+        <field name="name">product.template.form.weight.loss</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="santhigiri_stores.product_template_form_view_stores"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='stores']" position="inside">
+                <field name="weight_loss_track" invisible="not is_storable"/>
+                <field name="weight_loss_allowed" invisible="not weight_loss_track"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_form" model="ir.ui.view">
+        <field name="name">stores.weight.loss.form</field>
+        <field name="model">stores.weight.loss</field>
+        <field name="arch" type="xml">
+            <form string="Weight Loss">
+                <header>
+                    <button name="action_load" type="object" string="Load Items" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" type="object" string="Confirm Weighing" class="btn-primary"
+                            invisible="state != 'draft'" groups="santhigiri_stores.group_stores_keeper"
+                            confirm="Confirm? Losses within the normal % are written off from stock now; bigger losses go to the Stores Manager."/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'to_approve'" groups="santhigiri_stores.group_stores_manager"
+                            confirm="Approve? The lost weight is written off from stock now."/>
+                    <button name="action_open_reject" type="object" string="Reject"
+                            invisible="state != 'to_approve'" groups="santhigiri_stores.group_stores_manager"/>
+                    <button name="action_reset_draft" type="object" string="Back to Weighing"
+                            invisible="state not in ('to_approve', 'rejected')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_scraps" type="object" class="oe_stat_button"
+                                icon="fa-balance-scale" invisible="not scrap_ids">
+                            <span class="o_stat_text">Write-offs</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        Choose the location and press <b>Load Items</b>: every batch of the items marked
+                        <i>Loses Weight in Storage</i> is listed with what the system holds.
+                        Weigh each one and enter <b>Weighed Now</b>; remove lines you did not weigh.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'to_approve'">
+                        <field name="over_count" class="oe_inline"/> item(s) lost more than their normal weight loss.
+                        Waiting for the Stores Manager.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'rejected'">
+                        Rejected: <field name="reject_reason" class="oe_inline"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id" options="{'no_create': True}" readonly="state != 'draft' or line_ids"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="weighed_by_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                    <field name="scrap_ids" invisible="1"/>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom" decoration-danger="over_limit" decoration-muted="not weighed_qty">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="tracking" column_invisible="True"/>
+                            <field name="lot_id" options="{'no_create': True}" required="tracking != 'none'"
+                                   readonly="tracking == 'none'"/>
+                            <field name="quant_location_id" column_invisible="True"/>
+                            <field name="received_on" optional="show"/>
+                            <field name="days_held" optional="show"/>
+                            <field name="system_qty" readonly="1" force_save="1"/>
+                            <field name="weighed_qty" class="fw-bold"/>
+                            <field name="uom_id" options="{'no_open': True}"/>
+                            <field name="loss_qty" sum="Total"/>
+                            <field name="loss_pct"/>
+                            <field name="loss_per_day" optional="show"/>
+                            <field name="allowed_pct" optional="show"/>
+                            <field name="over_limit" column_invisible="True"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="unit_cost" optional="hide"/>
+                            <field name="value" sum="Total"/>
+                            <field name="note" optional="hide"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="loss_value"/>
+                    </group>
+                    <field name="notes" placeholder="Notes (storage conditions, scale used...)"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_list" model="ir.ui.view">
+        <field name="name">stores.weight.loss.list</field>
+        <field name="model">stores.weight.loss</field>
+        <field name="arch" type="xml">
+            <list string="Weight Loss" decoration-info="state == 'to_approve'" decoration-muted="state in ('cancel', 'rejected')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id"/>
+                <field name="weighed_by_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="over_count" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="loss_value" sum="Loss"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'to_approve'"
+                       decoration-success="state == 'done'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_search" model="ir.ui.view">
+        <field name="name">stores.weight.loss.search</field>
+        <field name="model">stores.weight.loss</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="location_id"/>
+                <filter name="weighing" string="Weighing" domain="[('state', '=', 'draft')]"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_weight_loss" model="ir.actions.act_window">
+        <field name="name">Weight Loss</field>
+        <field name="res_model">stores.weight.loss</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Reweigh loose stock</p>
+            <p>Vegetables and fruit dry out: 10 kg of carrot received may weigh 9.6 kg a few days later.
+               Reweigh the batches here and the lost weight is written off, compared with the normal loss set on the item.</p>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_reject_form" model="ir.ui.view">
+        <field name="name">stores.weight.loss.reject.form</field>
+        <field name="model">stores.weight.loss.reject</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="reason" placeholder="Why is this rejected? (reweigh, wrong scale...)"/></group>
+                <footer>
+                    <button name="action_reject" type="object" string="Reject" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Weight Loss Analysis -->
+    <record id="view_stores_weight_loss_line_list" model="ir.ui.view">
+        <field name="name">stores.weight.loss.line.list</field>
+        <field name="model">stores.weight.loss.line</field>
+        <field name="arch" type="xml">
+            <list string="Weight Loss Analysis" create="0" edit="0" delete="0" decoration-danger="over_limit">
+                <field name="date"/>
+                <field name="weight_loss_id"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="received_on" optional="show"/>
+                <field name="days_held"/>
+                <field name="system_qty"/>
+                <field name="weighed_qty"/>
+                <field name="loss_qty" sum="Total"/>
+                <field name="uom_id"/>
+                <field name="loss_pct"/>
+                <field name="loss_per_day" optional="show"/>
+                <field name="allowed_pct" optional="show"/>
+                <field name="over_limit" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="value" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_line_pivot" model="ir.ui.view">
+        <field name="name">stores.weight.loss.line.pivot</field>
+        <field name="model">stores.weight.loss.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Weight Loss Analysis">
+                <field name="product_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="system_qty" type="measure"/>
+                <field name="loss_qty" type="measure"/>
+                <field name="loss_pct" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_line_graph" model="ir.ui.view">
+        <field name="name">stores.weight.loss.line.graph</field>
+        <field name="model">stores.weight.loss.line</field>
+        <field name="arch" type="xml">
+            <graph string="Weight Loss Analysis" type="bar">
+                <field name="product_id"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_stores_weight_loss_line_search" model="ir.ui.view">
+        <field name="name">stores.weight.loss.line.search</field>
+        <field name="model">stores.weight.loss.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="lot_id"/>
+                <filter name="over" string="Above Normal" domain="[('over_limit', '=', True)]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stores_weight_loss_analysis" model="ir.actions.act_window">
+        <field name="name">Weight Loss Analysis</field>
+        <field name="res_model">stores.weight.loss.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="search_view_id" ref="view_stores_weight_loss_line_search"/>
+    </record>
+
+</odoo>

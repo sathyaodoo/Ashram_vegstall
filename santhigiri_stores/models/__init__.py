@@ -15,3 +15,7 @@ from . import stock_orderpoint
 from . import stores_stock_count
 from . import account_move
 from . import purchase_grn
+from . import wastage_reason
+from . import indent_due_alert
+from . import stock_low_alert
+from . import stores_weight_loss

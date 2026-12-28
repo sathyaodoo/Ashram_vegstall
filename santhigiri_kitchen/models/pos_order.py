@@ -7,6 +7,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
 
+#: How long a customer can cancel what they just ordered by QR code (seconds).
+SELF_CANCEL_SECONDS = 120
+
 OPEN_TICKET_STATES = ('new', 'preparing')
 
 
@@ -19,6 +22,13 @@ STATUS_ORDER_HOURS = 12
 
 class PosOrder(models.Model):
     _inherit = 'pos.order'
+
+    # The last QR submission: what it sent to the kitchen, and until when
+    # the customer can cancel it from their phone.
+    self_cancel_deadline = fields.Datetime(string='QR Cancel Until', copy=False, readonly=True)
+    self_cancel_ticket_ids = fields.Many2many(
+        'kitchen.ticket', 'pos_order_self_cancel_ticket_rel', 'order_id', 'ticket_id',
+        string='Last QR Tickets', copy=False, readonly=True)
 
     online_order_ref = fields.Char(
         string='Online Order No.', copy=False, index='btree_not_null',
@@ -241,6 +251,9 @@ class PosOrder(models.Model):
             tickets = order._kitchen_send_unsent(
                 order_note=order.general_customer_note or False, waiter=_('QR order'))
             order._kitchen_mark_sent()
+            order.self_cancel_ticket_ids = tickets
+            order.self_cancel_deadline = (
+                fields.Datetime.now() + timedelta(seconds=SELF_CANCEL_SECONDS) if tickets else False)
             if tickets:
                 items = ', '.join(
                     '%g × %s' % (row['qty'], row['product'])
@@ -251,6 +264,51 @@ class PosOrder(models.Model):
                     'floor': order._kitchen_table().floor_id.name or '',
                     'items': items,
                 })
+
+    def _kitchen_cancel_last_self_order(self):
+        """The customer cancels, from their phone, what they just ordered:
+        take those dishes off the bill and off the kitchen tickets. Only
+        within SELF_CANCEL_SECONDS of ordering, and only while unpaid."""
+        self.ensure_one()
+        order = self.sudo()
+        if order.state != 'draft':
+            raise UserError(_('This order is already paid and cannot be cancelled.'))
+        if not order.self_cancel_deadline or order.self_cancel_deadline < fields.Datetime.now():
+            raise UserError(_('Sorry, it is too late to cancel: the kitchen has started. Please ask the waiter.'))
+        tickets = order.self_cancel_ticket_ids.filtered(lambda t: t.state != 'cancel')
+        to_remove = defaultdict(float)
+        for line in tickets.line_ids:
+            to_remove[line.line_uuid] += line.qty - line.cancelled_qty
+        items = []
+        for pos_line in order.lines.filtered(lambda l: to_remove.get(l.uuid, 0) > 0):
+            qty = min(to_remove[pos_line.uuid], pos_line.qty)
+            items.append('%g × %s' % (qty, pos_line.product_id.name))
+            if float_compare(pos_line.qty - qty, 0, precision_rounding=pos_line.product_uom_id.rounding) <= 0:
+                pos_line.unlink()
+            else:
+                pos_line.qty -= qty
+        # The kitchen tickets follow the bill: their dishes are cancelled.
+        order._kitchen_send_unsent(waiter=_('QR order'))
+        order._kitchen_mark_sent()
+        order.self_cancel_ticket_ids = False
+        order.self_cancel_deadline = False
+        config = order.config_id
+        if items:
+            config._notify('KITCHEN_SELF_ORDER', {
+                'name': order._kitchen_ticket_name(),
+                'floor': order._kitchen_table().floor_id.name or '',
+                'items': ', '.join(items),
+                'cancelled': True,
+            })
+        if not order.lines:
+            order.remove_from_ui([order.id])
+        else:
+            order.recompute_prices()
+            order._send_notification(order)
+        return order
+
+    def _load_pos_self_data_fields(self, config):
+        return super()._load_pos_self_data_fields(config) + ['self_cancel_deadline']
 
     def _kitchen_check_self_order_stock(self, qty_before):
         self.ensure_one()

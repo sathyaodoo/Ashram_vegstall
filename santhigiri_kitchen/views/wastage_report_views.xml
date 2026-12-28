@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wastage_report_view_pivot" model="ir.ui.view">
+        <field name="name">santhigiri.wastage.report.pivot</field>
+        <field name="model">santhigiri.wastage.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Overall Wastage" sample="1">
+                <field name="area" type="row"/>
+                <field name="reason" type="col"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="wastage_report_view_graph" model="ir.ui.view">
+        <field name="name">santhigiri.wastage.report.graph</field>
+        <field name="model">santhigiri.wastage.report</field>
+        <field name="arch" type="xml">
+            <graph string="Overall Wastage" type="bar" sample="1">
+                <field name="date" interval="month"/>
+                <field name="area"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="wastage_report_view_list" model="ir.ui.view">
+        <field name="name">santhigiri.wastage.report.list</field>
+        <field name="model">santhigiri.wastage.report</field>
+        <field name="arch" type="xml">
+            <list string="Overall Wastage" create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="area"/>
+                <field name="source"/>
+                <field name="location_id" optional="hide"/>
+                <field name="product_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="reason"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="uom_id"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="value" sum="Value"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="wastage_report_view_search" model="ir.ui.view">
+        <field name="name">santhigiri.wastage.report.search</field>
+        <field name="model">santhigiri.wastage.report</field>
+        <field name="arch" type="xml">
+            <search string="Overall Wastage">
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="reason"/>
+                <field name="location_id"/>
+                <filter name="this_month" string="This Month"
+                        domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_date" date="date" string="Date"/>
+                <separator/>
+                <filter name="area_stores" string="Main Store" domain="[('area', '=', 'stores')]"/>
+                <filter name="area_kitchen" string="Kitchen" domain="[('area', '=', 'kitchen')]"/>
+                <filter name="area_bakery" string="Bakery" domain="[('area', '=', 'bakery')]"/>
+                <filter name="area_supermarket" string="Supermarket" domain="[('area', '=', 'supermarket')]"/>
+                <group>
+                    <filter name="group_area" string="Area" context="{'group_by': 'area'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                    <filter name="group_product" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_categ" string="Item Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_source" string="Recorded In" context="{'group_by': 'source'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_santhigiri_wastage_report" model="ir.actions.act_window">
+        <field name="name">Overall Wastage</field>
+        <field name="res_model">santhigiri.wastage.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="wastage_report_view_search"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No wastage recorded</p>
+            <p>Every loss in one place: Stores and Supermarket wastage, kitchen leftovers
+               thrown away at the day close, and damaged stock scrapped.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_kitchen_wastage_report" name="Overall Wastage" parent="menu_kitchen_reporting"
+              action="action_santhigiri_wastage_report" sequence="90"/>
+    <menuitem id="menu_stores_wastage_report" name="Overall Wastage" parent="santhigiri_stores.menu_stores_reports"
+              action="action_santhigiri_wastage_report" sequence="5"/>
+</odoo>

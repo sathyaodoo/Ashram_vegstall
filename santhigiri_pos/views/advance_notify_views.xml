@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_advance_notify" model="ir.ui.view">
+        <field name="name">res.config.settings.form.santhigiri.advance.notify</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_bills_and_receipts_section']" position="after">
+                <block title="Advance Orders" id="santhigiri_advance_orders_section">
+                    <setting string="Planning Email"
+                             help="Advance order notices (booked, 2 days before, delivery day) also go to these addresses. Separate several with commas. POS managers always get them by email and as a To-Do.">
+                        <field name="advance_planning_email" placeholder="planning@example.com"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="pos_advance_order_view_form_notify" model="ir.ui.view">
+        <field name="name">pos.advance.order.form.notify</field>
+        <field name="model">pos.advance.order</field>
+        <field name="inherit_id" ref="santhigiri_pos.pos_advance_order_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='delivery_date']" position="after">
+                <field name="notify_stage" invisible="not notify_stage"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

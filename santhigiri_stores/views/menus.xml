@@ -52,6 +52,9 @@
               action="action_stores_returns" sequence="35"/>
     <menuitem id="menu_stores_damage" name="Damage Reports" parent="menu_stores_stock"
               action="action_stores_damage" sequence="44"/>
+    <menuitem id="menu_stores_weight_loss" name="Weight Loss" parent="menu_stores_stock"
+              action="action_stores_weight_loss" sequence="46"
+              groups="santhigiri_stores.group_stores_keeper"/>
     <menuitem id="menu_stores_wastage" name="Wastage" parent="menu_stores_stock"
               action="action_stores_wastage" sequence="40"/>
     <menuitem id="menu_stores_adjustment" name="Stock Counts" parent="menu_stores_stock"
@@ -77,6 +80,9 @@
               groups="santhigiri_stores.group_stores_keeper"/>
     <menuitem id="menu_stores_report_damage" name="Damage Analysis" parent="menu_stores_reports"
               action="action_stores_damage_analysis" sequence="15"
+              groups="santhigiri_stores.group_stores_keeper"/>
+    <menuitem id="menu_stores_report_weight_loss" name="Weight Loss Analysis" parent="menu_stores_reports"
+              action="action_stores_weight_loss_analysis" sequence="15"
               groups="santhigiri_stores.group_stores_keeper"/>
     <menuitem id="menu_stores_report_count_variance" name="Count Variance" parent="menu_stores_reports"
               action="action_stores_count_variance" sequence="15"
@@ -126,5 +132,7 @@
               action="action_stores_department" sequence="20"/>
     <menuitem id="menu_stores_config_approval" name="Indent Approval Rules" parent="menu_stores_config"
               action="action_stores_approval_rule" sequence="30"/>
+    <menuitem id="menu_stores_config_wastage_reason" name="Wastage Reasons" parent="menu_stores_config"
+              action="action_stores_wastage_reason" sequence="40"/>
 
 </odoo>

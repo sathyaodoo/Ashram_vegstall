@@ -220,6 +220,11 @@ patch(PosStore.prototype, {
         if (!order.table_id) {
             order.floating_order_name = payload.name || customer.name;
         }
+        // Loyalty: load the customer's card now, so points and rewards show
+        // even when the items were rung up before the customer was given.
+        if (this.updatePrograms) {
+            await this.updatePrograms();
+        }
         return customer;
     },
 
